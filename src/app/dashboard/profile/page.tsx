@@ -84,7 +84,7 @@ export default function ProfilePage() {
       </div>
 
       <div className="grid gap-6">
-        <div className="lg:col-span-2">{user && <UserProfileCard userId={user.id} onUpdate={fetchUserData} />}</div>
+        <div className="lg:col-span-2">{user && <UserProfileCard />}</div>
 
         <div className="space-y-6">
           <Card>
