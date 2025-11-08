@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { UserProfileCard } from "@/components/user-profile-card";
+import UserProfileCard from "@/components/user-profile-card";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Settings, Shield, Bell, Download } from "lucide-react";
