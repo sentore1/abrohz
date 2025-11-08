@@ -1,0 +1,125 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+
+import { Trash2, Eye, Search, Beaker } from "lucide-react";
+
+export default function ExperimentsPage() {
+  const [experiments, setExperiments] = useState<any[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('dna_uploads') || '[]';
+    const data = JSON.parse(saved).filter((item: any) => item.type === 'playground_result');
+    setExperiments(data);
+  }, []);
+
+  const filteredExperiments = experiments.filter(exp => 
+    exp.filename.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const deleteExperiment = (id: string) => {
+    const updated = experiments.filter(exp => exp.id !== id);
+    setExperiments(updated);
+    
+    const allData = JSON.parse(localStorage.getItem('dna_uploads') || '[]');
+    const filtered = allData.filter((item: any) => item.id !== id);
+    localStorage.setItem('dna_uploads', JSON.stringify(filtered));
+  };
+
+  const loadInPlayground = (exp: any) => {
+    localStorage.setItem('playground_load', JSON.stringify(exp));
+    window.open('/dashboard/dna-playground', '_blank');
+  };
+
+  return (
+    <div className="flex flex-1 flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold">Experiment History</h1>
+            <div className="flex items-center gap-2">
+              <Search className="w-4 h-4 text-gray-400" />
+              <Input
+                placeholder="Search experiments..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-64"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4">
+            {filteredExperiments.map((exp) => (
+              <Card key={exp.id}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg">{exp.filename}</CardTitle>
+                    <div className="flex gap-2">
+                      <Badge variant="outline">{exp.sequence?.length || 0}bp</Badge>
+                      <Badge variant="secondary">{exp.parts?.length || 0} parts</Badge>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div>
+                      <h4 className="font-medium mb-2">Analysis Results</h4>
+                      <div className="text-sm space-y-1">
+                        <div>GC Content: {exp.analysis?.gcContent}%</div>
+                        <div>ORFs: {exp.analysis?.orfs?.length || 0}</div>
+                        <div>Quality: {exp.analysis?.quality || 'Unknown'}</div>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-medium mb-2">Genetic Parts</h4>
+                      <div className="flex flex-wrap gap-1">
+                        {exp.parts?.map((part: any, i: number) => (
+                          <Badge key={i} style={{ backgroundColor: part.color, color: 'white' }}>
+                            {part.name}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-medium mb-2">Actions</h4>
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={() => loadInPlayground(exp)}>
+                          <Eye className="w-4 h-4 mr-1" />
+                          Load
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => deleteExperiment(exp.id)}>
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 text-xs text-gray-500">
+                    Created: {new Date(exp.timestamp).toLocaleString()}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {filteredExperiments.length === 0 && (
+            <Card className="p-8 text-center">
+              <div className="text-gray-500">
+                <Beaker className="w-8 h-8 mx-auto mb-4 text-gray-400" />
+                <h3 className="text-lg font-medium mb-2">No experiments yet</h3>
+                <p>Start experimenting in the DNA Playground to see your history here.</p>
+                <Button className="mt-4" onClick={() => window.open('/dashboard/dna-playground', '_blank')}>
+                  Go to Playground
+                </Button>
+              </div>
+            </Card>
+          )}
+    </div>
+  );
+}

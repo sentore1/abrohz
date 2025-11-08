@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import Script from "next/script";
+import "./globals.css";
+import { ErrorBoundary } from "@/components/error-boundary";
+import { ErrorLogger } from "@/components/error-logger";
+import { TempoInit } from "@/components/tempo-init";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "GenomeInsights - Unlock Your Genetic Potential",
+  description:
+    "Discover personalized health insights from your DNA with our secure and scientifically backed analysis.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
+      <Script src="https://api.tempo.new/proxy-asset?url=https://storage.googleapis.com/tempo-public-assets/error-handling.js" />
+      <body className={inter.className}>
+        <ErrorLogger />
+        <ErrorBoundary>{children}</ErrorBoundary>
+        <TempoInit />
+      </body>
+    </html>
+  );
+}
