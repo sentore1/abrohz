@@ -18,14 +18,15 @@ export async function POST(request: NextRequest) {
         const billingCycle = parts[2];
         const emailPart = parts.slice(3, -1).join('_').replace('_at_', '@');
         
-        const { data: user } = await supabase.auth.admin.getUserByEmail(emailPart);
+        const { data: { users } } = await supabase.auth.admin.listUsers();
+        const user = users.find(u => u.email === emailPart);
         
-        if (user?.user) {
+        if (user) {
           // Check if user has existing subscription
           const { data: existingSub } = await supabase
             .from('subscriptions')
             .select('*')
-            .eq('user_id', user.user.id)
+            .eq('user_id', user.id)
             .eq('status', 'active')
             .single();
           
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
           } else {
             // Create new subscription
             await supabase.from('subscriptions').insert({
-              user_id: user.user.id,
+              user_id: user.id,
               plan_name: planName,
               billing_cycle: billingCycle,
               status: 'active',
