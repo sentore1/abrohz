@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { TemplatesSkeleton } from "@/components/templates-skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Play, Trash2 } from "lucide-react";
 
 export default function TemplatesPage() {
+  const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<any[]>([]);
   const [newTemplateName, setNewTemplateName] = useState('');
   const router = useRouter();
@@ -155,10 +157,17 @@ export default function TemplatesPage() {
   ];
 
   useEffect(() => {
-    const saved = localStorage.getItem('dna_templates') || '[]';
-    const userTemplates = JSON.parse(saved);
-    setTemplates([...defaultTemplates, ...userTemplates]);
+    setTimeout(() => {
+      const saved = localStorage.getItem('dna_templates') || '[]';
+      const userTemplates = JSON.parse(saved);
+      setTemplates([...defaultTemplates, ...userTemplates]);
+      setLoading(false);
+    }, 500);
   }, []);
+
+  if (loading) {
+    return <TemplatesSkeleton />
+  }
 
   const saveCurrentAsTemplate = () => {
     if (!newTemplateName) return;
@@ -202,7 +211,7 @@ export default function TemplatesPage() {
   return (
     <div className="flex flex-1 flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Template Library</h1>
+            <h1 className="text-lg font-medium">Template Library</h1>
             <div className="flex gap-2">
               <Input
                 placeholder="Template name..."

@@ -23,7 +23,7 @@ interface DNACanvasProps {
 
 export default function DNACanvas({ width = 800, height = 600, className = "", variants = [] }: DNACanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [isAnimating, setIsAnimating] = useState(true);
+  const [isAnimating, setIsAnimating] = useState(false);
   const [animationSpeed, setAnimationSpeed] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(1);

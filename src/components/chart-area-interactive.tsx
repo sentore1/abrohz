@@ -5,6 +5,7 @@ import { Area, AreaChart, CartesianGrid, XAxis, BarChart, Bar, PieChart, Pie, Ce
 import { BarChart3Icon, LineChartIcon, PieChartIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Card,
   CardContent,
@@ -141,6 +142,7 @@ const chartConfig = {
 
 export function ChartAreaInteractive() {
   const isMobile = useIsMobile()
+  const [loading, setLoading] = React.useState(true)
   const [timeRange, setTimeRange] = React.useState("30d")
   const [chartType, setChartType] = React.useState("area")
 
@@ -148,7 +150,22 @@ export function ChartAreaInteractive() {
     if (isMobile) {
       setTimeRange("7d")
     }
+    setTimeout(() => setLoading(false), 800)
   }, [isMobile])
+
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-48" />
+          <Skeleton className="h-4 w-64" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-[250px] w-full" />
+        </CardContent>
+      </Card>
+    )
+  }
 
   const filteredData = chartData.filter((item) => {
     const date = new Date(item.date)

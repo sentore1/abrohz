@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Dna, Heart, Activity, Salad, Shield, Brain } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/card";
 
 export function SectionCards() {
+  const [loading, setLoading] = useState(true);
   const [dnaStats, setDnaStats] = useState({
     totalVariants: 0,
     healthInsights: 0,
@@ -52,11 +54,23 @@ export function SectionCards() {
         }
       } catch (error) {
         console.error("Error fetching DNA stats:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchDnaStats();
   }, []);
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1 w-full">
+        {[...Array(8)].map((_, i) => (
+          <Skeleton key={i} className="h-16" />
+        ))}
+      </div>
+    )
+  }
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1 w-full">
       <div className="flex items-center gap-1 p-1.5 border rounded bg-white">

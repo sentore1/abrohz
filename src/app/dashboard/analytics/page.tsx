@@ -27,6 +27,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { AnalyticsSkeleton } from "@/components/analytics-skeleton";
 import {
   BarChart3,
   Check,
@@ -161,11 +162,7 @@ export default function AnalyticsPage() {
   const filteredVariants = getFilteredVariants();
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-pulse">Loading analytics...</div>
-      </div>
-    );
+    return <AnalyticsSkeleton />
   }
 
   if (!hasDnaResults) {

@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
+import { SettingsSkeleton } from "@/components/settings-skeleton";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
@@ -120,11 +121,7 @@ export default function SettingsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-pulse">Loading settings...</div>
-      </div>
-    );
+    return <SettingsSkeleton />
   }
 
   return (

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ExperimentsSkeleton } from "@/components/experiments-skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -9,14 +10,22 @@ import { Input } from "@/components/ui/input";
 import { Trash2, Eye, Search, Beaker } from "lucide-react";
 
 export default function ExperimentsPage() {
+  const [loading, setLoading] = useState(true);
   const [experiments, setExperiments] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    const saved = localStorage.getItem('dna_uploads') || '[]';
-    const data = JSON.parse(saved).filter((item: any) => item.type === 'playground_result');
-    setExperiments(data);
+    setTimeout(() => {
+      const saved = localStorage.getItem('dna_uploads') || '[]';
+      const data = JSON.parse(saved).filter((item: any) => item.type === 'playground_result');
+      setExperiments(data);
+      setLoading(false);
+    }, 500);
   }, []);
+
+  if (loading) {
+    return <ExperimentsSkeleton />
+  }
 
   const filteredExperiments = experiments.filter(exp => 
     exp.filename.toLowerCase().includes(searchTerm.toLowerCase())
@@ -39,7 +48,7 @@ export default function ExperimentsPage() {
   return (
     <div className="flex flex-1 flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Experiment History</h1>
+            <h1 className="text-lg font-medium">Experiment History</h1>
             <div className="flex items-center gap-2">
               <Search className="w-4 h-4 text-gray-400" />
               <Input

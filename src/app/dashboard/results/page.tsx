@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { ResultsSkeleton } from "@/components/results-skeleton";
 import {
   Card,
   CardContent,
@@ -64,6 +65,7 @@ type ProcessedResults = {
 export default function DnaResults() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [hasDnaResults, setHasDnaResults] = useState(false);
   const [dnaData, setDnaData] = useState<any>(null);
@@ -715,11 +717,17 @@ export default function DnaResults() {
       } catch (err) {
         console.error("Unexpected error fetching DNA results:", err);
         setHasDnaResults(false);
+      } finally {
+        setInitialLoading(false);
       }
     };
 
     checkUserAndFetchResults();
   }, [router]);
+
+  if (initialLoading) {
+    return <ResultsSkeleton />
+  }
 
   if (!hasDnaResults) {
     return (
@@ -758,7 +766,7 @@ export default function DnaResults() {
     <div className="space-y-8">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <h2 className="text-lg font-medium">Your DNA Results</h2>
+              <h2 className="text-sm font-medium">Your DNA Results</h2>
               <p className="text-sm text-muted-foreground">
                 Explore your personalized genetic insights and recommendations
               </p>
@@ -820,24 +828,24 @@ export default function DnaResults() {
           <Tabs value={activeTab} className="w-full">
             <div className="flex flex-wrap gap-4">
               <ButtonGroup>
-                <Button onMouseEnter={() => setActiveTab("health")} size="sm" variant={activeTab === "health" ? "default" : "outline"}>Health</Button>
-                <Button onMouseEnter={() => setActiveTab("fitness")} size="sm" variant={activeTab === "fitness" ? "default" : "outline"}>Fitness</Button>
-                <Button onMouseEnter={() => setActiveTab("nutrition")} size="sm" variant={activeTab === "nutrition" ? "default" : "outline"}>Nutrition</Button>
-                <Button onMouseEnter={() => setActiveTab("drug-response")} size="sm" variant={activeTab === "drug-response" ? "default" : "outline"}>Drug Response</Button>
+                <Button onMouseEnter={() => setActiveTab("health")} size="sm" variant={activeTab === "health" ? "default" : "outline"} className="text-xs">Health</Button>
+                <Button onMouseEnter={() => setActiveTab("fitness")} size="sm" variant={activeTab === "fitness" ? "default" : "outline"} className="text-xs">Fitness</Button>
+                <Button onMouseEnter={() => setActiveTab("nutrition")} size="sm" variant={activeTab === "nutrition" ? "default" : "outline"} className="text-xs">Nutrition</Button>
+                <Button onMouseEnter={() => setActiveTab("drug-response")} size="sm" variant={activeTab === "drug-response" ? "default" : "outline"} className="text-xs">Drug Response</Button>
               </ButtonGroup>
               <ButtonGroup>
-                <Button onMouseEnter={() => setActiveTab("reproductive")} size="sm" variant={activeTab === "reproductive" ? "default" : "outline"}>Reproductive</Button>
-                <Button onMouseEnter={() => setActiveTab("exercise")} size="sm" variant={activeTab === "exercise" ? "default" : "outline"}>Exercise</Button>
-                <Button onMouseEnter={() => setActiveTab("environmental")} size="sm" variant={activeTab === "environmental" ? "default" : "outline"}>Environment</Button>
-                <Button onMouseEnter={() => setActiveTab("longevity")} size="sm" variant={activeTab === "longevity" ? "default" : "outline"}>Longevity</Button>
-                <Button onMouseEnter={() => setActiveTab("food-sensitivities")} size="sm" variant={activeTab === "food-sensitivities" ? "default" : "outline"}>Food Sensitivities</Button>
+                <Button onMouseEnter={() => setActiveTab("reproductive")} size="sm" variant={activeTab === "reproductive" ? "default" : "outline"} className="text-xs">Reproductive</Button>
+                <Button onMouseEnter={() => setActiveTab("exercise")} size="sm" variant={activeTab === "exercise" ? "default" : "outline"} className="text-xs">Exercise</Button>
+                <Button onMouseEnter={() => setActiveTab("environmental")} size="sm" variant={activeTab === "environmental" ? "default" : "outline"} className="text-xs">Environment</Button>
+                <Button onMouseEnter={() => setActiveTab("longevity")} size="sm" variant={activeTab === "longevity" ? "default" : "outline"} className="text-xs">Longevity</Button>
+                <Button onMouseEnter={() => setActiveTab("food-sensitivities")} size="sm" variant={activeTab === "food-sensitivities" ? "default" : "outline"} className="text-xs">Food Sensitivities</Button>
               </ButtonGroup>
             </div>
 
             <TabsContent value="health" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Health Insights</CardTitle>
+                  <CardTitle className="text-sm">Health Insights</CardTitle>
                   <CardDescription>
                     Genetic factors that may influence your health
                   </CardDescription>
@@ -925,7 +933,7 @@ export default function DnaResults() {
             <TabsContent value="fitness" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Fitness Recommendations</CardTitle>
+                  <CardTitle className="text-sm">Fitness Recommendations</CardTitle>
                   <CardDescription>
                     How your genes influence your athletic performance
                   </CardDescription>
@@ -997,7 +1005,7 @@ export default function DnaResults() {
             <TabsContent value="nutrition" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Nutrition Advice</CardTitle>
+                  <CardTitle className="text-sm">Nutrition Advice</CardTitle>
                   <CardDescription>
                     How your body processes different nutrients
                   </CardDescription>
@@ -1111,7 +1119,7 @@ export default function DnaResults() {
             <TabsContent value="variants" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Genetic Variants</CardTitle>
+                  <CardTitle className="text-sm">Genetic Variants</CardTitle>
                   <CardDescription>
                     Detailed breakdown of your analyzed genetic markers
                   </CardDescription>
@@ -1286,7 +1294,7 @@ export default function DnaResults() {
             <TabsContent value="drug-response" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Drug Response (Pharmacogenomics)</CardTitle>
+                  <CardTitle className="text-sm">Drug Response (Pharmacogenomics)</CardTitle>
                   <CardDescription>
                     How your genetics influence medication effectiveness and
                     safety
@@ -1364,7 +1372,7 @@ export default function DnaResults() {
             <TabsContent value="reproductive" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Reproductive Health</CardTitle>
+                  <CardTitle className="text-sm">Reproductive Health</CardTitle>
                   <CardDescription>
                     Genetic factors affecting fertility and reproductive
                     wellness
@@ -1442,7 +1450,7 @@ export default function DnaResults() {
             <TabsContent value="exercise" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Exercise Genomics</CardTitle>
+                  <CardTitle className="text-sm">Exercise Genomics</CardTitle>
                   <CardDescription>
                     Advanced genetic insights for athletic performance
                     optimization
@@ -1520,7 +1528,7 @@ export default function DnaResults() {
             <TabsContent value="environmental" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Environmental Sensitivity</CardTitle>
+                  <CardTitle className="text-sm">Environmental Sensitivity</CardTitle>
                   <CardDescription>
                     How your genetics influence response to environmental
                     factors
@@ -1598,7 +1606,7 @@ export default function DnaResults() {
             <TabsContent value="longevity" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Longevity & Aging Profile</CardTitle>
+                  <CardTitle className="text-sm">Longevity & Aging Profile</CardTitle>
                   <CardDescription>
                     Genetic factors influencing aging and longevity
                   </CardDescription>
@@ -1675,7 +1683,7 @@ export default function DnaResults() {
             <TabsContent value="food-sensitivities" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Food Sensitivities & Intolerances</CardTitle>
+                  <CardTitle className="text-sm">Food Sensitivities & Intolerances</CardTitle>
                   <CardDescription>
                     Genetic predispositions to food sensitivities and
                     intolerances
@@ -1753,7 +1761,7 @@ export default function DnaResults() {
             <TabsContent value="ancestry" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Ancestry Composition</CardTitle>
+                  <CardTitle className="text-sm">Ancestry Composition</CardTitle>
                   <CardDescription>
                     Your genetic heritage from around the world
                   </CardDescription>

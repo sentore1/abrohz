@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Bell, Check, X, Info, AlertTriangle } from "lucide-react";
+import { NotificationsSkeleton } from "@/components/notifications-skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 
 export default function NotificationsPage() {
+  const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([
     {
       id: "1",
@@ -27,7 +29,15 @@ export default function NotificationsPage() {
     },
   ]);
 
+  useEffect(() => {
+    setTimeout(() => setLoading(false), 500);
+  }, []);
+
   const unreadCount = notifications.filter(n => !n.read).length;
+
+  if (loading) {
+    return <NotificationsSkeleton />
+  }
 
   const markAsRead = (id: string) => {
     setNotifications(prev => 

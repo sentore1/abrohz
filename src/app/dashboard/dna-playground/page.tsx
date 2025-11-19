@@ -161,6 +161,10 @@ export default function DNAPlayground() {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't interfere if user is typing in an input/textarea
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+      
       if (e.ctrlKey || e.metaKey) {
         switch (e.key) {
           case 'z':
@@ -293,7 +297,7 @@ export default function DNAPlayground() {
     <div className="max-w-7xl mx-auto space-y-6">
                   {/* Header */}
                   <div>
-                    <h1 className="text-2xl font-bold text-gray-900">DNA Playground</h1>
+                    <h1 className="text-lg font-medium text-gray-900">DNA Playground</h1>
                     <p className="text-gray-600">Interactive DNA visualization and mockup tool</p>
                   </div>
 
@@ -358,18 +362,18 @@ export default function DNAPlayground() {
                   {/* Main Tools */}
                   <Tabs value={selectedTool} onValueChange={setSelectedTool} className="w-full">
                     <TabsList className="grid w-full grid-cols-6">
-                      <TabsTrigger value="sequence">Sequence Input</TabsTrigger>
-                      <TabsTrigger value="mutation">Mutation Lab</TabsTrigger>
-                      <TabsTrigger value="analysis">Analysis Tools</TabsTrigger>
-                      <TabsTrigger value="batch">Batch Ops</TabsTrigger>
-                      <TabsTrigger value="outcome">Biological Outcome</TabsTrigger>
-                      <TabsTrigger value="export">Export & Share</TabsTrigger>
+                      <TabsTrigger value="sequence" className="text-xs">Sequence Input</TabsTrigger>
+                      <TabsTrigger value="mutation" className="text-xs">Mutation Lab</TabsTrigger>
+                      <TabsTrigger value="analysis" className="text-xs">Analysis Tools</TabsTrigger>
+                      <TabsTrigger value="batch" className="text-xs">Batch Ops</TabsTrigger>
+                      <TabsTrigger value="outcome" className="text-xs">Biological Outcome</TabsTrigger>
+                      <TabsTrigger value="export" className="text-xs">Export & Share</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="sequence" className="space-y-4">
                       <Card>
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
+                          <CardTitle className="flex items-center gap-2 text-sm">
                             DNA Data Import
                           </CardTitle>
                         </CardHeader>
@@ -502,8 +506,8 @@ export default function DNAPlayground() {
                     <TabsContent value="mutation" className="space-y-4">
                       <Card>
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Zap className="w-5 h-5" />
+                          <CardTitle className="flex items-center gap-2 text-sm">
+                            <Zap className="w-4 h-4" />
                             Mutation Simulator
                           </CardTitle>
                         </CardHeader>
@@ -629,7 +633,7 @@ export default function DNAPlayground() {
                       <div className="grid md:grid-cols-2 gap-4">
                         <Card>
                           <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
+                            <CardTitle className="flex items-center gap-2 text-sm">
                               Sequence Analysis
                             </CardTitle>
                           </CardHeader>
@@ -705,7 +709,7 @@ export default function DNAPlayground() {
 
                         <Card>
                           <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
+                            <CardTitle className="flex items-center gap-2 text-sm">
                               Sequence Comparison
                             </CardTitle>
                           </CardHeader>
@@ -790,7 +794,7 @@ export default function DNAPlayground() {
                     <TabsContent value="batch" className="space-y-4">
                       <Card>
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
+                          <CardTitle className="flex items-center gap-2 text-sm">
                             Batch Operations
                           </CardTitle>
                         </CardHeader>
@@ -868,7 +872,7 @@ export default function DNAPlayground() {
                     <TabsContent value="outcome" className="space-y-4">
                       <Card>
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
+                          <CardTitle className="flex items-center gap-2 text-sm">
                             Biological Outcome Prediction
                           </CardTitle>
                         </CardHeader>
@@ -929,8 +933,8 @@ export default function DNAPlayground() {
                     <TabsContent value="export" className="space-y-4">
                       <Card>
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Download className="w-5 h-5" />
+                          <CardTitle className="flex items-center gap-2 text-sm">
+                            <Download className="w-4 h-4" />
                             Export & Share
                           </CardTitle>
                         </CardHeader>

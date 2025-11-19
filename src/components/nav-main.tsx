@@ -68,17 +68,19 @@ export function NavMain({
           </SidebarMenuItem>
         </SidebarMenu>
         
-        <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <DnaIcon className="h-5 w-5" />
-                New DNA Analysis
-              </DialogTitle>
-            </DialogHeader>
-            <DnaUpload onUploadSuccess={handleUploadSuccess} />
-          </DialogContent>
-        </Dialog>
+        {uploadDialogOpen && (
+          <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <DnaIcon className="h-5 w-5" />
+                  New DNA Analysis
+                </DialogTitle>
+              </DialogHeader>
+              <DnaUpload onUploadSuccess={handleUploadSuccess} />
+            </DialogContent>
+          </Dialog>
+        )}
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>

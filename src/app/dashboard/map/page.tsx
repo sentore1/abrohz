@@ -31,6 +31,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Spinner } from "@/components/kibo-ui/spinner";
+import { MapSkeleton } from "@/components/map-skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -413,11 +414,7 @@ export default function DnaMap() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Spinner className="text-blue-600" size={24} variant="infinite" />
-      </div>
-    );
+    return <MapSkeleton />
   }
 
   if (!hasDnaResults) {

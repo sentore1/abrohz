@@ -15,6 +15,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Dna, FileText, Map, Upload, TrendingUp, CheckCircle, Clock, AlertCircle, Heart, Activity, Salad, BellIcon, Star } from "lucide-react"
 import DnaUpload from "@/components/dna-upload"
+import { DashboardSkeleton } from "@/components/dashboard-skeleton"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 
@@ -56,6 +57,10 @@ export default function Page() {
 
     checkUserAndDnaStatus();
   }, []);
+
+  if (loading) {
+    return <DashboardSkeleton />
+  }
 
   return (
     <>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ComparisonSkeleton } from "@/components/comparison-skeleton";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -9,9 +10,18 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeftRight, BarChart3 } from "lucide-react";
 
 export default function ComparisonPage() {
+  const [loading, setLoading] = useState(true);
   const [sequence1, setSequence1] = useState('');
   const [sequence2, setSequence2] = useState('');
   const [comparison, setComparison] = useState<any>(null);
+
+  useEffect(() => {
+    setTimeout(() => setLoading(false), 500);
+  }, []);
+
+  if (loading) {
+    return <ComparisonSkeleton />
+  }
 
   const compareSequences = () => {
     const seq1 = sequence1.toUpperCase().replace(/[^ATGC]/g, '');
@@ -60,7 +70,7 @@ export default function ComparisonPage() {
   return (
     <div className="flex flex-1 flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Sequence Comparison</h1>
+            <h1 className="text-lg font-medium">Sequence Comparison</h1>
             <Button onClick={loadFromPlayground} variant="outline">
               Load from Experiments
             </Button>
