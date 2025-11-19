@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+export const dynamic = 'force-dynamic';
+
 export default function SuccessPage() {
   const [loading, setLoading] = useState(true);
   const [subscriptionCreated, setSubscriptionCreated] = useState(false);
