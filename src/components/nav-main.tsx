@@ -1,9 +1,23 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
-import { DnaIcon, PlusCircleIcon, MoreHorizontalIcon, ChevronDownIcon, ChevronRightIcon, type LucideIcon } from "lucide-react"
+import { DnaIcon, PlusCircleIcon, MoreHorizontalIcon, ChevronDownIcon, ChevronRightIcon, Lock, type LucideIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { createClient } from "@/lib/supabase/client"
+import { hasFeatureAccess } from "@/utils/feature-access"
+
+const FEATURE_MAP: Record<string, string> = {
+  '/dashboard': 'dashboard',
+  '/dashboard/results': 'dna_results',
+  '/dashboard/map': 'genetic_map',
+  '/dashboard/analytics': 'analytics',
+  '/dashboard/dna-playground': 'playground',
+  '/dashboard/settings': 'settings',
+  '/dashboard/experiments': 'experiments',
+  '/dashboard/comparison': 'comparison',
+  '/dashboard/templates': 'templates',
+};
 
 import { Button } from "@/components/ui/button"
 import {
@@ -38,7 +52,26 @@ export function NavMain({
 }) {
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false)
+  const [planName, setPlanName] = useState<string>('')
   const router = useRouter()
+  const supabase = createClient()
+  
+  useEffect(() => {
+    const fetchPlan = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      
+      const { data: subscription } = await supabase
+        .from('subscriptions')
+        .select('plan_name')
+        .eq('user_id', user.id)
+        .eq('status', 'active')
+        .single();
+      
+      setPlanName(subscription?.plan_name || '');
+    };
+    fetchPlan();
+  }, [supabase]);
   
   const handleUploadSuccess = () => {
     setUploadDialogOpen(false)
@@ -82,16 +115,34 @@ export function NavMain({
           </Dialog>
         )}
         <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title} asChild>
-                <Link href={item.url}>
-                  {item.icon && <item.icon />}
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {items.map((item) => {
+            const requiredFeature = FEATURE_MAP[item.url];
+            const hasAccess = !requiredFeature || hasFeatureAccess(planName, requiredFeature as any);
+            
+            return (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton 
+                  tooltip={hasAccess ? item.title : `${item.title} (Upgrade)`} 
+                  asChild={hasAccess}
+                  onClick={!hasAccess ? () => router.push('/pricing') : undefined}
+                  className={!hasAccess ? 'opacity-60 cursor-pointer' : ''}
+                >
+                  {hasAccess ? (
+                    <Link href={item.url}>
+                      {item.icon && <item.icon />}
+                      <span>{item.title}</span>
+                    </Link>
+                  ) : (
+                    <>
+                      {item.icon && <item.icon />}
+                      <span>{item.title}</span>
+                      <Lock className="ml-auto h-3 w-3" />
+                    </>
+                  )}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
           {moreItems && moreItems.length > 0 && (
             <>
               <SidebarMenuItem>
@@ -104,16 +155,34 @@ export function NavMain({
                   {isMoreOpen ? <ChevronDownIcon className="ml-auto h-4 w-4" /> : <ChevronRightIcon className="ml-auto h-4 w-4" />}
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {isMoreOpen && moreItems.map((item) => (
-                <SidebarMenuItem key={item.title} className="ml-4">
-                  <SidebarMenuButton tooltip={item.title} asChild>
-                    <Link href={item.url}>
-                      {item.icon && <item.icon />}
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {isMoreOpen && moreItems.map((item) => {
+                const requiredFeature = FEATURE_MAP[item.url];
+                const hasAccess = !requiredFeature || hasFeatureAccess(planName, requiredFeature as any);
+                
+                return (
+                  <SidebarMenuItem key={item.title} className="ml-4">
+                    <SidebarMenuButton 
+                      tooltip={hasAccess ? item.title : `${item.title} (Enterprise)`} 
+                      asChild={hasAccess}
+                      onClick={!hasAccess ? () => router.push('/pricing') : undefined}
+                      className={!hasAccess ? 'opacity-60 cursor-pointer' : ''}
+                    >
+                      {hasAccess ? (
+                        <Link href={item.url}>
+                          {item.icon && <item.icon />}
+                          <span>{item.title}</span>
+                        </Link>
+                      ) : (
+                        <>
+                          {item.icon && <item.icon />}
+                          <span>{item.title}</span>
+                          <Lock className="ml-auto h-3 w-3" />
+                        </>
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </>
           )}
         </SidebarMenu>

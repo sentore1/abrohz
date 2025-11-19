@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import UserProfile from "./user-profile";
+import { SubscriptionNotification } from "./subscription-notification";
 import { useEffect, useState } from "react";
 import { User } from "@supabase/supabase-js";
 
@@ -55,6 +56,7 @@ export default function Navbar() {
               <Link href="/dashboard" className="text-sm font-medium hover:opacity-70">
                 Dashboard
               </Link>
+              <SubscriptionNotification />
               <UserProfile />
             </>
           ) : (

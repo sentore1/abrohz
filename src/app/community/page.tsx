@@ -1,14 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import Header from "@/components/navbar";
 import Footer from "@/components/footer";
+import { FeatureGate } from "@/components/feature-gate";
 
-export default function CommunityPage() {
+function CommunityContent() {
   return (
-    <div>
-      {/* Header Component */}
-      <Header />
-
-      <div className="max-w-4xl mx-auto px-6 py-12">
+    <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
           <button className="text-blue-600 hover:text-blue-800 mb-6">
@@ -78,8 +77,17 @@ export default function CommunityPage() {
             </button>
           </Link>
         </section>
-      </div>
-       {/* Footer Component */}
+    </div>
+  );
+}
+
+export default function CommunityPage() {
+  return (
+    <div>
+      <Header />
+      <FeatureGate feature="community_access">
+        <CommunityContent />
+      </FeatureGate>
       <Footer />
     </div>
   );

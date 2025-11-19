@@ -403,30 +403,30 @@ export default function Home() {
       <div ref={footerRef} className={`fixed bottom-0 left-4 z-50 transition-all duration-700 ease-in-out ${showFooter ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'}`} onMouseEnter={() => setShowFooter(true)} onMouseLeave={() => {if(!footerHoveredPage) setShowFooter(false);}}>
         <div className="bg-white/95 backdrop-blur-md border border-gray-200 rounded-t-2xl py-2 px-4 shadow-lg">
           <div className="flex gap-2 overflow-x-hidden scroll-smooth justify-center">
-            <div className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-all cursor-pointer text-xs font-medium whitespace-nowrap animate-pulse" onMouseEnter={(e) => {setFooterHoveredPage('features'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/features" className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-all cursor-pointer text-xs font-medium whitespace-nowrap animate-pulse" onMouseEnter={(e) => {setFooterHoveredPage('features'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Features
-            </div>
-            <div className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('pricing'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            </Link>
+            <Link href="/pricing" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('pricing'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Pricing
-            </div>
-            <div className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('howitworks'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            </Link>
+            <Link href="/howitworks" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('howitworks'); setModalPosition(e.currentTarget.offsetLeft);}}>
               How It Works
-            </div>
-            <div className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('insights'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            </Link>
+            <Link href="/insights" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('insights'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Insights
-            </div>
-            <div className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('dashboard'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            </Link>
+            <Link href="/dashboard" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('dashboard'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Dashboard
-            </div>
-            <div className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('science'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            </Link>
+            <Link href="/science" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('science'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Science
-            </div>
-            <div className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('help'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            </Link>
+            <Link href="/help" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('help'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Help
-            </div>
-            <div className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('privacy'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            </Link>
+            <Link href="/policy" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('privacy'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Privacy
-            </div>
+            </Link>
           </div>
           <div className="border-t pt-2 text-center">
             <p className="text-xs text-gray-600">

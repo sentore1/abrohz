@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { FeatureGate } from "@/components/feature-gate";
 import {
   Card,
   CardContent,
@@ -52,7 +53,7 @@ import {
 } from "@/components/ui/chart";
 import { Kbd } from "@/components/ui/kbd";
 
-export default function AnalyticsPage() {
+function AnalyticsPageContent() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
@@ -401,5 +402,13 @@ export default function AnalyticsPage() {
                   </Card>
                 )}
     </div>
+  );
+}
+
+export default function AnalyticsPage() {
+  return (
+    <FeatureGate feature="dashboard_analytics">
+      <AnalyticsPageContent />
+    </FeatureGate>
   );
 }

@@ -1,10 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
+import { hasFeatureAccess, type FeatureName } from "./feature-access";
 
 export interface SubscriptionInfo {
   isActive: boolean;
   planName?: string;
   billingCycle?: 'monthly' | 'yearly';
   currentPeriodEnd?: string;
+  hasFeature?: (feature: FeatureName) => boolean;
 }
 
 /**
@@ -34,13 +36,26 @@ export async function getSubscriptionInfo(
   try {
     const supabase = await createClient();
 
+    const now = new Date();
+    const gracePeriod = new Date(now);
+    gracePeriod.setDate(gracePeriod.getDate() - 3); // 3 day grace period
+
     const { data: subscription, error } = await supabase
       .from("subscriptions")
       .select("*")
       .eq("user_id", userId)
       .eq("status", "active")
-      .gte("current_period_end", new Date().toISOString())
+      .gte("current_period_end", gracePeriod.toISOString())
       .maybeSingle();
+
+    // Auto-expire subscriptions past grace period
+    if (subscription && new Date(subscription.current_period_end) < gracePeriod) {
+      await supabase
+        .from("subscriptions")
+        .update({ status: "expired" })
+        .eq("id", subscription.id);
+      return { isActive: false };
+    }
 
     if (error) {
       console.error("Error checking subscription status:", error);
@@ -48,11 +63,13 @@ export async function getSubscriptionInfo(
     }
 
     if (subscription) {
+      const planName = subscription.plan_name;
       return {
         isActive: true,
-        planName: subscription.plan_name,
+        planName,
         billingCycle: subscription.billing_cycle,
         currentPeriodEnd: subscription.current_period_end,
+        hasFeature: (feature: FeatureName) => hasFeatureAccess(planName, feature),
       };
     }
 

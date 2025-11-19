@@ -7,12 +7,11 @@ export async function POST(request: NextRequest) {
     
     const { tid, refid, statusid, statusdesc } = body;
     
-    if (statusid === '01') { // Successful payment
+    if (statusid === '01') {
       console.log('Processing successful payment:', { tid, refid });
       const { createClient } = await import('@/lib/supabase/server');
       const supabase = await createClient();
       
-      // Extract info from refid (format: 4dnas_planName_billingCycle_email_at_domain_timestamp)
       const parts = refid.split('_');
       if (parts.length >= 5) {
         const planName = parts[1];
@@ -22,23 +21,41 @@ export async function POST(request: NextRequest) {
         const { data: user } = await supabase.auth.admin.getUserByEmail(emailPart);
         
         if (user?.user) {
+          // Check if user has existing subscription
+          const { data: existingSub } = await supabase
+            .from('subscriptions')
+            .select('*')
+            .eq('user_id', user.user.id)
+            .eq('status', 'active')
+            .single();
+          
           const startDate = new Date();
-          const endDate = new Date();
+          const endDate = new Date(existingSub?.current_period_end || startDate);
+          
           if (billingCycle === 'monthly') {
             endDate.setMonth(endDate.getMonth() + 1);
           } else {
             endDate.setFullYear(endDate.getFullYear() + 1);
           }
           
-          await supabase.from('subscriptions').insert({
-            user_id: user.user.id,
-            plan_name: planName,
-            billing_cycle: billingCycle,
-            status: 'active',
-            current_period_start: startDate.toISOString(),
-            current_period_end: endDate.toISOString(),
-            payment_reference: refid,
-          });
+          if (existingSub) {
+            // Renew existing subscription
+            await supabase.from('subscriptions').update({
+              current_period_end: endDate.toISOString(),
+              payment_reference: refid,
+            }).eq('id', existingSub.id);
+          } else {
+            // Create new subscription
+            await supabase.from('subscriptions').insert({
+              user_id: user.user.id,
+              plan_name: planName,
+              billing_cycle: billingCycle,
+              status: 'active',
+              current_period_start: startDate.toISOString(),
+              current_period_end: endDate.toISOString(),
+              payment_reference: refid,
+            });
+          }
         }
       }
     }

@@ -1,15 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import Header from "@/components/navbar";
 import Footer from "@/components/footer";
 import { ArrowLeft } from "lucide-react";
+import { FeatureGate } from "@/components/feature-gate";
 
-export default function NutritionAnalysisPage() {
+function NutritionContent() {
   return (
-    <div>
-      {/* Header Component */}
-      <Header />
-
-      <div className="max-w-4xl mx-auto px-6 py-12">
+    <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
           <button className="text-blue-600 hover:text-blue-800 mb-6">
@@ -85,9 +84,18 @@ export default function NutritionAnalysisPage() {
         </section>
 
 
-      </div>
-            {/* Footer Component */}
-            <Footer />
+    </div>
+  );
+}
+
+export default function NutritionAnalysisPage() {
+  return (
+    <div>
+      <Header />
+      <FeatureGate feature="nutrition_advice">
+        <NutritionContent />
+      </FeatureGate>
+      <Footer />
     </div>
   );
 }

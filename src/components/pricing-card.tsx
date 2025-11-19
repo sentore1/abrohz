@@ -38,91 +38,79 @@ export default function PricingCard({
 
   // Define features based on plan type
   const getFeatures = (planName: string | undefined) => {
-    const baseFeatures = [
-      "DNA data upload & storage",
-      "Basic health insights",
-      "Ancestry analysis",
-    ];
-
-    // If planName is undefined or empty, return default features
-    if (!planName) {
-      return [
-        "DNA data upload & storage",
-        "Health insights",
-        "Personalized recommendations",
-      ];
-    }
+    if (!planName) return ["Dashboard", "DNA Results", "Genetic Map", "Settings"];
 
     const planNameLower = planName.toLowerCase();
 
-    if (planNameLower.includes("basic") || planNameLower.includes("starter")) {
-      return baseFeatures;
-    } else if (
-      planNameLower.includes("pro") ||
-      planNameLower.includes("premium")
-    ) {
+    if (planNameLower.includes("basic")) {
       return [
-        ...baseFeatures,
-        "Detailed health reports",
-        "Fitness & nutrition recommendations",
-        "Quarterly updated insights",
+        "Dashboard",
+        "DNA Results (all tabs)",
+        "Genetic Map",
+        "Settings"
       ];
-    } else if (
-      planNameLower.includes("ultimate") ||
-      planNameLower.includes("enterprise")
-    ) {
+    } else if (planNameLower.includes("premium")) {
       return [
-        ...baseFeatures,
-        "Comprehensive health analysis",
-        "Personalized fitness & nutrition plan",
-        "Monthly updated insights",
-        "1-on-1 genetic counseling session",
-        "Family health risk assessment",
+        "All Basic Features",
+        "Playground",
+        "Analytics",
+        "Fitness",
+        "Nutrition",
+        "PDF Download"
+      ];
+    } else if (planNameLower.includes("enterprise")) {
+      return [
+        "All Premium Features",
+        "Experiments",
+        "Comparison",
+        "Templates",
+        "Community"
       ];
     }
 
-    // Default features if plan name doesn't match expected patterns
-    return [
-      "DNA data upload & storage",
-      "Health insights",
-      "Personalized recommendations",
-    ];
+    return ["Dashboard", "DNA Results", "Genetic Map", "Settings"];
   };
 
   const features = getFeatures(item.name);
 
   return (
     <Card
-      className={`w-[350px] relative overflow-hidden ${item.popular ? "border-2 border-blue-500 shadow-xl scale-105" : "border border-gray-200"}`}
+      className={`relative overflow-hidden transition-all hover:shadow-2xl ${item.popular ? "border-2 border-blue-500 shadow-xl scale-105 bg-blue-50" : "border border-gray-200 hover:border-blue-300"}`}
     >
       {item.popular && (
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-white to-purple-50 opacity-30" />
+        <div className="absolute top-0 right-0 bg-blue-600 text-white px-6 py-2 text-sm font-semibold rounded-bl-2xl">
+          POPULAR
+        </div>
       )}
-      <CardHeader className="relative">
-        {item.popular && (
-          <div className="px-4 py-1.5 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full w-fit mb-4">
-            Most Popular
-          </div>
-        )}
-        <CardTitle className="text-2xl font-bold tracking-tight text-gray-900">
+      <CardHeader className="relative pt-8 pb-6">
+        <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
           {item.name || "Premium Plan"}
         </CardTitle>
-        <CardDescription className="flex items-baseline gap-2 mt-2">
-          <span className="text-4xl font-bold text-gray-900">${item.price || 40}</span>
-          <span className="text-gray-600">/month</span>
+        <div className="flex items-baseline gap-1 mb-4">
+          <span className="text-5xl font-extrabold text-blue-600">
+            ${item.price || 40}
+          </span>
+          <span className="text-gray-500 text-lg">/month</span>
+        </div>
+        <CardDescription className="text-gray-600 text-base">
+          {item.name === "Basic" && "Perfect for getting started with DNA analysis"}
+          {item.name === "Premium" && "Most comprehensive analysis for serious users"}
+          {item.name === "Enterprise" && "Complete solution for organizations and teams"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="relative">
-        <ul className="space-y-3">
+      <CardContent className="relative pb-6">
+        <ul className="space-y-4">
           {features.map((feature, index) => (
-            <li key={index} className="flex items-start">
-              <Check className="w-5 h-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
-              <span className="text-gray-700">{feature}</span>
+            <li key={index} className="flex items-start gap-3">
+              <div className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Check className="w-3 h-3 text-blue-600" />
+              </div>
+              <span className="text-gray-700 text-sm">{feature}</span>
             </li>
           ))}
         </ul>
       </CardContent>
-      <CardFooter className="relative">
+      <CardFooter className="relative pt-6">
         {user ? (
           <CheckoutDialog 
             planName={item.name || "Premium"}
@@ -132,9 +120,9 @@ export default function PricingCard({
         ) : (
           <Button
             onClick={handleCheckout}
-            className={`w-full py-6 text-lg font-medium`}
+            className={`w-full py-6 text-base font-semibold rounded-xl ${item.popular ? "bg-blue-600 hover:bg-blue-700" : ""}`}
           >
-            Sign Up & Select
+            Get Started
           </Button>
         )}
       </CardFooter>

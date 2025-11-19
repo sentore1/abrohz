@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import { FeatureGate } from "@/components/feature-gate";
 import { useRouter } from "next/navigation";
 import { ResultsSkeleton } from "@/components/results-skeleton";
 import {
@@ -777,13 +778,15 @@ export default function DnaResults() {
                 message="Creating report..."
               />
             ) : (
-              <Button
-                onClick={downloadPDF}
-                className="flex items-center gap-2"
-              >
-                <Download className="h-4 w-4" />
-                Download PDF
-              </Button>
+              <FeatureGate feature="pdf_download">
+                <Button
+                  onClick={downloadPDF}
+                  className="flex items-center gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  Download PDF
+                </Button>
+              </FeatureGate>
             )}
           </div>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -1292,6 +1295,7 @@ export default function DnaResults() {
             </TabsContent>
 
             <TabsContent value="drug-response" className="space-y-6">
+              <FeatureGate feature="drug_response">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm">Drug Response (Pharmacogenomics)</CardTitle>
@@ -1367,9 +1371,11 @@ export default function DnaResults() {
                   })()}
                 </CardContent>
               </Card>
+              </FeatureGate>
             </TabsContent>
 
             <TabsContent value="reproductive" className="space-y-6">
+              <FeatureGate feature="reproductive_health">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm">Reproductive Health</CardTitle>
@@ -1445,9 +1451,11 @@ export default function DnaResults() {
                   })()}
                 </CardContent>
               </Card>
+              </FeatureGate>
             </TabsContent>
 
             <TabsContent value="exercise" className="space-y-6">
+              <FeatureGate feature="exercise_genomics">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm">Exercise Genomics</CardTitle>
@@ -1523,9 +1531,11 @@ export default function DnaResults() {
                   })()}
                 </CardContent>
               </Card>
+              </FeatureGate>
             </TabsContent>
 
             <TabsContent value="environmental" className="space-y-6">
+              <FeatureGate feature="environmental_sensitivity">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm">Environmental Sensitivity</CardTitle>
@@ -1601,9 +1611,11 @@ export default function DnaResults() {
                   })()}
                 </CardContent>
               </Card>
+              </FeatureGate>
             </TabsContent>
 
             <TabsContent value="longevity" className="space-y-6">
+              <FeatureGate feature="longevity_aging">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm">Longevity & Aging Profile</CardTitle>
@@ -1678,9 +1690,11 @@ export default function DnaResults() {
                   })()}
                 </CardContent>
               </Card>
+              </FeatureGate>
             </TabsContent>
 
             <TabsContent value="food-sensitivities" className="space-y-6">
+              <FeatureGate feature="food_sensitivities">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm">Food Sensitivities & Intolerances</CardTitle>
@@ -1756,6 +1770,7 @@ export default function DnaResults() {
                   })()}
                 </CardContent>
               </Card>
+              </FeatureGate>
             </TabsContent>
 
             <TabsContent value="ancestry" className="space-y-6">
