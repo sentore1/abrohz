@@ -258,7 +258,7 @@ export function ChartAreaInteractive() {
           config={chartConfig}
           className="aspect-auto h-[250px] w-full"
         >
-          {chartType === "area" && (
+          {chartType === "area" ? (
             <AreaChart data={filteredData}>
               <defs>
                 <linearGradient id="fillDesktop" x1="0" y1="0" x2="0" y2="1">
@@ -330,8 +330,7 @@ export function ChartAreaInteractive() {
                 stackId="a"
               />
             </AreaChart>
-          )}
-          {chartType === "bar" && (
+          ) : chartType === "bar" ? (
             <BarChart data={filteredData}>
               <CartesianGrid vertical={false} />
               <XAxis
@@ -365,8 +364,7 @@ export function ChartAreaInteractive() {
               <Bar dataKey="analyses" fill="var(--color-analyses)" />
               <Bar dataKey="variants" fill="var(--color-variants)" />
             </BarChart>
-          )}
-          {chartType === "pie" && (
+          ) : (
             <PieChart>
               <Pie
                 data={[
