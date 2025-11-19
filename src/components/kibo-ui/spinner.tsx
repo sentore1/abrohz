@@ -23,5 +23,3 @@ export const Spinner = ({ className = "", size = 24, variant = "default" }: Spin
     />
   );
 };
-
-export type { SpinnerProps };
