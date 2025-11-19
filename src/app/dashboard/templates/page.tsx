@@ -227,7 +227,7 @@ export default function TemplatesPage() {
           </div>
 
           {categories.map(category => {
-            const categoryColor = {
+            const categoryColors: Record<string, string> = {
               'Expression': '#10B981',
               'Reporter': '#F59E0B', 
               'Editing': '#A855F7',
@@ -235,7 +235,8 @@ export default function TemplatesPage() {
               'Optogenetics': '#3B82F6',
               'Metabolism': '#F97316',
               'Custom': '#6B7280'
-            }[category] || '#6B7280';
+            };
+            const categoryColor = categoryColors[category] || '#6B7280';
             
             return (
               <div key={category} className="mb-6">
