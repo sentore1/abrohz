@@ -113,9 +113,9 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-white flex items-center justify-center p-2 sm:p-4">
       {/* Feedback Icon */}
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
         <div className="relative">
           <div className="cursor-pointer hover:scale-110 transition-all" onMouseEnter={() => {setShowFeedback(true); if(feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);}} onMouseLeave={() => {feedbackTimeoutRef.current = setTimeout(() => setShowFeedback(false), 300);}}>
             <Target className="w-4 h-4 text-gray-800" />
@@ -151,54 +151,54 @@ export default function Home() {
       </div>
 
       <div className="max-w-6xl w-full relative">
-        <div className="grid lg:grid-cols-2 gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 items-center">
           {/* Left Content */}
-          <div className="space-y-6 relative">
+          <div className="space-y-4 sm:space-y-6 relative px-2 sm:px-0">
 
             <div className="transition-all duration-500 opacity-100 translate-y-0">
-              <h1 className="text-6xl sm:text-7xl font-light text-gray-900">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light text-gray-900">
                 Unlock Your<br />Genetic Potential
               </h1>
               
-              <p className="text-base text-gray-600 mt-4">
+              <p className="text-sm sm:text-base text-gray-600 mt-3 sm:mt-4">
                 Discover personalized health insights from your DNA.
               </p>
             </div>
             
-            <div className="space-y-4 transition-all duration-500 translate-y-0 pb-16" onMouseEnter={() => {if (timeoutRef.current) clearTimeout(timeoutRef.current); setShowButtons(true);}} onMouseLeave={() => {timeoutRef.current = setTimeout(() => {setShowButtons(false); setShowOtherPages(false); setShowPreview(false); setHoveredPage(null);}, 2000);}}>
+            <div className="space-y-3 sm:space-y-4 transition-all duration-500 translate-y-0 pb-12 sm:pb-16" onMouseEnter={() => {if (timeoutRef.current) clearTimeout(timeoutRef.current); setShowButtons(true);}} onMouseLeave={() => {timeoutRef.current = setTimeout(() => {setShowButtons(false); setShowOtherPages(false); setShowPreview(false); setHoveredPage(null);}, 2000);}}>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center px-6 py-3 text-white bg-blue-600 rounded-full hover:bg-blue-700 hover:scale-105 transition-all"
+                className="inline-flex items-center px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base text-white bg-blue-600 rounded-full hover:bg-blue-700 hover:scale-105 transition-all"
               >
                 Start Analysis
-                <ArrowRight className="ml-2 w-4 h-4" />
+                <ArrowRight className="ml-2 w-3 h-3 sm:w-4 sm:h-4" />
               </Link>
               
-              <div className={`space-y-2 transition-all duration-300 ${showButtons ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                <Link href="/features" className="inline-block px-4 py-1 text-sm text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('features'); setShowPreview(true);}}>
+              <div className={`flex flex-wrap gap-2 transition-all duration-300 ${showButtons ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+                <Link href="/features" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('features'); setShowPreview(true);}}>
                   View Features
                 </Link>
-                <Link href="/pricing" className="inline-block px-4 py-1 text-sm text-gray-600 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('pricing'); setShowPreview(true);}}>
+                <Link href="/pricing" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-600 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('pricing'); setShowPreview(true);}}>
                   See Pricing
                 </Link>
                 <button 
-                  className="inline-block px-4 py-1 text-sm text-gray-500 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center"
+                  className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-500 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center"
                   onMouseEnter={() => setShowOtherPages(true)}
                 >
                   Other Pages
                 </button>
                 
-                <div className={`space-y-2 transition-all duration-300 ${showOtherPages ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                  <Link href="/about" className="inline-block px-4 py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('about'); setShowPreview(true);}}>
+                <div className={`flex flex-wrap gap-2 transition-all duration-300 ${showOtherPages ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+                  <Link href="/about" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('about'); setShowPreview(true);}}>
                     About
                   </Link>
-                  <Link href="/contact" className="inline-block px-4 py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('contact'); setShowPreview(true);}}>
+                  <Link href="/contact" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('contact'); setShowPreview(true);}}>
                     Contact
                   </Link>
-                  <Link href="/help" className="inline-block px-4 py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('help'); setShowPreview(true);}}>
+                  <Link href="/help" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('help'); setShowPreview(true);}}>
                     Help
                   </Link>
-                  <Link href="/privacy" className="inline-block px-4 py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('privacy'); setShowPreview(true);}}>
+                  <Link href="/privacy" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('privacy'); setShowPreview(true);}}>
                     Privacy
                   </Link>
                 </div>
@@ -207,13 +207,13 @@ export default function Home() {
           </div>
 
           {/* Right Content - Animated DNA Helix */}
-          <div className="relative">
+          <div className="relative mt-8 lg:mt-0">
 
 
             {/* DNA Helix Visualization */}
-            <div className={`min-h-[300px] relative overflow-hidden transition-all duration-300 ${showPreview ? 'transform scale-[0.3] translate-x-[200px] -translate-y-[150px]' : isDNAHovered ? 'scale-110' : 'scale-90'}`} onMouseEnter={() => {setIsAnimating(false); setShowContent(true); setIsDNAHovered(true);}} onMouseLeave={() => {setIsAnimating(true); setIsDNAHovered(false);}}>
+            <div className={`min-h-[250px] sm:min-h-[300px] relative overflow-hidden transition-all duration-300 ${showPreview ? 'hidden lg:block lg:transform lg:scale-[0.3] lg:translate-x-[200px] lg:-translate-y-[150px]' : isDNAHovered ? 'scale-105 sm:scale-110' : 'scale-95 sm:scale-90'}`} onMouseEnter={() => {setIsAnimating(false); setShowContent(true); setIsDNAHovered(true);}} onMouseLeave={() => {setIsAnimating(true); setIsDNAHovered(false);}}>
               {hoveredVariant && (
-                <div className="absolute bottom-4 left-4 bg-white rounded-lg shadow-lg p-3 border border-gray-200 text-sm max-w-xs z-20">
+                <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 bg-white rounded-lg shadow-lg p-2 sm:p-3 border border-gray-200 text-xs sm:text-sm max-w-[200px] sm:max-w-xs z-20">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-green-500"></div>
                     <span className="font-semibold">{hoveredVariant.rsId}</span>
@@ -226,7 +226,7 @@ export default function Home() {
                 width="300"
                 height="300"
                 viewBox="0 0 300 300"
-                className="w-full h-full"
+                className="w-full h-auto max-w-[300px] mx-auto"
               >
                 <defs>
                   <linearGradient
@@ -368,31 +368,31 @@ export default function Home() {
 
       {/* Variant Details Popup */}
       {selectedVariant && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50" onClick={() => setSelectedVariant(null)}>
-          <div className="bg-white rounded-2xl p-6 max-w-md mx-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4" onClick={() => setSelectedVariant(null)}>
+          <div className="bg-white rounded-2xl p-4 sm:p-6 max-w-sm sm:max-w-md w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
               <div className="flex items-center gap-2">
-                <div className={`w-3 h-3 rounded-full`} style={{backgroundColor: selectedVariant.color}}></div>
-                <h3 className="text-lg font-bold text-gray-900">{selectedVariant.rsId}</h3>
+                <div className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full`} style={{backgroundColor: selectedVariant.color}}></div>
+                <h3 className="text-base sm:text-lg font-bold text-gray-900">{selectedVariant.rsId}</h3>
               </div>
               <button 
                 onClick={() => setSelectedVariant(null)}
-                className="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 text-sm"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 text-xs sm:text-sm"
               >
                 ✕
               </button>
             </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <span className="text-sm font-medium text-gray-700">Category</span>
-                <span className="px-2 py-1 bg-blue-600 text-white rounded-full text-xs font-medium">{selectedVariant.category}</span>
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex items-center justify-between p-2 sm:p-3 bg-gray-50 rounded-lg">
+                <span className="text-xs sm:text-sm font-medium text-gray-700">Category</span>
+                <span className="px-2 py-0.5 sm:py-1 bg-blue-600 text-white rounded-full text-xs font-medium">{selectedVariant.category}</span>
               </div>
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <span className="text-sm font-medium text-gray-700">Impact</span>
-                <span className="text-sm font-semibold capitalize" style={{color: selectedVariant.color}}>{selectedVariant.impact}</span>
+              <div className="flex items-center justify-between p-2 sm:p-3 bg-gray-50 rounded-lg">
+                <span className="text-xs sm:text-sm font-medium text-gray-700">Impact</span>
+                <span className="text-xs sm:text-sm font-semibold capitalize" style={{color: selectedVariant.color}}>{selectedVariant.impact}</span>
               </div>
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-800">{selectedVariant.description}</p>
+              <div className="p-2 sm:p-3 bg-blue-50 rounded-lg">
+                <p className="text-xs sm:text-sm text-blue-800">{selectedVariant.description}</p>
               </div>
             </div>
           </div>
@@ -400,36 +400,36 @@ export default function Home() {
       )}
       
       {/* Footer */}
-      <div ref={footerRef} className={`fixed bottom-0 left-4 z-50 transition-all duration-700 ease-in-out ${showFooter ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'}`} onMouseEnter={() => setShowFooter(true)} onMouseLeave={() => {if(!footerHoveredPage) setShowFooter(false);}}>
-        <div className="bg-white/95 backdrop-blur-md border border-gray-200 rounded-t-2xl py-2 px-4 shadow-lg">
-          <div className="flex gap-2 overflow-x-hidden scroll-smooth justify-center">
-            <Link href="/features" className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-all cursor-pointer text-xs font-medium whitespace-nowrap animate-pulse" onMouseEnter={(e) => {setFooterHoveredPage('features'); setModalPosition(e.currentTarget.offsetLeft);}}>
+      <div ref={footerRef} className={`fixed bottom-0 left-2 right-2 sm:left-4 sm:right-auto z-50 transition-all duration-700 ease-in-out ${showFooter ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'}`} onMouseEnter={() => setShowFooter(true)} onMouseLeave={() => {if(!footerHoveredPage) setShowFooter(false);}}>
+        <div className="bg-white/95 backdrop-blur-md border border-gray-200 rounded-t-2xl py-2 px-2 sm:px-4 shadow-lg">
+          <div className="flex gap-1.5 sm:gap-2 overflow-x-auto scroll-smooth justify-start sm:justify-center">
+            <Link href="/features" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap animate-pulse" onMouseEnter={(e) => {setFooterHoveredPage('features'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Features
             </Link>
-            <Link href="/pricing" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('pricing'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/pricing" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('pricing'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Pricing
             </Link>
-            <Link href="/howitworks" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('howitworks'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/howitworks" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('howitworks'); setModalPosition(e.currentTarget.offsetLeft);}}>
               How It Works
             </Link>
-            <Link href="/insights" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('insights'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/insights" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('insights'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Insights
             </Link>
-            <Link href="/dashboard" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('dashboard'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/dashboard" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('dashboard'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Dashboard
             </Link>
-            <Link href="/science" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('science'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/science" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('science'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Science
             </Link>
-            <Link href="/help" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('help'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/help" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('help'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Help
             </Link>
-            <Link href="/policy" className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('privacy'); setModalPosition(e.currentTarget.offsetLeft);}}>
+            <Link href="/policy" className="px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-all cursor-pointer text-[10px] sm:text-xs font-medium whitespace-nowrap" onMouseEnter={(e) => {setFooterHoveredPage('privacy'); setModalPosition(e.currentTarget.offsetLeft);}}>
               Privacy
             </Link>
           </div>
-          <div className="border-t pt-2 text-center">
-            <p className="text-xs text-gray-600">
+          <div className="border-t pt-1.5 sm:pt-2 text-center">
+            <p className="text-[10px] sm:text-xs text-gray-600">
               © 2026 4DNA - Unlock your genetic potential with privacy and precision by{" "}
               <a href="https://instagram.com/abrohz" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700">@abrohz</a>
             </p>
@@ -441,8 +441,8 @@ export default function Home() {
       {footerHoveredPage && footerRef.current && (
         <>
           <div className="fixed inset-0 bg-black bg-opacity-50 z-40"></div>
-          <div className="fixed bottom-20 left-4 z-[60] transition-all duration-500 ease-out" style={{width: footerRef.current.offsetWidth}} onMouseEnter={() => {setFooterHoveredPage(footerHoveredPage); setShowFooter(true);}} onMouseLeave={() => {setFooterHoveredPage(null); setShowFooter(false);}}>
-            <div className="bg-white rounded-t-2xl p-4 w-full max-h-[70vh] overflow-y-auto shadow-2xl animate-in slide-in-from-bottom-4 fade-in duration-500">
+          <div className="fixed bottom-16 sm:bottom-20 left-2 right-2 sm:left-4 sm:right-auto z-[60] transition-all duration-500 ease-out" style={{width: window.innerWidth < 640 ? 'auto' : footerRef.current.offsetWidth}} onMouseEnter={() => {setFooterHoveredPage(footerHoveredPage); setShowFooter(true);}} onMouseLeave={() => {setFooterHoveredPage(null); setShowFooter(false);}}>
+            <div className="bg-white rounded-t-2xl p-3 sm:p-4 w-full max-h-[60vh] sm:max-h-[70vh] overflow-y-auto shadow-2xl animate-in slide-in-from-bottom-4 fade-in duration-500">
             {footerHoveredPage === 'features' && (
               <div>
                 <h2 className="text-sm font-bold text-gray-900 mb-2">Advanced DNA Features</h2>
@@ -727,8 +727,8 @@ export default function Home() {
       
       {/* Page Preview Modal */}
       {showPreview && hoveredPage && (
-        <div className="fixed top-1/2 left-[65%] transform -translate-x-1/2 -translate-y-1/2 z-40" onMouseEnter={() => setShowPreview(true)} onMouseLeave={() => {setShowPreview(false); setHoveredPage(null);}}>
-          <div className="bg-white rounded-2xl p-4 sm:p-6 md:p-8 max-w-xs sm:max-w-sm md:max-w-md min-h-[350px] sm:min-h-[400px] md:min-h-[450px] shadow-lg border border-gray-200">
+        <div className="hidden lg:block fixed top-1/2 left-[65%] transform -translate-x-1/2 -translate-y-1/2 z-40" onMouseEnter={() => setShowPreview(true)} onMouseLeave={() => {setShowPreview(false); setHoveredPage(null);}}>
+          <div className="bg-white rounded-2xl p-6 md:p-8 max-w-sm md:max-w-md min-h-[400px] md:min-h-[450px] shadow-lg border border-gray-200">
             <div className="space-y-4">
               {hoveredPage === 'features' && (
                 <>
@@ -896,7 +896,7 @@ export default function Home() {
       )}
       
       {/* Footer Trigger */}
-      <div className="fixed bottom-0 left-12 w-16 h-4 bg-blue-600 rounded-t-lg cursor-pointer shadow-lg hover:shadow-2xl transition-shadow" onMouseEnter={() => setShowFooter(true)}></div>
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 sm:left-12 sm:translate-x-0 w-12 sm:w-16 h-3 sm:h-4 bg-blue-600 rounded-t-lg cursor-pointer shadow-lg hover:shadow-2xl transition-shadow" onMouseEnter={() => setShowFooter(true)}></div>
     </div>
   );
 }

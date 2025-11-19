@@ -7,17 +7,17 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default function Hero() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <Card className="max-w-md border-0 shadow-none">
-        <CardContent className="p-8 text-center space-y-6">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <Card className="max-w-md w-full border-0 shadow-none">
+        <CardContent className="p-4 sm:p-6 md:p-8 text-center space-y-4 sm:space-y-6">
           
-          <Avatar className="mx-auto w-16 h-16">
-            <AvatarFallback className="text-2xl">🧬</AvatarFallback>
+          <Avatar className="mx-auto w-12 h-12 sm:w-16 sm:h-16">
+            <AvatarFallback className="text-xl sm:text-2xl">🧬</AvatarFallback>
           </Avatar>
           
-          <div className="space-y-2">
-            <h1 className="text-3xl font-light">DNA Analysis</h1>
-            <p className="text-muted-foreground">Upload. Analyze. Understand.</p>
+          <div className="space-y-1 sm:space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-light">DNA Analysis</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">Upload. Analyze. Understand.</p>
           </div>
           
           <Separator />
@@ -26,7 +26,7 @@ export default function Hero() {
             <Link href="/dashboard">Start Analysis</Link>
           </Button>
           
-          <div className="flex justify-center gap-2">
+          <div className="flex justify-center gap-2 flex-wrap">
             <Badge variant="outline" className="text-xs">23andMe</Badge>
             <Badge variant="outline" className="text-xs">AncestryDNA</Badge>
           </div>

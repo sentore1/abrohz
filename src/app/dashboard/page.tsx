@@ -65,17 +65,17 @@ export default function Page() {
   return (
     <>
       <OnboardingDialog />
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:gap-6 p-4 sm:p-6">
 
 
               {/* DNA Status Alert */}
               <div className="w-full">
                 {!hasDnaResults ? (
                   <Alert className="border-primary/20 bg-primary/5">
-                    <Dna className="h-4 w-4" />
-                    <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <span>Upload your DNA data to get started with personalized genetic insights</span>
-                      <Button size="sm" onClick={() => {
+                    <Dna className="h-3 w-3 sm:h-4 sm:w-4" />
+                    <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+                      <span className="text-xs sm:text-sm">Upload your DNA data to get started with personalized genetic insights</span>
+                      <Button size="sm" className="text-xs" onClick={() => {
                         const uploadSection = document.getElementById('dna-upload-section');
                         uploadSection?.scrollIntoView({ behavior: 'smooth' });
                       }}>
@@ -86,8 +86,8 @@ export default function Page() {
                   </Alert>
                 ) : (
                   <Alert className="border-green-200 bg-green-50">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
-                    <AlertDescription>
+                    <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
+                    <AlertDescription className="text-xs sm:text-sm">
                       Your DNA analysis is complete! View your personalized insights and recommendations.
                     </AlertDescription>
                   </Alert>
@@ -96,45 +96,45 @@ export default function Page() {
 
               {/* Navigation Tabs */}
               <div className="w-full">
-                <div className="flex flex-wrap gap-2 mb-6">
-                  <ButtonGroup className="flex-wrap">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-6">
+                  <ButtonGroup className="flex-wrap gap-1.5 sm:gap-2">
                     <Button 
                       size="sm" 
                       variant={activeTab === "overview" ? "default" : "outline"}
                       onClick={() => setActiveTab("overview")}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"
                     >
-                      <Dna className="h-4 w-4" />
-                      Overview
+                      <Dna className="h-3 w-3 sm:h-4 sm:w-4" />
+                      <span className="hidden xs:inline">Overview</span>
                     </Button>
                     <Button 
                       size="sm" 
                       variant={activeTab === "results" ? "default" : "outline"}
                       disabled={!hasDnaResults}
                       onClick={() => setActiveTab("results")}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"
                     >
-                      <FileText className="h-4 w-4" />
-                      Results
+                      <FileText className="h-3 w-3 sm:h-4 sm:w-4" />
+                      <span className="hidden xs:inline">Results</span>
                     </Button>
                     <Button 
                       size="sm" 
                       variant={activeTab === "upload" ? "default" : "outline"}
                       onClick={() => setActiveTab("upload")}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"
                     >
-                      <Upload className="h-4 w-4" />
-                      Upload
+                      <Upload className="h-3 w-3 sm:h-4 sm:w-4" />
+                      <span className="hidden xs:inline">Upload</span>
                     </Button>
                     <Button 
                       size="sm" 
                       variant={activeTab === "insights" ? "default" : "outline"}
                       disabled={!hasDnaResults}
                       onClick={() => setActiveTab("insights")}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"
                     >
-                      <TrendingUp className="h-4 w-4" />
-                      Insights
+                      <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />
+                      <span className="hidden xs:inline">Insights</span>
                     </Button>
                   </ButtonGroup>
                 </div>
@@ -142,53 +142,53 @@ export default function Page() {
                 {/* Tab Content */}
                 <div className="w-full">
                   {activeTab === "overview" && (
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                       {/* Quick Stats Grid */}
-                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="cursor-pointer p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors" onClick={() => router.push("/dashboard/results")}>
-                          <div className="flex items-center gap-3">
-                            <FileText className="h-4 w-4" />
-                            <div className="flex-1">
-                              <p className="text-sm font-medium">DNA Results</p>
-                              <p className="text-xs text-muted-foreground">{hasDnaResults ? "Ready" : "Pending"}</p>
+                      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="cursor-pointer p-2.5 sm:p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors" onClick={() => router.push("/dashboard/results")}>
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs sm:text-sm font-medium truncate">DNA Results</p>
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">{hasDnaResults ? "Ready" : "Pending"}</p>
                             </div>
-                            {hasDnaResults && <Badge variant="outline" className="text-xs">Premium</Badge>}
+                            {hasDnaResults && <Badge variant="outline" className="text-[10px] sm:text-xs">Premium</Badge>}
                           </div>
                         </div>
                         
-                        <div className="cursor-pointer p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors" onClick={() => hasDnaResults && router.push("/dashboard/map")}>
-                          <div className="flex items-center gap-3">
-                            <Map className="h-4 w-4" />
-                            <div className="flex-1">
-                              <p className="text-sm font-medium">Genetic Map</p>
-                              <p className="text-xs text-muted-foreground">{hasDnaResults ? "Explore" : "N/A"}</p>
+                        <div className="cursor-pointer p-2.5 sm:p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors" onClick={() => hasDnaResults && router.push("/dashboard/map")}>
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <Map className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs sm:text-sm font-medium truncate">Genetic Map</p>
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">{hasDnaResults ? "Explore" : "N/A"}</p>
                             </div>
-                            <Progress value={hasDnaResults ? 100 : 0} className="w-16 h-2" />
+                            <Progress value={hasDnaResults ? 100 : 0} className="w-12 sm:w-16 h-1.5 sm:h-2" />
                           </div>
                         </div>
                         
-                        <div className="cursor-pointer p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <div className="flex items-center gap-3">
-                            <Upload className="h-4 w-4" />
-                            <div className="flex-1">
-                              <p className="text-sm font-medium">Upload Status</p>
-                              <p className="text-xs text-muted-foreground">Ready</p>
+                        <div className="cursor-pointer p-2.5 sm:p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors">
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs sm:text-sm font-medium truncate">Upload Status</p>
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">Ready</p>
                             </div>
-                            <Badge variant="outline" className="text-xs">Available</Badge>
+                            <Badge variant="outline" className="text-[10px] sm:text-xs">Available</Badge>
                           </div>
                         </div>
                         
-                        <div className="cursor-pointer p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <div className="flex items-center gap-3">
-                            <TrendingUp className="h-4 w-4" />
-                            <div className="flex-1">
-                              <p className="text-sm font-medium">Insights</p>
-                              <p className="text-xs text-muted-foreground">{hasDnaResults ? "Available" : "Pending"}</p>
+                        <div className="cursor-pointer p-2.5 sm:p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors">
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs sm:text-sm font-medium truncate">Insights</p>
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">{hasDnaResults ? "Available" : "Pending"}</p>
                             </div>
                             {hasDnaResults ? (
-                              <Badge variant="default" className="text-xs">Ready</Badge>
+                              <Badge variant="default" className="text-[10px] sm:text-xs">Ready</Badge>
                             ) : (
-                              <Badge variant="secondary" className="text-xs">Required</Badge>
+                              <Badge variant="secondary" className="text-[10px] sm:text-xs">Required</Badge>
                             )}
                           </div>
                         </div>
@@ -199,40 +199,40 @@ export default function Page() {
                       
                       {/* Analysis History */}
                       <Card>
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm flex items-center gap-2">
+                        <CardHeader className="pb-2 sm:pb-3">
+                          <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
                             <Dna className="h-3 w-3" />
                             DNA Analysis
                           </CardTitle>
                         </CardHeader>
                         <CardContent>
                           {hasDnaResults ? (
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <CheckCircle className="h-4 w-4 text-green-600" />
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                              <div className="flex items-center gap-2 sm:gap-3">
+                                <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-600" />
                                 <div>
-                                  <p className="text-sm font-medium">Analysis Complete</p>
-                                  <p className="text-xs text-muted-foreground">All variants processed</p>
+                                  <p className="text-xs sm:text-sm font-medium">Analysis Complete</p>
+                                  <p className="text-[10px] sm:text-xs text-muted-foreground">All variants processed</p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-4 text-right">
+                              <div className="flex items-center gap-3 sm:gap-4 text-right">
                                 <div>
-                                  <p className="text-lg font-semibold">247</p>
-                                  <p className="text-xs text-muted-foreground">Variants</p>
+                                  <p className="text-base sm:text-lg font-semibold">247</p>
+                                  <p className="text-[10px] sm:text-xs text-muted-foreground">Variants</p>
                                 </div>
                                 <div>
-                                  <p className="text-lg font-semibold">15</p>
-                                  <p className="text-xs text-muted-foreground">High Impact</p>
+                                  <p className="text-base sm:text-lg font-semibold">15</p>
+                                  <p className="text-[10px] sm:text-xs text-muted-foreground">High Impact</p>
                                 </div>
-                                <Badge variant="outline" className="ml-2">Ready</Badge>
+                                <Badge variant="outline" className="ml-2 text-[10px] sm:text-xs">Ready</Badge>
                               </div>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-3">
-                              <Clock className="h-4 w-4 text-muted-foreground" />
+                            <div className="flex items-center gap-2 sm:gap-3">
+                              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
                               <div>
-                                <p className="text-sm font-medium">No analysis yet</p>
-                                <p className="text-xs text-muted-foreground">Upload DNA data to begin</p>
+                                <p className="text-xs sm:text-sm font-medium">No analysis yet</p>
+                                <p className="text-[10px] sm:text-xs text-muted-foreground">Upload DNA data to begin</p>
                               </div>
                             </div>
                           )}
@@ -251,23 +251,23 @@ export default function Page() {
                   )}
                   
                   {activeTab === "results" && (
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                       {hasDnaResults ? (
                         <Card>
                           <CardHeader>
-                            <CardTitle className="text-sm">Your DNA Results</CardTitle>
-                            <CardDescription>View your complete genetic analysis</CardDescription>
+                            <CardTitle className="text-xs sm:text-sm">Your DNA Results</CardTitle>
+                            <CardDescription className="text-xs">View your complete genetic analysis</CardDescription>
                           </CardHeader>
                           <CardContent>
-                            <Button onClick={() => router.push("/dashboard/results")} className="w-full sm:w-auto">
+                            <Button onClick={() => router.push("/dashboard/results")} className="w-full sm:w-auto text-xs sm:text-sm">
                               View Full Results
                             </Button>
                           </CardContent>
                         </Card>
                       ) : (
                         <Alert>
-                          <AlertCircle className="h-4 w-4" />
-                          <AlertDescription>
+                          <AlertCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                          <AlertDescription className="text-xs sm:text-sm">
                             Upload your DNA data first to view results.
                           </AlertDescription>
                         </Alert>
@@ -278,38 +278,38 @@ export default function Page() {
                   {activeTab === "insights" && (
                     <div className="space-y-3">
                       {hasDnaResults ? (
-                        <div className="grid gap-3 sm:grid-cols-3">
-                          <div className="border rounded p-3">
+                        <div className="grid gap-2 sm:gap-3 grid-cols-1 sm:grid-cols-3">
+                          <div className="border rounded p-2.5 sm:p-3">
                             <div className="flex items-center justify-between mb-1">
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1.5 sm:gap-2">
                                 <Heart className="h-3 w-3" />
-                                <span className="text-sm font-medium">Health</span>
+                                <span className="text-xs sm:text-sm font-medium">Health</span>
                               </div>
-                              <Badge variant="outline">
-                                <Star className="mr-1 size-3" />
+                              <Badge variant="outline" className="text-[10px] sm:text-xs">
+                                <Star className="mr-0.5 sm:mr-1 size-2 sm:size-3" />
                                 Featured
                               </Badge>
                             </div>
-                            <p className="text-xs text-muted-foreground">Genetic health factors</p>
+                            <p className="text-[10px] sm:text-xs text-muted-foreground">Genetic health factors</p>
                           </div>
-                          <div className="border rounded p-3">
-                            <div className="flex items-center gap-2 mb-1">
+                          <div className="border rounded p-2.5 sm:p-3">
+                            <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
                               <Activity className="h-3 w-3" />
-                              <span className="text-sm font-medium">Fitness</span>
+                              <span className="text-xs sm:text-sm font-medium">Fitness</span>
                             </div>
-                            <p className="text-xs text-muted-foreground">Exercise genetics</p>
+                            <p className="text-[10px] sm:text-xs text-muted-foreground">Exercise genetics</p>
                           </div>
-                          <div className="border rounded p-3">
-                            <div className="flex items-center gap-2 mb-1">
+                          <div className="border rounded p-2.5 sm:p-3">
+                            <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
                               <Salad className="h-3 w-3" />
-                              <span className="text-sm font-medium">Nutrition</span>
+                              <span className="text-xs sm:text-sm font-medium">Nutrition</span>
                             </div>
-                            <p className="text-xs text-muted-foreground">Dietary recommendations</p>
+                            <p className="text-[10px] sm:text-xs text-muted-foreground">Dietary recommendations</p>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-sm text-muted-foreground flex items-center gap-2">
-                          <AlertCircle className="h-4 w-4" />
+                        <div className="text-xs sm:text-sm text-muted-foreground flex items-center gap-2">
+                          <AlertCircle className="h-3 w-3 sm:h-4 sm:w-4" />
                           Complete DNA analysis to access insights
                         </div>
                       )}
