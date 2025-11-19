@@ -7,7 +7,7 @@ const PROTECTED_ROUTES = {
   '/fitness': 'fitness_recommendations',
   '/nutrition': 'nutrition_advice',
   '/community': 'community_access',
-  '/dashboard/analytics': 'dashboard_analytics',
+  '/dashboard/analytics': 'analytics',
 } as const;
 
 export async function checkSubscriptionAccess(request: NextRequest) {
