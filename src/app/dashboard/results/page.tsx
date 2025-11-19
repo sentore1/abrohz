@@ -634,7 +634,7 @@ export default function DnaResults() {
       pdf.save(fileName);
 
       // Show success message
-      alert("Enhanced PDF with variants and traits downloaded successfully!");
+      alert("PDF with variants and traits downloaded successfully!");
     } catch (error) {
       console.error("Error generating PDF:", error);
       const errorMessage =
