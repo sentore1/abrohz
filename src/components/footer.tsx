@@ -35,7 +35,7 @@ export default function Footer() {
       <div className="container mx-auto px-4 py-20">
         <div className="grid grid-cols-1 md:grid-cols-6 gap-8 mb-40 text-xs">
           {/* Logo Column */}
-          <div className="flex justify-center">
+          <div className="flex justify-start">
             <img src="/logo.png" alt="4-DNA Logo" className="h-12 w-auto" />
           </div>
 

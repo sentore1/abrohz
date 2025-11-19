@@ -64,7 +64,7 @@ export default function Navbar() {
             </svg>
           </button>
 
-          <div className="flex gap-3 sm:gap-6 items-center">
+          <div className="hidden md:flex gap-3 sm:gap-6 items-center">
             {loading ? null : user ? (
               <>
                 <Link href="/dashboard" className="text-xs sm:text-sm font-medium hover:opacity-70">

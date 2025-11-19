@@ -165,7 +165,7 @@ export default function Home() {
               </p>
             </div>
             
-            <div className="space-y-3 sm:space-y-4 transition-all duration-500 translate-y-0 pb-12 sm:pb-16" onMouseEnter={() => {if (timeoutRef.current) clearTimeout(timeoutRef.current); setShowButtons(true);}} onMouseLeave={() => {timeoutRef.current = setTimeout(() => {setShowButtons(false); setShowOtherPages(false); setShowPreview(false); setHoveredPage(null);}, 2000);}}>
+            <div className="space-y-3 sm:space-y-4 transition-all duration-500 translate-y-0" onMouseEnter={() => {if (timeoutRef.current) clearTimeout(timeoutRef.current); setShowButtons(true);}} onMouseLeave={() => {timeoutRef.current = setTimeout(() => {setShowButtons(false); setShowOtherPages(false); setShowPreview(false); setHoveredPage(null);}, 2000);}}>
               <Link
                 href="/dashboard"
                 className="inline-flex items-center px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base text-white bg-blue-600 rounded-full hover:bg-blue-700 hover:scale-105 transition-all"
@@ -220,7 +220,7 @@ export default function Home() {
           </div>
 
           {/* Right Content - Animated DNA Helix */}
-          <div className="relative mt-8 lg:mt-0">
+          <div className="relative -mt-8 lg:mt-0">
 
 
             {/* DNA Helix Visualization */}

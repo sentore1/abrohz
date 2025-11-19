@@ -350,13 +350,14 @@ export default function DNACanvas({ width = 800, height = 600, className = "", v
       </Card>
 
       {/* DNA Visualization */}
-      <Card className="p-4">
+      <Card className="p-2 sm:p-4">
         <div className="relative overflow-hidden rounded-lg border bg-white">
           <svg
             ref={svgRef}
             width={width}
             height={height}
-            className="cursor-move"
+            viewBox={`0 0 ${width} ${height}`}
+            className="cursor-move w-full h-auto"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -398,13 +399,13 @@ export default function DNACanvas({ width = 800, height = 600, className = "", v
                   {/* Strand 1 */}
                   <path
                     d={`M ${strand1Points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")}`}
-                    fill="none" stroke="url(#strand1)" strokeWidth="4" opacity="0.8"
+                    fill="none" stroke="url(#strand1)" strokeWidth="6" opacity="0.9"
                   />
 
                   {/* Strand 2 */}
                   <path
                     d={`M ${strand2Points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")}`}
-                    fill="none" stroke="url(#strand2)" strokeWidth="4" opacity="0.8"
+                    fill="none" stroke="url(#strand2)" strokeWidth="6" opacity="0.9"
                   />
 
                   {/* Nucleotides */}

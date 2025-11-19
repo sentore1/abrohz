@@ -184,8 +184,8 @@ export function ChartAreaInteractive() {
   return (
     <Card className="@container/card">
       <CardHeader className="relative">
-        <CardTitle className="text-sm">DNA Analysis Activity</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-sm hidden sm:block">DNA Analysis Activity</CardTitle>
+        <CardDescription className="hidden sm:block">
           <span className="@[540px]/card:block hidden">
             Analysis and variant processing over time
           </span>

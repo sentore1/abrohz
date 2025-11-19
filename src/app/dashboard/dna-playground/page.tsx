@@ -1427,11 +1427,12 @@ export default function DNAPlayground() {
                             
                             {/* Drop Instructions & Live Preview */}
                             {geneticParts.length === 0 ? (
-                              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <div className="text-gray-400 text-sm text-center">
-                                  <div className="text-2xl mb-2">DNA</div>
-                                  <div>Drag genetic parts from the left panel</div>
-                                  <div>and drop them here</div>
+                              <div className="absolute bottom-6 left-6 pointer-events-none">
+                                <div className="text-gray-400 text-xs sm:text-sm">
+                                  <div className="text-xl mb-2">DNA</div>
+                                  <div className="hidden sm:block">Drag genetic parts from the left panel</div>
+                                  <div className="sm:hidden">Drag parts here</div>
+                                  <div className="hidden sm:block">and drop them here</div>
                                 </div>
                               </div>
                             ) : (

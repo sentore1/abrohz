@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default function Hero() {
   return (
-    <div className="min-h-screen flex items-center sm:items-center justify-center p-4 sm:p-6 pt-20 sm:pt-6">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
       <Card className="max-w-md w-full border-0 shadow-none">
         <CardContent className="p-4 sm:p-6 md:p-8 text-center space-y-4 sm:space-y-6">
           
