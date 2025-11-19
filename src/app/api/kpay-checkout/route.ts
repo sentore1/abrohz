@@ -45,6 +45,6 @@ export async function POST(request: NextRequest) {
       message: kpayData.reply 
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'An error occurred' }, { status: 500 });
   }
 }
