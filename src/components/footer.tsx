@@ -7,6 +7,8 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [email, setEmail] = useState("");
+  const [subscribeStatus, setSubscribeStatus] = useState("");
   const overlayTimerRef = useRef<NodeJS.Timeout | null>(null);
   const hintTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -32,9 +34,9 @@ export default function Footer() {
     <footer className="bg-white border-t border-gray-100">
       <div className="container mx-auto px-4 py-20">
         <div className="grid grid-cols-1 md:grid-cols-6 gap-8 mb-40 text-xs">
-          {/* Favicon Column */}
+          {/* Logo Column */}
           <div className="flex justify-center">
-            <img src="/favicon.ico" alt="Favicon" className="h-12 w-12" />
+            <img src="/logo.png" alt="4-DNA Logo" className="h-12 w-auto" />
           </div>
 
           {/* Product Column */}
@@ -51,7 +53,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#pricing"
+                  href="/pricing"
                   className="text-gray-600 hover:text-blue-600 text-xs"
                 >
                   Pricing
@@ -157,29 +159,53 @@ export default function Footer() {
           {/* Subscribe Column */}
           <div>
             <h3 className="font-semibold text-gray-900 mb-4 text-xs">Subscribe</h3>
-            <form className="relative">
+            <form className="relative" onSubmit={async (e) => {
+              e.preventDefault();
+              if (email) {
+                try {
+                  const res = await fetch('/api/subscribe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                  });
+                  if (res.ok) {
+                    setSubscribeStatus("Thank you!");
+                    setEmail("");
+                    setTimeout(() => setSubscribeStatus(""), 3000);
+                  } else {
+                    setSubscribeStatus("Failed. Try again.");
+                  }
+                } catch (error) {
+                  setSubscribeStatus("Error occurred.");
+                }
+              }
+            }}>
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="w-full px-3 py-2 pr-20 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs placeholder:text-xs"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-3 py-2 pr-14 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs placeholder:text-xs"
               />
               <button
                 type="submit"
-                className="absolute right-1 top-1 bottom-1 px-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none text-xs font-medium"
+                className="absolute right-1 top-1 bottom-1 px-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none text-[10px] font-medium"
               >
-                Subscribe
+                Send
               </button>
             </form>
+            {subscribeStatus && <p className="text-xs text-green-600 mt-2">{subscribeStatus}</p>}
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-200 text-xs">
+        <div className="flex flex-col md:flex-row justify-between items-end md:items-center pt-8 border-t border-gray-200 text-xs">
           <div className="text-gray-600 mb-4 md:mb-0">
             © {currentYear} 4-DNA - Unlock your genetic potential with privacy and precision by{" "}
             <a href="https://instagram.com/abrohz" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700">@abrohz</a>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 self-end md:self-auto">
             <button
               onClick={() => setIsModalOpen(true)}
               className="text-blue-600 hover:text-blue-700 text-xs font-medium"

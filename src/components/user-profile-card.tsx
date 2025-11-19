@@ -232,38 +232,38 @@ export default function UserProfileCard() {
 
   return (
     <Card className="w-full shadow-lg border-2 border-gray-200 bg-white">
-      <CardHeader className="pb-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Avatar className="h-20 w-20 border-4 border-gray-200 shadow-lg">
+      <CardHeader className="pb-4 sm:pb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-6 w-full">
+            <Avatar className="h-16 w-16 sm:h-20 sm:w-20 border-2 sm:border-4 border-gray-200 shadow-lg">
               <AvatarImage src={metadata.avatar_url} alt={fullName || "User"} />
-              <AvatarFallback className="bg-gray-100 text-gray-700 text-xl font-bold">
+              <AvatarFallback className="bg-gray-100 text-gray-700 text-base sm:text-xl font-bold">
                 {fullName ? getInitials(fullName) : "U"}
               </AvatarFallback>
             </Avatar>
-            <div>
-              <CardTitle className="text-3xl font-bold text-gray-800">
+            <div className="flex-1 min-w-0">
+              <CardTitle className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 truncate">
                 {fullName || "User Profile"}
               </CardTitle>
               {email && (
-                <CardDescription className="flex items-center gap-2 mt-2 text-base">
-                  <AtSign size={16} className="text-green-500" />
-                  <span className="font-medium">{email}</span>
+                <CardDescription className="flex items-center gap-2 mt-1 sm:mt-2 text-xs sm:text-sm md:text-base">
+                  <AtSign size={14} className="text-green-500 sm:w-4 sm:h-4" />
+                  <span className="font-medium truncate">{email}</span>
                 </CardDescription>
               )}
-              <div className="flex gap-3 mt-3">
+              <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 sm:mt-3">
                 <Badge
                   variant="outline"
-                  className="bg-gray-100 text-gray-700 border-gray-200 px-3 py-1"
+                  className="bg-gray-100 text-gray-700 border-gray-200 px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs"
                 >
                   DNA Analysis User
                 </Badge>
                 {user.created_at && (
                   <Badge
                     variant="outline"
-                    className="bg-gray-50 text-gray-600 px-3 py-1"
+                    className="bg-gray-50 text-gray-600 px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs"
                   >
-                    Member since{" "}
+                    <span className="hidden xs:inline">Member since </span>
                     {new Date(user.created_at).toLocaleDateString()}
                   </Badge>
                 )}
@@ -282,29 +282,29 @@ export default function UserProfileCard() {
           className="w-full"
           onValueChange={setActiveTab}
         >
-          <TabsList className="grid w-full grid-cols-2 mb-6 h-12 bg-gray-50">
-            <TabsTrigger value="overview" className="font-medium">
+          <TabsList className="grid w-full grid-cols-2 mb-4 sm:mb-6 h-10 sm:h-12 bg-gray-50">
+            <TabsTrigger value="overview" className="font-medium text-xs sm:text-sm">
               Overview
             </TabsTrigger>
-            <TabsTrigger value="details" className="font-medium">
+            <TabsTrigger value="details" className="font-medium text-xs sm:text-sm">
               Details
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <TabsContent value="overview" className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {formatUserData()
                 .slice(0, 6)
                 .map((item, index) => (
                   <div
                     key={index}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-white border border-gray-200 hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
+                    className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 rounded-xl bg-white border border-gray-200 hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
                   >
-                    <div className="flex-1">
-                      <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide">
                         {item.key}
                       </p>
-                      <p className="font-semibold text-gray-800 mt-1">
+                      <p className="font-semibold text-sm sm:text-base text-gray-800 mt-1 truncate">
                         {item.value}
                       </p>
                     </div>
@@ -312,8 +312,8 @@ export default function UserProfileCard() {
                 ))}
             </div>
             {formatUserData().length > 6 && (
-              <div className="text-center pt-4">
-                <p className="text-sm text-gray-500">
+              <div className="text-center pt-3 sm:pt-4">
+                <p className="text-xs sm:text-sm text-gray-500">
                   {formatUserData().length - 6} more fields available in Details
                   tab
                 </p>
@@ -322,15 +322,15 @@ export default function UserProfileCard() {
           </TabsContent>
 
           <TabsContent value="details">
-            <div className="bg-gray-50 rounded-xl p-6 overflow-hidden border border-gray-200">
-              <div className="flex items-center gap-2 mb-4">
-                <Database size={16} className="text-gray-600" />
-                <h4 className="font-semibold text-gray-800">
+            <div className="bg-gray-50 rounded-xl p-3 sm:p-4 md:p-6 overflow-hidden border border-gray-200">
+              <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                <Database size={14} className="text-gray-600 sm:w-4 sm:h-4" />
+                <h4 className="font-semibold text-sm sm:text-base text-gray-800">
                   Complete Profile Data
                 </h4>
               </div>
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <pre className="text-xs font-mono max-h-80 overflow-auto text-gray-700">
+              <div className="bg-white rounded-lg p-2 sm:p-3 md:p-4 border border-gray-200">
+                <pre className="text-[10px] sm:text-xs font-mono max-h-60 sm:max-h-80 overflow-auto text-gray-700">
                   {JSON.stringify(getFilteredUserData(), null, 2)}
                 </pre>
               </div>

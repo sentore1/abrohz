@@ -75,7 +75,7 @@ export default function PricingCard({
 
   return (
     <Card
-      className={`relative overflow-hidden transition-all hover:shadow-2xl ${item.popular ? "border-2 border-blue-500 shadow-xl scale-105 bg-blue-50" : "border border-gray-200 hover:border-blue-300"}`}
+      className={`relative overflow-hidden transition-all hover:shadow-2xl rounded-3xl ${item.popular ? "border-2 border-blue-500 shadow-xl scale-105 bg-white" : "border border-gray-200 hover:border-blue-300"}`}
     >
       {item.popular && (
         <div className="absolute top-0 right-0 bg-blue-600 text-white px-6 py-2 text-sm font-semibold rounded-bl-2xl">

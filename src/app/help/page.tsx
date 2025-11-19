@@ -4,7 +4,7 @@ import Footer from "@/components/footer";
 
 export default function HelpCenterScienceCommunityBlogPage() {
   return (
-    <div>
+    <div className="bg-white min-h-screen">
       {/* Header Component */}
       <Header />
 
@@ -17,7 +17,7 @@ export default function HelpCenterScienceCommunityBlogPage() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
           Resources to Enhance Your DNA Journey
         </h1>
 

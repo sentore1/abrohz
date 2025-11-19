@@ -126,24 +126,24 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="text-lg font-medium">Settings</h1>
-        <p className="text-sm text-muted-foreground">
+      <div className="mb-3 sm:mb-4">
+        <h1 className="text-base sm:text-lg font-medium">Settings</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground">
           Manage your account preferences
         </p>
       </div>
 
-      <div className="flex gap-2 mb-4">
-        <Button size="sm" variant={activeTab === "notifications" ? "default" : "outline"} onClick={() => setActiveTab("notifications")}>Notifications</Button>
-        <Button size="sm" variant={activeTab === "privacy" ? "default" : "outline"} onClick={() => setActiveTab("privacy")}>Privacy</Button>
-        <Button size="sm" variant={activeTab === "account" ? "default" : "outline"} onClick={() => setActiveTab("account")}>Account</Button>
+      <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+        <Button size="sm" variant={activeTab === "notifications" ? "default" : "outline"} onClick={() => setActiveTab("notifications")} className="text-xs sm:text-sm px-2 sm:px-3">Notifications</Button>
+        <Button size="sm" variant={activeTab === "privacy" ? "default" : "outline"} onClick={() => setActiveTab("privacy")} className="text-xs sm:text-sm px-2 sm:px-3">Privacy</Button>
+        <Button size="sm" variant={activeTab === "account" ? "default" : "outline"} onClick={() => setActiveTab("account")} className="text-xs sm:text-sm px-2 sm:px-3">Account</Button>
       </div>
 
       <Tabs value={activeTab} className="w-full">
 
         <TabsContent value="notifications">
-          <div className="border rounded-lg p-4">
-            <h3 className="font-medium mb-2">Notification Preferences</h3>
+          <div className="border rounded-lg p-3 sm:p-4">
+            <h3 className="text-sm sm:text-base font-medium mb-2">Notification Preferences</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between space-x-2">
                 <Label
@@ -194,8 +194,8 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="privacy">
-          <div className="border rounded-lg p-4">
-            <h3 className="font-medium mb-2">Privacy Settings</h3>
+          <div className="border rounded-lg p-3 sm:p-4">
+            <h3 className="text-sm sm:text-base font-medium mb-2">Privacy Settings</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between space-x-2">
                 <Label
@@ -230,9 +230,9 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="account">
-          <div className="border rounded-lg p-4">
-            <h3 className="font-medium mb-2">Account Management</h3>
-            <div className="space-y-2">
+          <div className="border rounded-lg p-3 sm:p-4">
+            <h3 className="text-sm sm:text-base font-medium mb-2">Account Management</h3>
+            <div className="space-y-2 flex flex-col">
               <Button
                 size="sm"
                 variant="outline"

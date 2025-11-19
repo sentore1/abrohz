@@ -294,11 +294,11 @@ export default function DNAPlayground() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
                   {/* Header */}
                   <div>
-                    <h1 className="text-lg font-medium text-gray-900">DNA Playground</h1>
-                    <p className="text-gray-600">Interactive DNA visualization and mockup tool</p>
+                    <h1 className="text-base sm:text-lg font-medium text-gray-900">DNA Playground</h1>
+                    <p className="text-xs sm:text-sm text-gray-600">Interactive DNA visualization and mockup tool</p>
                   </div>
 
                   {/* Instructions */}
@@ -341,34 +341,34 @@ export default function DNAPlayground() {
                   </Card>
 
                   {/* Quick Actions Bar */}
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex gap-2">
+                  <div className="flex flex-wrap items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                    <ButtonGroup>
                       <Button size="sm" variant="outline" onClick={undo} disabled={historyIndex <= 0}>
                         ← Undo
                       </Button>
                       <Button size="sm" variant="outline" onClick={redo} disabled={historyIndex >= sequenceHistory.length - 1}>
                         → Redo
                       </Button>
-                      <Badge variant="secondary" className="text-xs">
-                        Ctrl+Z / Ctrl+Y
-                      </Badge>
-                    </div>
-                    <div className="flex gap-2 text-xs text-gray-500">
-                      <span>History: {sequenceHistory.length} steps</span>
-                      {customSequence && <span>• {customSequence.length}bp</span>}
-                    </div>
+                    </ButtonGroup>
+                    <Badge variant="secondary" className="text-xs">
+                      Ctrl+Z / Ctrl+Y
+                    </Badge>
+                    <span className="text-xs text-gray-500">History: {sequenceHistory.length}</span>
+                    {customSequence && <span className="text-xs text-gray-500">• {customSequence.length}bp</span>}
                   </div>
 
                   {/* Main Tools */}
                   <Tabs value={selectedTool} onValueChange={setSelectedTool} className="w-full">
-                    <TabsList className="grid w-full grid-cols-6">
-                      <TabsTrigger value="sequence" className="text-xs">Sequence Input</TabsTrigger>
-                      <TabsTrigger value="mutation" className="text-xs">Mutation Lab</TabsTrigger>
-                      <TabsTrigger value="analysis" className="text-xs">Analysis Tools</TabsTrigger>
-                      <TabsTrigger value="batch" className="text-xs">Batch Ops</TabsTrigger>
-                      <TabsTrigger value="outcome" className="text-xs">Biological Outcome</TabsTrigger>
-                      <TabsTrigger value="export" className="text-xs">Export & Share</TabsTrigger>
-                    </TabsList>
+                    <div className="overflow-x-auto scrollbar-hide">
+                      <TabsList className="inline-flex w-auto gap-1 bg-transparent">
+                        <TabsTrigger value="sequence" className="text-[10px] sm:text-xs px-2 sm:px-3 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-white">Sequence</TabsTrigger>
+                        <TabsTrigger value="mutation" className="text-[10px] sm:text-xs px-2 sm:px-3 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-white">Mutation</TabsTrigger>
+                        <TabsTrigger value="analysis" className="text-[10px] sm:text-xs px-2 sm:px-3 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-white">Analysis</TabsTrigger>
+                        <TabsTrigger value="batch" className="text-[10px] sm:text-xs px-2 sm:px-3 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-white">Batch</TabsTrigger>
+                        <TabsTrigger value="outcome" className="text-[10px] sm:text-xs px-2 sm:px-3 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-white">Outcome</TabsTrigger>
+                        <TabsTrigger value="export" className="text-[10px] sm:text-xs px-2 sm:px-3 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:bg-white">Export</TabsTrigger>
+                      </TabsList>
+                    </div>
 
                     <TabsContent value="sequence" className="space-y-4">
                       <Card>
@@ -1100,7 +1100,7 @@ export default function DNAPlayground() {
                   </Tabs>
 
                   {/* DNA Canvas and Parts Layout */}
-                  <div className="grid lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 sm:gap-4">
                     {/* Genetic Parts Library - Sidebar */}
                     <Card className="lg:col-span-1">
                       <CardHeader className="pb-3">
@@ -1309,11 +1309,11 @@ export default function DNAPlayground() {
 
                     {/* DNA Canvas */}
                     <div className="lg:col-span-3">
-                      <Card className="p-4">
+                      <Card className="p-2 sm:p-4">
                         {/* Visualization Controls */}
                         <div className="relative">
                           <div 
-                            className="relative border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50/30 min-h-[600px]"
+                            className="relative border-2 border-dashed border-gray-300 rounded-lg p-2 sm:p-4 bg-gray-50/30 min-h-[400px] sm:min-h-[600px] overflow-x-auto"
                             onDragOver={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
@@ -1447,11 +1447,11 @@ export default function DNAPlayground() {
 
                   {/* Quick Stats with Live Updates */}
                   {customSequence && (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                        <div className="bg-white border border-gray-200 rounded-lg p-3 text-center">
-                          <div className="text-xl font-semibold text-gray-900">{customSequence.length}</div>
-                          <div className="text-xs text-gray-500 mt-1">Base Pairs</div>
+                    <div className="space-y-3 sm:space-y-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
+                        <div className="bg-white border border-gray-200 rounded-lg p-2 sm:p-3 text-center">
+                          <div className="text-base sm:text-xl font-semibold text-gray-900">{customSequence.length}</div>
+                          <div className="text-[10px] sm:text-xs text-gray-500 mt-1">Base Pairs</div>
                         </div>
                         <div className="bg-white border border-gray-200 rounded-lg p-3 text-center">
                           <div className="text-xl font-semibold text-gray-900">
@@ -1479,7 +1479,7 @@ export default function DNAPlayground() {
                       </div>
                       
                       {/* Quality Score */}
-                      <Card className="p-4">
+                      <Card className="p-3 sm:p-4">
                         <div className="flex items-center justify-between mb-4">
                           <span className="font-medium">Sequence Quality Score</span>
                           <Badge variant="outline">
@@ -1526,7 +1526,7 @@ export default function DNAPlayground() {
                   )}
 
                   {/* Educational Info */}
-                  <div className="grid md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <Card>
                       <CardHeader>
                         <CardTitle>DNA Structure</CardTitle>

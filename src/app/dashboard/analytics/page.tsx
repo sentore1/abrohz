@@ -186,22 +186,23 @@ function AnalyticsPageContent() {
   }
 
   return (
-    <div className="space-y-6">
-                <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
                   <div>
-                    <h2 className="text-lg font-medium">DNA Analytics</h2>
-                    <p className="text-sm text-muted-foreground">
+                    <h2 className="text-base sm:text-lg font-medium">DNA Analytics</h2>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Advanced filtering and analysis of your genetic variants
                     </p>
                   </div>
                 </div>
 
-                <div className="flex gap-4 items-center">
-                  <ButtonGroup>
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 items-start sm:items-center">
+                  <ButtonGroup className="gap-1.5">
                     <Button
                       onClick={() => setChartType("bar")}
                       size="sm"
                       variant={chartType === "bar" ? "default" : "outline"}
+                      className="px-2 sm:px-3"
                     >
                       <BarChart3Icon className="h-3 w-3" />
                     </Button>
@@ -209,6 +210,7 @@ function AnalyticsPageContent() {
                       onClick={() => setChartType("area")}
                       size="sm"
                       variant={chartType === "area" ? "default" : "outline"}
+                      className="px-2 sm:px-3"
                     >
                       <LineChartIcon className="h-3 w-3" />
                     </Button>
@@ -216,6 +218,7 @@ function AnalyticsPageContent() {
                       onClick={() => setChartType("pie")}
                       size="sm"
                       variant={chartType === "pie" ? "default" : "outline"}
+                      className="px-2 sm:px-3"
                     >
                       <PieChartIcon className="h-3 w-3" />
                     </Button>
@@ -227,10 +230,11 @@ function AnalyticsPageContent() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={open}
-                        className="w-[250px] justify-between"
+                        className="w-full sm:w-[250px] justify-between text-xs sm:text-sm"
+                        size="sm"
                       >
                         {selectedCategory === "all" ? "All Categories" : selectedCategory}
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-2 h-3 w-3 sm:h-4 sm:w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[250px] p-0">
@@ -293,8 +297,8 @@ function AnalyticsPageContent() {
                     </PopoverContent>
                   </Popover>
                   
-                  <div className="text-sm text-muted-foreground">
-                    {filteredVariants.length} variants found
+                  <div className="text-xs sm:text-sm text-muted-foreground">
+                    {filteredVariants.length} variants
                   </div>
                 </div>
 
@@ -369,7 +373,7 @@ function AnalyticsPageContent() {
                   </CardContent>
                 </Card>
 
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 sm:gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                   {filteredVariants.map((variant, index) => (
                     <Collapsible key={index} className="w-full rounded-lg border bg-card text-card-foreground shadow-sm hover:shadow-md transition-shadow">
                       <CollapsibleTrigger className="flex w-full items-center gap-3 p-4">

@@ -209,17 +209,17 @@ export default function TemplatesPage() {
   const categories: string[] = Array.from(new Set(templates.map(t => t.category)));
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg font-medium">Template Library</h1>
-            <div className="flex gap-2">
+    <div className="flex flex-1 flex-col gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+            <h1 className="text-base sm:text-lg font-medium">Template Library</h1>
+            <div className="flex gap-2 w-full sm:w-auto">
               <Input
                 placeholder="Template name..."
                 value={newTemplateName}
                 onChange={(e) => setNewTemplateName(e.target.value)}
-                className="w-48"
+                className="flex-1 sm:w-48 text-xs sm:text-sm"
               />
-              <Button onClick={saveCurrentAsTemplate} disabled={!newTemplateName}>
+              <Button onClick={saveCurrentAsTemplate} disabled={!newTemplateName} size="sm" className="text-xs sm:text-sm">
                 <Plus className="w-4 h-4 mr-1" />
                 Save Current
               </Button>
@@ -239,37 +239,39 @@ export default function TemplatesPage() {
             const categoryColor = categoryColors[category] || '#6B7280';
             
             return (
-              <div key={category} className="mb-6">
-                <div className="flex items-center gap-2 mb-3 px-2 py-1 bg-gray-50 rounded">
+              <div key={category} className="mb-4 sm:mb-6">
+                <div className="flex items-center gap-2 mb-2 sm:mb-3 px-2 py-1 bg-gray-50 rounded">
                   <div
-                    className="h-3 w-3 rounded-full"
+                    className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full"
                     style={{ backgroundColor: categoryColor }}
                   />
-                  <h2 className="text-sm font-semibold">{category} Templates</h2>
+                  <h2 className="text-xs sm:text-sm font-semibold">{category} Templates</h2>
                 </div>
                 <div className="space-y-1">
                   {templates.filter(t => t.category === category).map((template) => (
                     <div
                       key={template.id}
-                      className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded border"
+                      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-2 hover:bg-gray-50 rounded border"
                     >
                       <div
-                        className="h-2 w-2 shrink-0 rounded-full"
+                        className="h-2 w-2 shrink-0 rounded-full hidden sm:block"
                         style={{ backgroundColor: categoryColor }}
                       />
-                      <div className="flex-1">
-                        <p className="m-0 font-medium text-sm">{template.name}</p>
-                        <p className="m-0 text-xs text-gray-500">{template.description}</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="m-0 font-medium text-xs sm:text-sm truncate">{template.name}</p>
+                        <p className="m-0 text-[10px] sm:text-xs text-gray-500 truncate">{template.description}</p>
                       </div>
-                      <Badge variant="outline" className="text-xs">{template.sequence.length}bp</Badge>
-                      <Button size="sm" onClick={() => loadTemplate(template)} className="text-xs h-6 px-2">
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <Badge variant="outline" className="text-[10px] sm:text-xs">{template.sequence.length}bp</Badge>
+                      <Button size="sm" onClick={() => loadTemplate(template)} className="text-xs h-6 px-2 flex-1 sm:flex-none">
                         <Play className="w-3 h-3" />
                       </Button>
                       {template.category === 'Custom' && (
-                        <Button size="sm" variant="outline" onClick={() => deleteTemplate(template.id)} className="h-6 px-2">
+                        <Button size="sm" variant="outline" onClick={() => deleteTemplate(template.id)} className="h-6 px-2 flex-1 sm:flex-none">
                           <Trash2 className="w-3 h-3" />
                         </Button>
                       )}
+                      </div>
                     </div>
                   ))}
                 </div>

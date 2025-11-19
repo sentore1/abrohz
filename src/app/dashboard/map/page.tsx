@@ -438,16 +438,16 @@ export default function DnaMap() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
-            <div className="border rounded-lg p-4 mb-6">
-              <div className="flex items-center gap-2 mb-3">
-                <h2 className="text-lg font-medium">DNA Genetic Map</h2>
+    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 md:space-y-8">
+            <div className="border rounded-lg p-3 sm:p-4 mb-4 sm:mb-6">
+              <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                <h2 className="text-base sm:text-lg font-medium">DNA Genetic Map</h2>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <div className="flex items-center gap-2 p-2 border rounded">
+              <div className="flex flex-wrap gap-2 sm:gap-3">
+                <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border rounded">
                   <BarChart3 className="h-3 w-3 text-green-500" />
-                  <span className="text-xs text-muted-foreground">Variants:</span>
-                  <span className="text-sm font-medium">{chromosomeData.reduce((sum, chr) => sum + chr.variants.length, 0)}</span>
+                  <span className="text-[10px] sm:text-xs text-muted-foreground">Variants:</span>
+                  <span className="text-xs sm:text-sm font-medium">{chromosomeData.reduce((sum, chr) => sum + chr.variants.length, 0)}</span>
                 </div>
                 <div className="flex items-center gap-2 p-2 border rounded">
                   <MapPin className="h-3 w-3 text-purple-500" />
@@ -462,10 +462,10 @@ export default function DnaMap() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 mb-4">
-              <Button size="sm" variant={selectedTab === "chromosome-view" ? "default" : "outline"} onClick={() => setSelectedTab("chromosome-view")} onMouseEnter={() => setSelectedTab("chromosome-view")}>
-                <Dna className="h-4 w-4 mr-2" />
-                Chromosome
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+              <Button size="sm" variant={selectedTab === "chromosome-view" ? "default" : "outline"} onClick={() => setSelectedTab("chromosome-view")} onMouseEnter={() => setSelectedTab("chromosome-view")} className="text-xs sm:text-sm px-2 sm:px-3">
+                <Dna className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden xs:inline">Chromosome</span>
               </Button>
               <Button size="sm" variant={selectedTab === "animated-view" ? "default" : "outline"} onClick={() => setSelectedTab("animated-view")} onMouseEnter={() => setSelectedTab("animated-view")}>
                 <Play className="h-4 w-4 mr-2" />
@@ -491,7 +491,7 @@ export default function DnaMap() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-6 gap-2 mb-6">
+                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 sm:gap-2 mb-4 sm:mb-6">
                       {chromosomeData.map((chr) => (
                         <Button
                           key={chr.chromosome}
@@ -511,12 +511,12 @@ export default function DnaMap() {
                       ))}
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="space-y-3 sm:space-y-4">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-semibold">Chromosome {selectedChromosome}</h3>
-                        <p className="text-sm text-muted-foreground">{filteredVariants.length} variants</p>
+                        <h3 className="text-base sm:text-lg font-semibold">Chromosome {selectedChromosome}</h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground">{filteredVariants.length} variants</p>
                       </div>
-                      <div className="flex gap-4">
+                      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
                         <div className="relative flex-1">
                           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                           <Input
@@ -583,7 +583,7 @@ export default function DnaMap() {
                       <CardTitle>Variant Details: {selectedVariant.rsId}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid gap-4 md:grid-cols-2">
+                      <div className="grid gap-3 sm:gap-4 grid-cols-1 md:grid-cols-2">
                         <div className="space-y-3">
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Chromosome:</span>
@@ -649,7 +649,7 @@ export default function DnaMap() {
               </TabsContent>
 
               <TabsContent value="animated-view" className="space-y-6">
-                <div className="grid gap-6 lg:grid-cols-4">
+                <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-4">
                   {/* Animation Controls */}
                   <Card className="lg:col-span-1">
                     <CardHeader>
@@ -1067,7 +1067,7 @@ export default function DnaMap() {
               </TabsContent>
 
               <TabsContent value="category-view" className="space-y-6">
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 sm:gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                   {categories
                     .filter((cat) => cat !== "all")
                     .map((category) => {
@@ -1186,7 +1186,7 @@ export default function DnaMap() {
               </TabsContent>
 
               <TabsContent value="impact-view" className="space-y-6">
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className="grid gap-3 sm:gap-4 md:gap-6 grid-cols-1 md:grid-cols-3">
                   {["high", "medium", "low"].map((impact) => {
                     const impactVariants = chromosomeData.flatMap((chr) =>
                       chr.variants.filter((v) => v.impact === impact),

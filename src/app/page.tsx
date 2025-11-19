@@ -52,9 +52,9 @@ export default function Home() {
 
   // DNA Helix Generation Function
   const generateDNAHelix = () => {
-    const helixHeight = 250;
-    const centerX = 150;
-    const radius = 45;
+    const helixHeight = 400;
+    const centerX = 250;
+    const radius = 90;
     const turns = 3;
     const totalPoints = 120;
 
@@ -99,16 +99,16 @@ export default function Home() {
 
   // Get variant position along the helix
   const getVariantHelixPosition = (variantIndex: number, totalVariants: number) => {
-    if (totalVariants <= 1) return { x: 150, y: 150, z: 0 };
+    if (totalVariants <= 1) return { x: 250, y: 250, z: 0 };
 
     const progress = variantIndex / (totalVariants - 1);
     const angle = (progress * 3 * 360 + rotation) * (Math.PI / 180);
-    const y = progress * 250;
+    const y = progress * 400;
 
     return {
-      x: 150 + Math.cos(angle) * 50,
+      x: 250 + Math.cos(angle) * 100,
       y: y,
-      z: Math.sin(angle) * 50,
+      z: Math.sin(angle) * 100,
     };
   };
 
@@ -175,30 +175,43 @@ export default function Home() {
               </Link>
               
               <div className={`flex flex-wrap gap-2 transition-all duration-300 ${showButtons ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                <Link href="/features" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('features'); setShowPreview(true);}}>
+                <Link href="/features" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {if(window.innerWidth >= 1024) {setHoveredPage('features'); setShowPreview(true);}}}>
                   View Features
                 </Link>
-                <Link href="/pricing" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-600 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('pricing'); setShowPreview(true);}}>
+                <Link href="/pricing" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-600 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {if(window.innerWidth >= 1024) {setHoveredPage('pricing'); setShowPreview(true);}}}>
                   See Pricing
                 </Link>
                 <button 
-                  className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-500 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center"
+                  className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-500 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center lg:block hidden"
                   onMouseEnter={() => setShowOtherPages(true)}
                 >
                   Other Pages
                 </button>
                 
-                <div className={`flex flex-wrap gap-2 transition-all duration-300 ${showOtherPages ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                  <Link href="/about" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('about'); setShowPreview(true);}}>
+                <Link href="/science" className="inline-block lg:hidden px-2 py-0.5 text-[10px] text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 transition-all text-center">
+                  About
+                </Link>
+                <Link href="mailto:004dna@gmail.com" className="inline-block lg:hidden px-2 py-0.5 text-[10px] text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 transition-all text-center">
+                  Contact
+                </Link>
+                <Link href="/help" className="inline-block lg:hidden px-2 py-0.5 text-[10px] text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 transition-all text-center">
+                  Help
+                </Link>
+                <Link href="/policy" className="inline-block lg:hidden px-2 py-0.5 text-[10px] text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 transition-all text-center">
+                  Privacy
+                </Link>
+                
+                <div className={`hidden lg:flex flex-wrap gap-2 transition-all duration-300 ${showOtherPages ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+                  <Link href="/science" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('about'); setShowPreview(true);}}>
                     About
                   </Link>
-                  <Link href="/contact" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('contact'); setShowPreview(true);}}>
+                  <Link href="mailto:004dna@gmail.com" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('contact'); setShowPreview(true);}}>
                     Contact
                   </Link>
                   <Link href="/help" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('help'); setShowPreview(true);}}>
                     Help
                   </Link>
-                  <Link href="/privacy" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('privacy'); setShowPreview(true);}}>
+                  <Link href="/policy" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('privacy'); setShowPreview(true);}}>
                     Privacy
                   </Link>
                 </div>
@@ -211,7 +224,7 @@ export default function Home() {
 
 
             {/* DNA Helix Visualization */}
-            <div className={`min-h-[250px] sm:min-h-[300px] relative overflow-hidden transition-all duration-300 ${showPreview ? 'hidden lg:block lg:transform lg:scale-[0.3] lg:translate-x-[200px] lg:-translate-y-[150px]' : isDNAHovered ? 'scale-105 sm:scale-110' : 'scale-95 sm:scale-90'}`} onMouseEnter={() => {setIsAnimating(false); setShowContent(true); setIsDNAHovered(true);}} onMouseLeave={() => {setIsAnimating(true); setIsDNAHovered(false);}}>
+            <div className={`h-[400px] sm:h-[500px] relative overflow-hidden transition-all duration-300 flex items-center justify-center ${showPreview ? 'hidden lg:block lg:transform lg:scale-[0.3] lg:translate-x-[200px] lg:-translate-y-[150px]' : isDNAHovered ? 'scale-105 sm:scale-110' : 'scale-95 sm:scale-90'}`} onMouseEnter={() => {setIsAnimating(false); setShowContent(true); setIsDNAHovered(true);}} onMouseLeave={() => {setIsAnimating(true); setIsDNAHovered(false);}}>
               {hoveredVariant && (
                 <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 bg-white rounded-lg shadow-lg p-2 sm:p-3 border border-gray-200 text-xs sm:text-sm max-w-[200px] sm:max-w-xs z-20">
                   <div className="flex items-center gap-2 mb-2">
@@ -223,10 +236,10 @@ export default function Home() {
                 </div>
               )}
               <svg
-                width="300"
-                height="300"
-                viewBox="0 0 300 300"
-                className="w-full h-auto max-w-[300px] mx-auto"
+                width="500"
+                height="500"
+                viewBox="0 0 500 500"
+                className="w-full h-auto max-w-[500px] mx-auto block -translate-y-12 sm:-translate-y-8"
               >
                 <defs>
                   <linearGradient
@@ -260,19 +273,19 @@ export default function Home() {
                     <g>
                       {/* Strand 1 */}
                       <path
-                        d={`M ${strand1Points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y + 20}`).join(" ")}`}
+                        d={`M ${strand1Points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y + 50}`).join(" ")}`}
                         fill="none"
                         stroke="url(#strand1)"
-                        strokeWidth="4"
+                        strokeWidth="6"
                         opacity="0.8"
                       />
 
                       {/* Strand 2 */}
                       <path
-                        d={`M ${strand2Points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y + 20}`).join(" ")}`}
+                        d={`M ${strand2Points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y + 50}`).join(" ")}`}
                         fill="none"
                         stroke="url(#strand2)"
-                        strokeWidth="4"
+                        strokeWidth="6"
                         opacity="0.8"
                       />
 
@@ -286,11 +299,11 @@ export default function Home() {
                           <line
                             key={`base-${i}`}
                             x1={p1.x}
-                            y1={p1.y + 20}
+                            y1={p1.y + 50}
                             x2={p2.x}
-                            y2={p2.y + 20}
+                            y2={p2.y + 50}
                             stroke="#60A5FA"
-                            strokeWidth="2"
+                            strokeWidth="3"
                             opacity="0.6"
                           />
                         );
@@ -304,8 +317,8 @@ export default function Home() {
                           <circle
                             key={`nucleotide1-${i}`}
                             cx={point.x}
-                            cy={point.y + 20}
-                            r="3"
+                            cy={point.y + 50}
+                            r="5"
                             fill="#1E40AF"
                             opacity={opacity}
                           />
@@ -319,8 +332,8 @@ export default function Home() {
                           <circle
                             key={`nucleotide2-${i}`}
                             cx={point.x}
-                            cy={point.y + 20}
-                            r="3"
+                            cy={point.y + 50}
+                            r="5"
                             fill="#1E3A8A"
                             opacity={opacity}
                           />
@@ -336,8 +349,8 @@ export default function Home() {
                           <circle
                             key={variant.rsId}
                             cx={pos.x}
-                            cy={pos.y + 20}
-                            r={hoveredVariant?.rsId === variant.rsId ? "5" : "3"}
+                            cy={pos.y + 50}
+                            r={hoveredVariant?.rsId === variant.rsId ? "8" : "6"}
                             fill={variant.color}
                             stroke="white"
                             strokeWidth="2"
@@ -480,11 +493,11 @@ export default function Home() {
                     <div className="text-center">
                       <div className="text-xs font-bold text-blue-600">Basic</div>
                       <div className="text-lg font-bold text-gray-900">$40</div>
-                      <div className="text-xs text-gray-600 mb-2">One-time</div>
+                      <div className="text-xs text-gray-600 mb-2">/month</div>
                       <div className="space-y-1 text-xs text-left">
-                        <div>✓ Health Insights</div>
-                        <div>✓ 700K+ Markers</div>
-                        <div>✓ PDF Reports</div>
+                        <div>✓ Dashboard</div>
+                        <div>✓ DNA Results</div>
+                        <div>✓ Genetic Map</div>
                       </div>
                     </div>
                   </div>
@@ -492,23 +505,23 @@ export default function Home() {
                     <div className="text-center">
                       <div className="text-xs font-bold text-blue-600">Premium</div>
                       <div className="text-lg font-bold text-gray-900">$99</div>
-                      <div className="text-xs text-gray-600 mb-2">One-time</div>
+                      <div className="text-xs text-gray-600 mb-2">/month</div>
                       <div className="space-y-1 text-xs text-left">
                         <div>✓ All Basic</div>
-                        <div>✓ Ancestry</div>
-                        <div>✓ Traits Analysis</div>
+                        <div>✓ Playground</div>
+                        <div>✓ Analytics</div>
                       </div>
                     </div>
                   </div>
                   <div className="border-2 border-blue-600 bg-blue-50 rounded-lg p-2">
                     <div className="text-center">
-                      <div className="text-xs font-bold text-blue-600">Family</div>
-                      <div className="text-lg font-bold text-gray-900">$199</div>
-                      <div className="text-xs text-gray-600 mb-2">One-time</div>
+                      <div className="text-xs font-bold text-blue-600">Enterprise</div>
+                      <div className="text-lg font-bold text-gray-900">$6000</div>
+                      <div className="text-xs text-gray-600 mb-2">/month</div>
                       <div className="space-y-1 text-xs text-left">
                         <div>✓ All Premium</div>
-                        <div>✓ 5 Members</div>
-                        <div>✓ Priority Support</div>
+                        <div>✓ Experiments</div>
+                        <div>✓ Comparison</div>
                       </div>
                     </div>
                   </div>
@@ -896,7 +909,7 @@ export default function Home() {
       )}
       
       {/* Footer Trigger */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 sm:left-12 sm:translate-x-0 w-12 sm:w-16 h-3 sm:h-4 bg-blue-600 rounded-t-lg cursor-pointer shadow-lg hover:shadow-2xl transition-shadow" onMouseEnter={() => setShowFooter(true)}></div>
+      <div className="fixed bottom-0 left-2 sm:left-12 w-12 sm:w-16 h-3 sm:h-4 bg-blue-600 rounded-t-lg cursor-pointer shadow-lg hover:shadow-2xl transition-shadow" onMouseEnter={() => setShowFooter(true)}></div>
     </div>
   );
 }

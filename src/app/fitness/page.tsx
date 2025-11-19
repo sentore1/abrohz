@@ -1,13 +1,12 @@
-"use client";
-
 import Link from "next/link";
 import Header from "@/components/navbar";
 import Footer from "@/components/footer";
-import { FeatureGate } from "@/components/feature-gate";
 
-function FitnessContent() {
+export default function FitnessNutritionAncestryPage() {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12">
+    <div className="bg-white min-h-screen">
+      <Header />
+      <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
           <button className="text-blue-600 hover:text-blue-800 mb-6">
@@ -16,7 +15,7 @@ function FitnessContent() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
           Unlock Your Fitness, Nutrition, and Ancestry Potential
         </h1>
 
@@ -97,18 +96,10 @@ function FitnessContent() {
             ))}
           </div>
         </section>
-    </div>
-  );
-}
-
-export default function FitnessNutritionAncestryPage() {
-  return (
-    <div>
-      <Header />
-      <FeatureGate feature="fitness_recommendations">
-        <FitnessContent />
-      </FeatureGate>
+      </div>
       <Footer />
     </div>
   );
 }
+
+

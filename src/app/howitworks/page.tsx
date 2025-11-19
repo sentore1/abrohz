@@ -4,7 +4,7 @@ import Footer from "@/components/footer";
 
 export default function HowItWorksPage() {
   return (
-    <div>
+    <div className="bg-white">
       {/* Header Component */}
       <Header />
 
@@ -17,7 +17,7 @@ export default function HowItWorksPage() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
           How It Works
         </h1>
 

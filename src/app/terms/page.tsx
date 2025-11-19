@@ -5,13 +5,13 @@ import Link from 'next/link';
 
 export default function PrivacyTermsPage() {
   return (
-    <div>
+    <div className="bg-white min-h-screen">
       {/* Header Component */}
       <Header />
 
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Title */}
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
           Privacy Policy & Terms of Service
         </h1>
 

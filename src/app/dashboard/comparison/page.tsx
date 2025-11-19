@@ -68,26 +68,26 @@ export default function ComparisonPage() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg font-medium">Sequence Comparison</h1>
-            <Button onClick={loadFromPlayground} variant="outline">
+    <div className="flex flex-1 flex-col gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+            <h1 className="text-base sm:text-lg font-medium">Sequence Comparison</h1>
+            <Button onClick={loadFromPlayground} variant="outline" size="sm" className="text-xs sm:text-sm w-full sm:w-auto">
               Load from Experiments
             </Button>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <Card>
               <CardHeader>
-                <CardTitle>Sequence 1</CardTitle>
+                <CardTitle className="text-base sm:text-lg">Sequence 1</CardTitle>
               </CardHeader>
               <CardContent>
                 <Textarea
                   value={sequence1}
                   onChange={(e) => setSequence1(e.target.value)}
                   placeholder="Paste first DNA sequence..."
-                  className="font-mono"
-                  rows={8}
+                  className="font-mono text-xs sm:text-sm"
+                  rows={6}
                 />
                 <div className="mt-2 text-sm text-gray-500">
                   Length: {sequence1.replace(/[^ATGC]/gi, '').length} bp
@@ -129,11 +129,11 @@ export default function ComparisonPage() {
                   Comparison Results
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-4 gap-4">
+              <CardContent className="space-y-3 sm:space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-green-600">{comparison.similarity}%</div>
-                    <div className="text-sm text-gray-600">Similarity</div>
+                    <div className="text-xl sm:text-2xl font-bold text-green-600">{comparison.similarity}%</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Similarity</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold text-blue-600">{comparison.matches}</div>
@@ -150,8 +150,8 @@ export default function ComparisonPage() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium mb-2">Alignment Preview (first 200 positions)</h4>
-                  <div className="font-mono text-xs bg-gray-50 p-3 rounded overflow-x-auto">
+                  <h4 className="text-sm sm:text-base font-medium mb-2">Alignment Preview (first 200 positions)</h4>
+                  <div className="font-mono text-[10px] sm:text-xs bg-gray-50 p-2 sm:p-3 rounded overflow-x-auto">
                     <div className="mb-1">
                       {comparison.alignment.map((pos: any, i: number) => (
                         <span key={i} className={pos.match ? 'text-green-600' : 'text-red-600'}>

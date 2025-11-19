@@ -764,11 +764,11 @@ export default function DnaResults() {
   }
 
   return (
-    <div className="space-y-8">
-          <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6 md:space-y-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
             <div className="space-y-1">
-              <h2 className="text-sm font-medium">Your DNA Results</h2>
-              <p className="text-sm text-muted-foreground">
+              <h2 className="text-xs sm:text-sm font-medium">Your DNA Results</h2>
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Explore your personalized genetic insights and recommendations
               </p>
             </div>
@@ -781,16 +781,17 @@ export default function DnaResults() {
               <FeatureGate feature="pdf_download">
                 <Button
                   onClick={downloadPDF}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm w-full sm:w-auto"
+                  size="sm"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-3 w-3 sm:h-4 sm:w-4" />
                   Download PDF
                 </Button>
               </FeatureGate>
             )}
           </div>
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 <span>Analysis Complete</span>
@@ -829,19 +830,19 @@ export default function DnaResults() {
           </div>
 
           <Tabs value={activeTab} className="w-full">
-            <div className="flex flex-wrap gap-4">
-              <ButtonGroup>
-                <Button onMouseEnter={() => setActiveTab("health")} size="sm" variant={activeTab === "health" ? "default" : "outline"} className="text-xs">Health</Button>
-                <Button onMouseEnter={() => setActiveTab("fitness")} size="sm" variant={activeTab === "fitness" ? "default" : "outline"} className="text-xs">Fitness</Button>
-                <Button onMouseEnter={() => setActiveTab("nutrition")} size="sm" variant={activeTab === "nutrition" ? "default" : "outline"} className="text-xs">Nutrition</Button>
-                <Button onMouseEnter={() => setActiveTab("drug-response")} size="sm" variant={activeTab === "drug-response" ? "default" : "outline"} className="text-xs">Drug Response</Button>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4">
+              <ButtonGroup className="flex-wrap gap-1.5 sm:gap-2">
+                <Button onMouseEnter={() => setActiveTab("health")} size="sm" variant={activeTab === "health" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Health</Button>
+                <Button onMouseEnter={() => setActiveTab("fitness")} size="sm" variant={activeTab === "fitness" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Fitness</Button>
+                <Button onMouseEnter={() => setActiveTab("nutrition")} size="sm" variant={activeTab === "nutrition" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Nutrition</Button>
+                <Button onMouseEnter={() => setActiveTab("drug-response")} size="sm" variant={activeTab === "drug-response" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Drug</Button>
               </ButtonGroup>
-              <ButtonGroup>
-                <Button onMouseEnter={() => setActiveTab("reproductive")} size="sm" variant={activeTab === "reproductive" ? "default" : "outline"} className="text-xs">Reproductive</Button>
-                <Button onMouseEnter={() => setActiveTab("exercise")} size="sm" variant={activeTab === "exercise" ? "default" : "outline"} className="text-xs">Exercise</Button>
-                <Button onMouseEnter={() => setActiveTab("environmental")} size="sm" variant={activeTab === "environmental" ? "default" : "outline"} className="text-xs">Environment</Button>
-                <Button onMouseEnter={() => setActiveTab("longevity")} size="sm" variant={activeTab === "longevity" ? "default" : "outline"} className="text-xs">Longevity</Button>
-                <Button onMouseEnter={() => setActiveTab("food-sensitivities")} size="sm" variant={activeTab === "food-sensitivities" ? "default" : "outline"} className="text-xs">Food Sensitivities</Button>
+              <ButtonGroup className="flex-wrap gap-1.5 sm:gap-2">
+                <Button onMouseEnter={() => setActiveTab("reproductive")} size="sm" variant={activeTab === "reproductive" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Repro</Button>
+                <Button onMouseEnter={() => setActiveTab("exercise")} size="sm" variant={activeTab === "exercise" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Exercise</Button>
+                <Button onMouseEnter={() => setActiveTab("environmental")} size="sm" variant={activeTab === "environmental" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Env</Button>
+                <Button onMouseEnter={() => setActiveTab("longevity")} size="sm" variant={activeTab === "longevity" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Longevity</Button>
+                <Button onMouseEnter={() => setActiveTab("food-sensitivities")} size="sm" variant={activeTab === "food-sensitivities" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Food</Button>
               </ButtonGroup>
             </div>
 

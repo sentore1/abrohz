@@ -34,11 +34,14 @@ export default function Navbar() {
   }, [supabase.auth]);
 
   return (
-    <nav className="w-full border-b">
+    <nav className="w-full bg-white">
       <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
         <div className="flex justify-between items-center">
+          <Link href="/" className="flex items-center gap-2">
+            <img src="/logo.png" alt="4-DNA" className="h-8 w-auto" />
+          </Link>
           <div className="hidden md:flex items-center gap-4 lg:gap-8">
-            <Link href="/" className="text-xs sm:text-sm font-medium hover:opacity-70">
+            <Link href="/featureson" className="text-xs sm:text-sm font-medium hover:opacity-70">
               Features
             </Link>
             <Link href="/howitworks" className="text-xs sm:text-sm font-medium hover:opacity-70">
@@ -47,7 +50,7 @@ export default function Navbar() {
             <Link href="/insights" className="text-xs sm:text-sm font-medium hover:opacity-70">
               Insights
             </Link>
-            <Link href="/#pricing" className="text-xs sm:text-sm font-medium hover:opacity-70">
+            <Link href="/pricing" className="text-xs sm:text-sm font-medium hover:opacity-70">
               Pricing
             </Link>
           </div>
@@ -80,7 +83,7 @@ export default function Navbar() {
 
         {mobileMenuOpen && (
           <div className="md:hidden mt-4 pb-4 space-y-3 border-t pt-4">
-            <Link href="/" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/features" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
               Features
             </Link>
             <Link href="/howitworks" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
@@ -89,7 +92,7 @@ export default function Navbar() {
             <Link href="/insights" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
               Insights
             </Link>
-            <Link href="/#pricing" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/pricing" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
               Pricing
             </Link>
           </div>

@@ -62,43 +62,45 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-5xl">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
         <div>
-          <h1 className="text-3xl font-bold">My Profile</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">My Profile</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Manage your personal information and privacy settings
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full sm:w-auto">
           <Button
             variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard")}
+            className="flex-1 sm:flex-none text-xs sm:text-sm"
           >
-            <ArrowLeft size={16} className="mr-2" /> Dashboard
+            <ArrowLeft size={14} className="mr-1 sm:mr-2" /> <span className="hidden xs:inline">Dashboard</span>
           </Button>
-          <Button size="sm" onClick={() => router.push("/dashboard/settings")}>
-            <Settings size={16} className="mr-2" /> Settings
+          <Button size="sm" onClick={() => router.push("/dashboard/settings")} className="flex-1 sm:flex-none text-xs sm:text-sm">
+            <Settings size={14} className="mr-1 sm:mr-2" /> <span className="hidden xs:inline">Settings</span>
           </Button>
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {user && <UserProfileCard />}
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Quick Actions</CardTitle>
-              <CardDescription>Manage your account</CardDescription>
+            <CardHeader className="pb-2 sm:pb-3">
+              <CardTitle className="text-base sm:text-lg">Quick Actions</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Manage your account</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button
                 variant="outline"
-                className="w-full justify-start"
+                className="w-full justify-start text-xs sm:text-sm"
+                size="sm"
                 onClick={() => router.push("/dashboard/settings")}
               >
-                <Settings size={16} className="mr-2" /> Account Settings
+                <Settings size={14} className="mr-2" /> Account Settings
               </Button>
               <Button
                 variant="outline"

@@ -1,4 +1,5 @@
 import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 import PricingCard from "@/components/pricing-card";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,16 +18,16 @@ export default async function Pricing() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+      <div className="min-h-screen bg-white">
         <div className="container mx-auto px-4 py-20">
           <div className="text-center mb-16">
-            <div className="inline-block px-4 py-2 bg-blue-100 text-blue-600 rounded-full text-sm font-medium mb-4">
+            <div className="inline-block px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium mb-4">
               Pricing Plans
             </div>
-            <h1 className="text-5xl font-bold mb-6 text-blue-600">
+            <h1 className="text-5xl font-light mb-6 text-black">
               Simple, Transparent Pricing
             </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-sm text-gray-600 max-w-2xl mx-auto">
               Choose the perfect plan for your DNA analysis journey. No hidden fees.
             </p>
           </div>
@@ -38,6 +39,7 @@ export default async function Pricing() {
           </div>
         </div>
       </div>
+      <Footer />
     </>
   );
 }

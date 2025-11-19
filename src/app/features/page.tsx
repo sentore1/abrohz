@@ -4,7 +4,7 @@ import Navbar from "@/components/navbar";
 import { UploadCloud, Monitor, FileText, Check, Lock } from "lucide-react";
 export default function FeaturesPage() {
   return (
-    <div>
+    <div className="bg-white">
       {/* Header Component */}
       <Navbar />
 
@@ -18,7 +18,7 @@ export default function FeaturesPage() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
           Unlock the Power of Your DNA with Advanced Features
         </h1>
 

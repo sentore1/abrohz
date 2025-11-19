@@ -175,11 +175,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
+              className="data-[slot=sidebar-menu-button]:!p-1 sm:data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/dashboard">
-                <ArrowUpCircleIcon className="h-5 w-5" />
-                <span className="text-base font-semibold">4-DNA</span>
+                <ArrowUpCircleIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="text-sm sm:text-base font-semibold">4-DNA</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

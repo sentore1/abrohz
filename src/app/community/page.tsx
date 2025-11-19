@@ -1,13 +1,12 @@
-"use client";
-
 import Link from "next/link";
 import Header from "@/components/navbar";
 import Footer from "@/components/footer";
-import { FeatureGate } from "@/components/feature-gate";
 
-function CommunityContent() {
+export default function CommunityPage() {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12">
+    <div className="bg-white min-h-screen">
+      <Header />
+      <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
           <button className="text-blue-600 hover:text-blue-800 mb-6">
@@ -16,7 +15,7 @@ function CommunityContent() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
           Join Our DNA Community
         </h1>
 
@@ -77,18 +76,10 @@ function CommunityContent() {
             </button>
           </Link>
         </section>
-    </div>
-  );
-}
-
-export default function CommunityPage() {
-  return (
-    <div>
-      <Header />
-      <FeatureGate feature="community_access">
-        <CommunityContent />
-      </FeatureGate>
+      </div>
       <Footer />
     </div>
   );
 }
+
+

@@ -46,21 +46,21 @@ export default function ExperimentsPage() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg font-medium">Experiment History</h1>
-            <div className="flex items-center gap-2">
+    <div className="flex flex-1 flex-col gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+            <h1 className="text-base sm:text-lg font-medium">Experiment History</h1>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <Search className="w-4 h-4 text-gray-400" />
               <Input
                 placeholder="Search experiments..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-64"
+                className="w-full sm:w-64 text-xs sm:text-sm"
               />
             </div>
           </div>
 
-          <div className="grid gap-4">
+          <div className="grid gap-3 sm:gap-4">
             {filteredExperiments.map((exp) => (
               <Card key={exp.id}>
                 <CardHeader>
@@ -73,10 +73,10 @@ export default function ExperimentsPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                     <div>
-                      <h4 className="font-medium mb-2">Analysis Results</h4>
-                      <div className="text-sm space-y-1">
+                      <h4 className="text-sm sm:text-base font-medium mb-2">Analysis Results</h4>
+                      <div className="text-xs sm:text-sm space-y-1">
                         <div>GC Content: {exp.analysis?.gcContent}%</div>
                         <div>ORFs: {exp.analysis?.orfs?.length || 0}</div>
                         <div>Quality: {exp.analysis?.quality || 'Unknown'}</div>
@@ -95,8 +95,8 @@ export default function ExperimentsPage() {
                     </div>
                     
                     <div>
-                      <h4 className="font-medium mb-2">Actions</h4>
-                      <div className="flex gap-2">
+                      <h4 className="text-sm sm:text-base font-medium mb-2">Actions</h4>
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <Button size="sm" onClick={() => loadInPlayground(exp)}>
                           <Eye className="w-4 h-4 mr-1" />
                           Load

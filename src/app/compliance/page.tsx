@@ -4,7 +4,7 @@ import Footer from "@/components/footer";
 
 export default function GDPRCompliancePage() {
   return (
-    <div>
+    <div className="bg-white min-h-screen">
       {/* Header Component */}
       <Header />
 
@@ -17,7 +17,7 @@ export default function GDPRCompliancePage() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
           GDPR Compliance at 4-DNA.com
         </h1>
 
