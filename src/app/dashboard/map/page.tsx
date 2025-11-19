@@ -763,7 +763,7 @@ export default function DnaMap() {
                     </CardHeader>
                     <CardContent>
                       <div className="bg-white rounded-lg p-8 min-h-[500px] relative overflow-hidden border border-gray-200">
-                        {/* DNA Helix Container */}
+                        {/* DNA Helixx Container */}
                         <div className="relative w-full h-full flex items-center justify-center">
                           {/* SVG DNA Helix */}
                           <svg

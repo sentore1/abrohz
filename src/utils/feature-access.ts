@@ -72,7 +72,7 @@ export function hasFeatureAccess(planName: string | undefined, feature: FeatureN
   
   if (!features) return false;
   
-  return features.includes(feature);
+  return (features as readonly string[]).includes(feature);
 }
 
 /**
