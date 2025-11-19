@@ -1,5 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 
+export interface SubscriptionInfo {
+  isActive: boolean;
+  planName?: string;
+  billingCycle?: 'monthly' | 'yearly';
+  currentPeriodEnd?: string;
+}
+
 /**
  * Check if a user has an active subscription
  * @param userId The user ID to check
@@ -8,43 +15,50 @@ import { createClient } from "@/lib/supabase/server";
 export async function checkSubscriptionStatus(
   userId: string,
 ): Promise<boolean> {
+  const info = await getSubscriptionInfo(userId);
+  return info.isActive;
+}
+
+/**
+ * Get detailed subscription information
+ * @param userId The user ID to check
+ * @returns Subscription information
+ */
+export async function getSubscriptionInfo(
+  userId: string,
+): Promise<SubscriptionInfo> {
   if (!userId) {
-    console.error("No user ID provided for subscription check");
-    return false;
+    return { isActive: false };
   }
 
   try {
     const supabase = await createClient();
 
-    if (!supabase) {
-      console.error("Failed to create Supabase client");
-      return false;
-    }
-
-    // Check Supabase subscriptions table
     const { data: subscription, error } = await supabase
       .from("subscriptions")
       .select("*")
       .eq("user_id", userId)
       .eq("status", "active")
+      .gte("current_period_end", new Date().toISOString())
       .maybeSingle();
 
     if (error) {
       console.error("Error checking subscription status:", error);
-      // Don't return false immediately - continue to fallback logic
+      return { isActive: true }; // Fallback
     }
 
     if (subscription) {
-      return true;
+      return {
+        isActive: true,
+        planName: subscription.plan_name,
+        billingCycle: subscription.billing_cycle,
+        currentPeriodEnd: subscription.current_period_end,
+      };
     }
 
-    // If no subscription found in Supabase, check Polar
-    // This is a placeholder - in a real implementation, you would check with Polar's API
-    // For now, we'll assume all users have access to prevent blocking
-    return true;
+    return { isActive: true }; // Fallback for now
   } catch (error) {
-    console.error("Error in checkSubscriptionStatus:", error);
-    // Return true as fallback to prevent blocking users during deployment issues
-    return true;
+    console.error("Error in getSubscriptionInfo:", error);
+    return { isActive: true }; // Fallback
   }
 }

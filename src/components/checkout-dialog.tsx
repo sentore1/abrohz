@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -11,10 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 
 export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
   planName: string;
@@ -22,11 +23,48 @@ export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
   yearlyPrice: number;
 }) {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
+  const [customerName, setCustomerName] = useState("");
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const supabase = createClient();
+
+  const handleCheckout = async () => {
+    if (!customerName || !email) return;
+    
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/kpay-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          customerName,
+          planName,
+          billingCycle,
+          monthlyPrice,
+          yearlyPrice,
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.success && data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      } else {
+        alert('Checkout failed: ' + (data.error || data.message || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      alert('Network error occurred');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>Checkout</Button>
+        <Button className="w-full py-6 text-lg font-medium">Select Plan</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
@@ -69,36 +107,43 @@ export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="cardName">Cardholder name</Label>
-            <Input id="cardName" placeholder="John Doe" />
+            <Label htmlFor="customerName">Full Name</Label>
+            <Input 
+              id="customerName" 
+              placeholder="John Doe" 
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="cardNumber">Card number</Label>
-            <Input id="cardNumber" placeholder="1234 5678 9012 3456" />
+            <Label htmlFor="email">Email</Label>
+            <Input 
+              id="email" 
+              type="email"
+              placeholder="john@example.com" 
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="expiry">Expiry date</Label>
-              <Input id="expiry" placeholder="MM/YY" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="cvc">CVC</Label>
-              <Input id="cvc" placeholder="123" />
-            </div>
+          <div className="text-sm text-muted-foreground">
+            Amount: ${billingCycle === "monthly" ? monthlyPrice : yearlyPrice} USD ≈ {Math.round((billingCycle === "monthly" ? monthlyPrice : yearlyPrice) * 1300)} RWF
           </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox id="default" />
-            <Label className="font-normal text-sm" htmlFor="default">
-              Set as default payment method
-            </Label>
+          <div className="text-xs text-muted-foreground">
+            Payment will be processed securely via KPay. Cards only (Visa/Mastercard).
           </div>
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline">
-            Cancel
-          </Button>
-          <Button type="button">
-            Complete Purchase - ${billingCycle === "monthly" ? monthlyPrice : yearlyPrice}
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              Cancel
+            </Button>
+          </DialogClose>
+          <Button 
+            type="button" 
+            onClick={handleCheckout}
+            disabled={!customerName || !email || isLoading}
+          >
+            {isLoading ? "Processing..." : `Pay ${Math.round((billingCycle === "monthly" ? monthlyPrice : yearlyPrice) * 1300)} RWF`}
           </Button>
         </DialogFooter>
       </DialogContent>

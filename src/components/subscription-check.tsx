@@ -33,34 +33,44 @@ export function SubscriptionCheck({
         }
 
         // Check subscription in Supabase
-        const { data: subscription, error } = await supabase
+        const { data: subscriptions, error } = await supabase
           .from("subscriptions")
           .select("*")
           .eq("user_id", user.id)
           .eq("status", "active")
-          .single();
+          .order("created_at", { ascending: false })
+          .limit(1);
+        
+        const subscription = subscriptions?.[0] || null;
+
+        console.log('Subscription check details:');
+        console.log('- subscription:', subscription);
+        console.log('- error:', error);
+        console.log('- error message:', error?.message);
+        console.log('- error code:', error?.code);
+        console.log('- userId:', user.id);
+        console.log('- hasSubscription:', !!subscription);
+        console.log('- subscriptionStatus:', subscription?.status);
+        console.log('- subscriptionEnd:', subscription?.current_period_end);
+        console.log('- currentTime:', Math.floor(Date.now() / 1000));
 
         if (error && error.code !== "PGRST116") {
           // PGRST116 is "not found" error, which is expected if no subscription exists
           throw error;
         }
 
-        if (subscription) {
+        if (subscription && new Date(subscription.current_period_end * 1000) > new Date()) {
+          console.log('User has valid subscription');
           setIsSubscribed(true);
         } else {
-          // For now, assume all users have access
-          // In a real implementation, check with Polar's API
-          setIsSubscribed(true);
-          // Uncomment to redirect users without subscription
-          // router.push(redirectTo);
+          console.log('No valid subscription found, redirecting to pricing');
+          setIsSubscribed(false);
+          router.push(redirectTo);
         }
       } catch (error) {
         console.error("Error checking subscription:", error);
-        // Uncomment to redirect on error
-        // router.push(redirectTo);
-
-        // For now, allow access even on error
-        setIsSubscribed(true);
+        setIsSubscribed(false);
+        router.push(redirectTo);
       } finally {
         setIsLoading(false);
       }

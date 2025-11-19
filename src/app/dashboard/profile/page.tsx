@@ -83,10 +83,10 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <div className="grid gap-6">
-        <div className="lg:col-span-2">{user && <UserProfileCard />}</div>
-
-        <div className="space-y-6">
+      <div className="space-y-6">
+        {user && <UserProfileCard />}
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Quick Actions</CardTitle>

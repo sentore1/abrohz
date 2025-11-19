@@ -8,9 +8,12 @@ export default async function Pricing() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: plans, error } = await supabase.functions.invoke(
-    "supabase-functions-get-plans",
-  );
+  const plans = [
+    { id: 1, name: "Basic", price: 40, popular: false },
+    { id: 2, name: "Premium", price: 99, popular: true },
+    { id: 3, name: "Family", price: 199, popular: false },
+  ];
+
   return (
     <>
       <Navbar />
@@ -25,7 +28,7 @@ export default async function Pricing() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
-          {plans?.map((item: any) => (
+          {plans.map((item) => (
             <PricingCard key={item.id} item={item} user={user} />
           ))}
         </div>

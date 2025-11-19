@@ -12,6 +12,7 @@ import {
 } from "./ui/card";
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { CheckoutDialog } from "./checkout-dialog";
 
 export default function PricingCard({
   item,
@@ -33,9 +34,6 @@ export default function PricingCard({
       window.location.href = "/sign-in?redirect=pricing";
       return;
     }
-
-    // Redirect to Polar checkout
-    window.location.href = polarProductLink;
   };
 
   // Define features based on plan type
@@ -110,7 +108,7 @@ export default function PricingCard({
           {item.name || "Premium Plan"}
         </CardTitle>
         <CardDescription className="flex items-baseline gap-2 mt-2">
-          <span className="text-4xl font-bold text-gray-900">$40</span>
+          <span className="text-4xl font-bold text-gray-900">${item.price || 40}</span>
           <span className="text-gray-600">/month</span>
         </CardDescription>
       </CardHeader>
@@ -125,12 +123,20 @@ export default function PricingCard({
         </ul>
       </CardContent>
       <CardFooter className="relative">
-        <Button
-          onClick={handleCheckout}
-          className={`w-full py-6 text-lg font-medium`}
-        >
-          {user ? "Select Plan" : "Sign Up & Select"}
-        </Button>
+        {user ? (
+          <CheckoutDialog 
+            planName={item.name || "Premium"}
+            monthlyPrice={item.price || 40}
+            yearlyPrice={(item.price || 40) * 10}
+          />
+        ) : (
+          <Button
+            onClick={handleCheckout}
+            className={`w-full py-6 text-lg font-medium`}
+          >
+            Sign Up & Select
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

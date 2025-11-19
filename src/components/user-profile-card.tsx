@@ -231,13 +231,13 @@ export default function UserProfileCard() {
   const fullName = metadata.full_name;
 
   return (
-    <Card className="w-full shadow-lg border-2 border-purple-100 bg-gradient-to-br from-white to-purple-50">
+    <Card className="w-full shadow-lg border-2 border-gray-200 bg-white">
       <CardHeader className="pb-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <Avatar className="h-20 w-20 border-4 border-purple-200 shadow-lg">
+            <Avatar className="h-20 w-20 border-4 border-gray-200 shadow-lg">
               <AvatarImage src={metadata.avatar_url} alt={fullName || "User"} />
-              <AvatarFallback className="bg-gradient-to-br from-purple-100 to-purple-200 text-purple-700 text-xl font-bold">
+              <AvatarFallback className="bg-gray-100 text-gray-700 text-xl font-bold">
                 {fullName ? getInitials(fullName) : "U"}
               </AvatarFallback>
             </Avatar>
@@ -254,7 +254,7 @@ export default function UserProfileCard() {
               <div className="flex gap-3 mt-3">
                 <Badge
                   variant="outline"
-                  className="bg-gradient-to-r from-purple-100 to-blue-100 text-purple-700 border-purple-200 px-3 py-1"
+                  className="bg-gray-100 text-gray-700 border-gray-200 px-3 py-1"
                 >
                   DNA Analysis User
                 </Badge>
@@ -282,7 +282,7 @@ export default function UserProfileCard() {
           className="w-full"
           onValueChange={setActiveTab}
         >
-          <TabsList className="grid w-full grid-cols-2 mb-6 h-12 bg-purple-50">
+          <TabsList className="grid w-full grid-cols-2 mb-6 h-12 bg-gray-50">
             <TabsTrigger value="overview" className="font-medium">
               Overview
             </TabsTrigger>
@@ -298,7 +298,7 @@ export default function UserProfileCard() {
                 .map((item, index) => (
                   <div
                     key={index}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-white to-gray-50 border border-gray-200 hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
+                    className="flex items-center gap-3 p-4 rounded-xl bg-white border border-gray-200 hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
                   >
                     <div className="flex-1">
                       <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide">
@@ -322,7 +322,7 @@ export default function UserProfileCard() {
           </TabsContent>
 
           <TabsContent value="details">
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 overflow-hidden border border-gray-200">
+            <div className="bg-gray-50 rounded-xl p-6 overflow-hidden border border-gray-200">
               <div className="flex items-center gap-2 mb-4">
                 <Database size={16} className="text-gray-600" />
                 <h4 className="font-semibold text-gray-800">

@@ -26,34 +26,16 @@ export function NotificationsDropdown() {
   const [loading, setLoading] = useState(false);
 
   const fetchNotifications = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch("/api/notifications");
-      if (response.ok) {
-        const data = await response.json();
-        setNotifications(data.notifications);
-      }
-    } catch (error) {
-      console.error("Failed to fetch notifications:", error);
-    } finally {
-      setLoading(false);
-    }
+    // Disabled for now - no notifications API
+    setNotifications([]);
+    setLoading(false);
   };
 
   const markAsRead = async (notificationId: number) => {
-    try {
-      await fetch("/api/notifications", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ notificationId }),
-      });
-      
-      setNotifications(prev => 
-        prev.map(n => n.id === notificationId ? { ...n, read: true } : n)
-      );
-    } catch (error) {
-      console.error("Failed to mark notification as read:", error);
-    }
+    // Disabled for now
+    setNotifications(prev => 
+      prev.map(n => n.id === notificationId ? { ...n, read: true } : n)
+    );
   };
 
   useEffect(() => {

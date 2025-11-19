@@ -370,7 +370,6 @@ export default function DNAPlayground() {
                       <Card>
                         <CardHeader>
                           <CardTitle className="flex items-center gap-2">
-                            <Dna className="w-5 h-5" />
                             DNA Data Import
                           </CardTitle>
                         </CardHeader>
