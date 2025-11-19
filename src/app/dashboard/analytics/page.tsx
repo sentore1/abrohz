@@ -407,7 +407,7 @@ function AnalyticsPageContent() {
 
 export default function AnalyticsPage() {
   return (
-    <FeatureGate feature="dashboard_analytics">
+    <FeatureGate feature="analytics">
       <AnalyticsPageContent />
     </FeatureGate>
   );
