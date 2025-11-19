@@ -206,7 +206,7 @@ export default function TemplatesPage() {
     setTemplates([...defaultTemplates, ...filtered]);
   };
 
-  const categories = Array.from(new Set(templates.map(t => t.category)));
+  const categories: string[] = Array.from(new Set(templates.map(t => t.category)));
 
   return (
     <div className="flex flex-1 flex-col gap-4">
