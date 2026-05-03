@@ -11,25 +11,25 @@ export default function AncestryPage() {
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
-          <button className="text-blue-600 hover:text-blue-800 mb-6">
+          <button className="text-gray-600 hover:text-gray-800 mb-6">
             &larr; Back
           </button>
         </Link>
 
         {/* Title */}
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">
+        <h1 className="text-sm font-bold text-gray-900 mb-6">
           Unlock Your Ancestry with DNA Insights
         </h1>
 
         {/* Introduction */}
-        <p className="text-lg text-gray-700 mb-8">
-          At <span className="font-semibold text-blue-600">4-DNA.com</span>, we help you explore your ancestry and uncover the story of your genetic lineage. Discover the regions and countries your ancestors came from, trace family migrations, and learn more about your heritage with our cutting-edge DNA analysis tools.
+        <p className="text-sm text-gray-700 mb-8">
+          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we help you explore your ancestry and uncover the story of your genetic lineage. Discover the regions and countries your ancestors came from, trace family migrations, and learn more about your heritage with our cutting-edge DNA analysis tools.
         </p>
 
         {/* Ancestry Features Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">What You Can Learn from Your Ancestry Test</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">What You Can Learn from Your Ancestry Test</h2>
+          <p className="text-sm text-gray-600 mb-6">
             Our ancestry DNA test reveals your genetic roots and connects you with your heritage. Here’s what you can uncover:
           </p>
           <div className="grid gap-6 md:grid-cols-2">
@@ -59,8 +59,8 @@ export default function AncestryPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{feature.title}</h3>
+                <p className="text-sm text-gray-600">{feature.description}</p>
               </div>
             ))}
           </div>
@@ -68,13 +68,13 @@ export default function AncestryPage() {
 
         {/* Why Choose Us for Your Ancestry Test */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">
             Why Choose Our Ancestry Test?
           </h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-sm text-gray-600 mb-6">
             We use state-of-the-art technology and advanced algorithms to ensure the most accurate and detailed ancestry results. Here's why we're the best choice for your ancestry journey:
           </p>
-          <ul className="list-disc pl-6 space-y-3 text-gray-600">
+          <ul className="list-disc pl-6 space-y-3 text-sm text-gray-600">
             <li>Accurate, science-backed ethnicity estimates.</li>
             <li>Advanced matching system to help you connect with distant relatives.</li>
             <li>Clear, easy-to-understand reports that are accessible to everyone.</li>

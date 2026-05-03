@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Check Current URL</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .url {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 16px;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+        .copy-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .copy-btn:hover {
+            background: #1976D2;
+        }
+        .success {
+            color: #4CAF50;
+            margin-top: 10px;
+        }
+        h1 {
+            color: #333;
+        }
+        .instruction {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Check Your Current URL</h1>
+    
+    <div class="info-box">
+        <h2>Your Current Origin:</h2>
+        <div class="url" id="origin"></div>
+        <button class="copy-btn" onclick="copyOrigin()">Copy Origin</button>
+        <div class="success" id="origin-copied" style="display:none;">✅ Copied!</div>
+    </div>
+
+    <div class="info-box">
+        <h2>Your Full URL:</h2>
+        <div class="url" id="fullUrl"></div>
+        <button class="copy-btn" onclick="copyFullUrl()">Copy Full URL</button>
+        <div class="success" id="url-copied" style="display:none;">✅ Copied!</div>
+    </div>
+
+    <div class="instruction">
+        <h3>📋 What to Do:</h3>
+        <ol>
+            <li><strong>Copy your origin</strong> using the button above</li>
+            <li><strong>Go to Google Cloud Console:</strong><br>
+                <a href="https://console.cloud.google.com/apis/credentials" target="_blank">
+                    https://console.cloud.google.com/apis/credentials
+                </a>
+            </li>
+            <li><strong>Click your OAuth Client ID:</strong><br>
+                <code>392273278771-rkoa63bij85vrm20qb1vogji43g0umfe</code>
+            </li>
+            <li><strong>Add to "Authorized JavaScript origins":</strong><br>
+                Paste the origin you copied
+            </li>
+            <li><strong>Click SAVE</strong></li>
+            <li><strong>Wait 5 minutes</strong></li>
+            <li><strong>Try again!</strong></li>
+        </ol>
+    </div>
+
+    <div class="info-box">
+        <h3>Common Origins to Add:</h3>
+        <ul>
+            <li><code>http://localhost:3000</code></li>
+            <li><code>http://127.0.0.1:3000</code></li>
+            <li><code>http://localhost:3001</code> (if using different port)</li>
+        </ul>
+    </div>
+
+    <script>
+        // Display current origin
+        document.getElementById('origin').textContent = window.location.origin;
+        document.getElementById('fullUrl').textContent = window.location.href;
+
+        function copyOrigin() {
+            const origin = window.location.origin;
+            navigator.clipboard.writeText(origin).then(() => {
+                document.getElementById('origin-copied').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('origin-copied').style.display = 'none';
+                }, 2000);
+            });
+        }
+
+        function copyFullUrl() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                document.getElementById('url-copied').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('url-copied').style.display = 'none';
+                }, 2000);
+            });
+        }
+
+        // Auto-detect and show warning if not standard
+        const origin = window.location.origin;
+        if (origin !== 'http://localhost:3000' && origin !== 'http://127.0.0.1:3000') {
+            const warning = document.createElement('div');
+            warning.className = 'instruction';
+            warning.style.background = '#ffebee';
+            warning.style.borderColor = '#f44336';
+            warning.innerHTML = `
+                <h3>⚠️ Non-Standard Origin Detected!</h3>
+                <p>Your origin is: <strong>${origin}</strong></p>
+                <p>Make sure to add THIS EXACT URL to Google Cloud Console!</p>
+            `;
+            document.body.insertBefore(warning, document.body.firstChild);
+        }
+    </script>
+</body>
+</html>

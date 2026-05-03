@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,23 +17,36 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
-export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
+export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice, defaultCycle = 'month' }: {
   planName: string;
   monthlyPrice: number;
   yearlyPrice: number;
+  defaultCycle?: 'month' | 'year';
 }) {
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [customerName, setCustomerName] = useState("");
   const [email, setEmail] = useState("");
+  const [billingCycle, setBillingCycle] = useState<'month' | 'year'>(defaultCycle);
   const [isLoading, setIsLoading] = useState(false);
   const supabase = createClient();
+
+  // Auto-fill user email if logged in
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.email) {
+        setEmail(user.email);
+        setCustomerName(user.user_metadata?.full_name || user.user_metadata?.name || '');
+      }
+    };
+    fetchUser();
+  }, [supabase]);
 
   const handleCheckout = async () => {
     if (!customerName || !email) return;
     
     setIsLoading(true);
     try {
-      const response = await fetch('/api/kpay-checkout', {
+      const response = await fetch('/api/polar-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -41,8 +54,6 @@ export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
           customerName,
           planName,
           billingCycle,
-          monthlyPrice,
-          yearlyPrice,
         }),
       });
       
@@ -51,7 +62,7 @@ export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
       if (data.success && data.checkoutUrl) {
         window.location.href = data.checkoutUrl;
       } else {
-        alert('Checkout failed: ' + (data.error || data.message || 'Unknown error'));
+        alert('Checkout failed: ' + (data.error || 'Unknown error'));
       }
     } catch (error) {
       console.error('Checkout error:', error);
@@ -64,48 +75,48 @@ export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button className="w-full py-6 text-lg font-medium">Select Plan</Button>
+        <Button className="w-full py-3 text-sm font-medium rounded-2xl relative overflow-hidden group bg-black hover:bg-gray-900 text-white">
+          <span className="relative z-10">Select Plan</span>
+          <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Complete your {planName} purchase</DialogTitle>
           <DialogDescription>
-            Choose your billing cycle and enter payment details.
+            Enter your details to proceed with secure checkout via Polar.sh
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>Billing cycle</Label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                className={cn(
-                  "flex flex-col items-center justify-center rounded-lg border-2 p-4 transition-colors",
-                  billingCycle === "monthly"
-                    ? "border-primary bg-primary/5"
-                    : "border-input hover:border-primary/50"
-                )}
-                onClick={() => setBillingCycle("monthly")}
-                type="button"
-              >
-                <span className="font-semibold">Monthly</span>
-                <span className="text-muted-foreground text-sm">${monthlyPrice}/mo</span>
-              </button>
-              <button
-                className={cn(
-                  "flex flex-col items-center justify-center rounded-lg border-2 p-4 transition-colors",
-                  billingCycle === "yearly"
-                    ? "border-primary bg-primary/5"
-                    : "border-input hover:border-primary/50"
-                )}
-                onClick={() => setBillingCycle("yearly")}
-                type="button"
-              >
-                <span className="font-semibold">Yearly</span>
-                <span className="text-muted-foreground text-sm">${yearlyPrice}/yr</span>
-                <span className="text-green-600 text-xs">Save 17%</span>
-              </button>
-            </div>
+          {/* Billing Cycle Toggle */}
+          <div className="flex items-center justify-center gap-3 p-3 bg-gray-50 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setBillingCycle('month')}
+              className={cn(
+                "px-4 py-2 rounded-md text-sm font-medium transition-all",
+                billingCycle === 'month'
+                  ? "bg-white text-blue-600 shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              )}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle('year')}
+              className={cn(
+                "px-4 py-2 rounded-md text-sm font-medium transition-all",
+                billingCycle === 'year'
+                  ? "bg-white text-blue-600 shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              )}
+            >
+              Yearly
+              <span className="ml-1.5 text-xs text-green-600 font-semibold">Save 17%</span>
+            </button>
           </div>
+
           <div className="space-y-2">
             <Label htmlFor="customerName">Full Name</Label>
             <Input 
@@ -125,11 +136,32 @@ export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="text-sm text-muted-foreground">
-            Amount: ${billingCycle === "monthly" ? monthlyPrice : yearlyPrice} USD ≈ {Math.round((billingCycle === "monthly" ? monthlyPrice : yearlyPrice) * 1300)} RWF
+          <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="text-sm font-medium text-blue-900 mb-1">
+              {planName} Plan
+            </div>
+            {billingCycle === 'month' ? (
+              <>
+                <div className="text-2xl font-bold text-blue-600">
+                  ${monthlyPrice}/month
+                </div>
+                <div className="text-xs text-blue-700 mt-1">
+                  Billed monthly • Cancel anytime
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold text-blue-600">
+                  ${(monthlyPrice * 10).toFixed(0)}/year
+                </div>
+                <div className="text-xs text-blue-700 mt-1">
+                  ${(monthlyPrice * 10 / 12).toFixed(0)}/month • Billed annually • Cancel anytime
+                </div>
+              </>
+            )}
           </div>
           <div className="text-xs text-muted-foreground">
-            Payment will be processed securely via KPay. Cards only (Visa/Mastercard).
+            Secure payment processing powered by Polar.sh. All major payment methods accepted.
           </div>
         </div>
         <DialogFooter>
@@ -143,7 +175,7 @@ export function CheckoutDialog({ planName, monthlyPrice, yearlyPrice }: {
             onClick={handleCheckout}
             disabled={!customerName || !email || isLoading}
           >
-            {isLoading ? "Processing..." : `Pay ${Math.round((billingCycle === "monthly" ? monthlyPrice : yearlyPrice) * 1300)} RWF`}
+            {isLoading ? "Processing..." : "Continue to Checkout"}
           </Button>
         </DialogFooter>
       </DialogContent>

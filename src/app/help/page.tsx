@@ -11,26 +11,26 @@ export default function HelpCenterScienceCommunityBlogPage() {
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
-          <button className="text-blue-600 hover:text-blue-800 mb-6">
+          <button className="text-gray-600 hover:text-gray-800 mb-6">
             &larr; Back
           </button>
         </Link>
 
         {/* Title */}
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">
+        <h1 className="text-sm font-bold text-gray-900 mb-6">
           Resources to Enhance Your DNA Journey
         </h1>
 
         {/* Introduction */}
-        <p className="text-lg text-gray-700 mb-8">
-          At <span className="font-semibold text-blue-600">4-DNA.com</span>, we provide a wealth of resources to help you better understand your genetic data. From expert research to a vibrant community, we’re here to support your journey.
+        <p className="text-sm text-gray-700 mb-8">
+          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we provide a wealth of resources to help you better understand your genetic data. From expert research to a vibrant community, we're here to support your journey.
         </p>
 
         {/* Help Center Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Help Center</h2>
-          <p className="text-gray-600 mb-6">
-            Our Help Center is here to assist you with any questions or issues you may encounter. Whether you're unsure how to upload your DNA data or need help interpreting your results, we’ve got you covered.
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Help Center</h2>
+          <p className="text-sm text-gray-600 mb-6">
+            Our Help Center is here to assist you with any questions or issues you may encounter. Whether you're unsure how to upload your DNA data or need help interpreting your results, we've got you covered.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {[
@@ -43,10 +43,10 @@ export default function HelpCenterScienceCommunityBlogPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600">{item.description}</p>
                 <Link href="/help-center" passHref>
-                  <button className="text-blue-600 hover:text-blue-800 mt-2">Learn More</button>
+                  <button className="text-gray-600 hover:text-gray-800 mt-2 text-sm">Learn More</button>
                 </Link>
               </div>
             ))}
@@ -55,8 +55,8 @@ export default function HelpCenterScienceCommunityBlogPage() {
 
         {/* Science & Research Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Science & Research</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Science & Research</h2>
+          <p className="text-sm text-gray-600 mb-6">
             We are committed to advancing the science of genomics and personalized health. Our research section provides in-depth resources and articles to help you understand the science behind your DNA analysis.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -70,10 +70,10 @@ export default function HelpCenterScienceCommunityBlogPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600">{item.description}</p>
                 <Link href="/science-research" passHref>
-                  <button className="text-blue-600 hover:text-blue-800 mt-2">Learn More</button>
+                  <button className="text-gray-600 hover:text-gray-800 mt-2 text-sm">Learn More</button>
                 </Link>
               </div>
             ))}
@@ -82,8 +82,8 @@ export default function HelpCenterScienceCommunityBlogPage() {
 
         {/* Community Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Community</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Community</h2>
+          <p className="text-sm text-gray-600 mb-6">
             Join our thriving community of DNA enthusiasts, health optimizers, and genetic explorers. Connect with like-minded individuals, share experiences, and learn from each other.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -97,10 +97,10 @@ export default function HelpCenterScienceCommunityBlogPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600">{item.description}</p>
                 <Link href="/community" passHref>
-                  <button className="text-blue-600 hover:text-blue-800 mt-2">Join Now</button>
+                  <button className="text-gray-600 hover:text-gray-800 mt-2 text-sm">Join Now</button>
                 </Link>
               </div>
             ))}
@@ -109,8 +109,8 @@ export default function HelpCenterScienceCommunityBlogPage() {
 
         {/* Blog Section */}
         <section>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Blog</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Blog</h2>
+          <p className="text-sm text-gray-600 mb-6">
             Our blog offers a treasure trove of articles, tips, and stories on genetics, health, wellness, and more. Dive into our insightful blog posts and stay informed on the latest trends in DNA science.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -124,10 +124,10 @@ export default function HelpCenterScienceCommunityBlogPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600">{item.description}</p>
                 <Link href="/blog" passHref>
-                  <button className="text-blue-600 hover:text-blue-800 mt-2">Read More</button>
+                  <button className="text-gray-600 hover:text-gray-800 mt-2 text-sm">Read More</button>
                 </Link>
               </div>
             ))}

@@ -9,26 +9,26 @@ export default function FitnessNutritionAncestryPage() {
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
-          <button className="text-blue-600 hover:text-blue-800 mb-6">
+          <button className="text-gray-600 hover:text-gray-800 mb-6">
             &larr; Back
           </button>
         </Link>
 
         {/* Title */}
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">
+        <h1 className="text-sm font-bold text-gray-900 mb-6">
           Unlock Your Fitness, Nutrition, and Ancestry Potential
         </h1>
 
         {/* Introduction */}
-        <p className="text-lg text-gray-700 mb-8">
+        <p className="text-sm text-gray-700 mb-8">
           Discover how your DNA influences your fitness, nutrition, and ancestral roots. At{" "}
-          <span className="font-semibold text-blue-600">4-DNA.com</span>, we provide you with personalized insights that empower you to take control of your health and well-being.
+          <span className="font-semibold text-gray-900">4-DNA.com</span>, we provide you with personalized insights that empower you to take control of your health and well-being.
         </p>
 
         {/* Fitness Profile Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Fitness Profile</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Fitness Profile</h2>
+          <p className="text-sm text-gray-600 mb-6">
             Your genetic makeup plays a huge role in determining your fitness potential. With our fitness profile, we help you understand the best workout routines, recovery times, and how to optimize your fitness goals based on your unique DNA.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -42,8 +42,8 @@ export default function FitnessNutritionAncestryPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600">{item.description}</p>
               </div>
             ))}
           </div>
@@ -51,8 +51,8 @@ export default function FitnessNutritionAncestryPage() {
 
         {/* Nutrition Analysis Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Nutrition Analysis</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Nutrition Analysis</h2>
+          <p className="text-sm text-gray-600 mb-6">
             Your genetic data also plays a crucial role in how your body processes food and nutrients. Our nutrition analysis provides insights into your optimal diet based on your unique genetic profile.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -66,8 +66,8 @@ export default function FitnessNutritionAncestryPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600">{item.description}</p>
               </div>
             ))}
           </div>
@@ -75,8 +75,8 @@ export default function FitnessNutritionAncestryPage() {
 
         {/* Ancestry Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Ancestry</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Ancestry</h2>
+          <p className="text-sm text-gray-600 mb-6">
             Unlock the secrets of your ancestral past with our ancestry analysis. We trace your genetic markers to reveal where your ancestors came from and how their genetic legacy influences you today.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -90,8 +90,8 @@ export default function FitnessNutritionAncestryPage() {
                 key={i}
                 className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
               >
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-gray-600">{item.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600">{item.description}</p>
               </div>
             ))}
           </div>

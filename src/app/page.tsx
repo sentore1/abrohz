@@ -117,8 +117,8 @@ export default function Home() {
       {/* Feedback Icon */}
       <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
         <div className="relative">
-          <div className="cursor-pointer hover:scale-110 transition-all" onMouseEnter={() => {setShowFeedback(true); if(feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);}} onMouseLeave={() => {feedbackTimeoutRef.current = setTimeout(() => setShowFeedback(false), 300);}}>
-            <Target className="w-4 h-4 text-gray-800" />
+          <div className="cursor-pointer transition-all" onMouseEnter={() => {setShowFeedback(true); if(feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);}} onMouseLeave={() => {feedbackTimeoutRef.current = setTimeout(() => setShowFeedback(false), 300);}}>
+            <Target className="w-4 h-4 text-blue-600" />
           </div>
           {showFeedback && (
             <div className="absolute right-0 bottom-full mb-2 bg-white rounded-2xl p-4 shadow-lg border border-gray-200 w-64" onMouseEnter={() => {if(feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);}} onMouseLeave={() => {setShowFeedback(false);}}>
@@ -168,24 +168,30 @@ export default function Home() {
             <div className="space-y-3 sm:space-y-4 transition-all duration-500 translate-y-0" onMouseEnter={() => {if (timeoutRef.current) clearTimeout(timeoutRef.current); setShowButtons(true);}} onMouseLeave={() => {timeoutRef.current = setTimeout(() => {setShowButtons(false); setShowOtherPages(false); setShowPreview(false); setHoveredPage(null);}, 2000);}}>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base text-white bg-blue-600 rounded-full hover:bg-blue-700 hover:scale-105 transition-all"
+                className="inline-flex items-center px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base text-white bg-blue-600 rounded-full hover:bg-blue-700 hover:scale-105 transition-all relative overflow-hidden group"
               >
-                Start Analysis
-                <ArrowRight className="ml-2 w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="relative z-10 flex items-center">
+                  Start Analysis
+                  <ArrowRight className="ml-2 w-3 h-3 sm:w-4 sm:h-4" />
+                </span>
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
               </Link>
               
               <div className={`flex flex-wrap gap-2 transition-all duration-300 ${showButtons ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                <Link href="/features" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {if(window.innerWidth >= 1024) {setHoveredPage('features'); setShowPreview(true);}}}>
-                  View Features
+                <Link href="/features" className={`inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm border border-gray-200 rounded-full transition-all text-center relative overflow-hidden group ${hoveredPage === 'features' ? 'bg-gray-200 text-gray-800 scale-110' : 'text-gray-600 hover:bg-gray-50 hover:scale-105'}`} onMouseEnter={() => {if(window.innerWidth >= 1024) {setHoveredPage('features'); setShowPreview(true);}}}>
+                  <span className="relative z-10">View Features</span>
+                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gray-200/50 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
                 </Link>
-                <Link href="/pricing" className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-600 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {if(window.innerWidth >= 1024) {setHoveredPage('pricing'); setShowPreview(true);}}}>
-                  See Pricing
+                <Link href="/pricing" className={`inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm border border-gray-200 rounded-full transition-all text-center relative overflow-hidden group ${hoveredPage === 'pricing' ? 'bg-gray-200 text-gray-800 scale-110' : 'text-gray-600 hover:bg-gray-50 hover:scale-105'}`} onMouseEnter={() => {if(window.innerWidth >= 1024) {setHoveredPage('pricing'); setShowPreview(true);}}}>
+                  <span className="relative z-10">See Pricing</span>
+                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gray-200/50 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
                 </Link>
                 <button 
-                  className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-500 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center lg:block hidden"
+                  className="inline-block px-3 py-1 sm:px-4 sm:py-1 text-xs sm:text-sm text-gray-500 border border-gray-200 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center lg:block hidden relative overflow-hidden group"
                   onMouseEnter={() => setShowOtherPages(true)}
                 >
-                  Other Pages
+                  <span className="relative z-10">Other Pages <span className="text-[8px] text-white bg-blue-600 px-1 py-0.5 rounded-full ml-1">more</span></span>
+                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gray-200/50 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
                 </button>
                 
                 <Link href="/science" className="inline-block lg:hidden px-2 py-0.5 text-[10px] text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 transition-all text-center">
@@ -202,16 +208,16 @@ export default function Home() {
                 </Link>
                 
                 <div className={`hidden lg:flex flex-wrap gap-2 transition-all duration-300 ${showOtherPages ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                  <Link href="/science" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('about'); setShowPreview(true);}}>
+                  <Link href="/science" className={`inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs border border-gray-100 rounded-full transition-all text-center ${hoveredPage === 'about' ? 'bg-gray-200 text-gray-800 scale-110' : 'text-gray-500 hover:bg-gray-50 hover:scale-105'}`} onMouseEnter={() => {setHoveredPage('about'); setShowPreview(true);}}>
                     About
                   </Link>
-                  <Link href="mailto:004dna@gmail.com" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('contact'); setShowPreview(true);}}>
+                  <Link href="mailto:004dna@gmail.com" className={`inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs border border-gray-100 rounded-full transition-all text-center ${hoveredPage === 'contact' ? 'bg-gray-200 text-gray-800 scale-110' : 'text-gray-500 hover:bg-gray-50 hover:scale-105'}`} onMouseEnter={() => {setHoveredPage('contact'); setShowPreview(true);}}>
                     Contact
                   </Link>
-                  <Link href="/help" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('help'); setShowPreview(true);}}>
+                  <Link href="/help" className={`inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs border border-gray-100 rounded-full transition-all text-center ${hoveredPage === 'help' ? 'bg-gray-200 text-gray-800 scale-110' : 'text-gray-500 hover:bg-gray-50 hover:scale-105'}`} onMouseEnter={() => {setHoveredPage('help'); setShowPreview(true);}}>
                     Help
                   </Link>
-                  <Link href="/policy" className="inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs text-gray-500 border border-gray-100 rounded-full hover:bg-gray-50 hover:scale-105 transition-all text-center" onMouseEnter={() => {setHoveredPage('privacy'); setShowPreview(true);}}>
+                  <Link href="/policy" className={`inline-block px-3 py-0.5 sm:px-4 sm:py-1 text-xs border border-gray-100 rounded-full transition-all text-center ${hoveredPage === 'privacy' ? 'bg-gray-200 text-gray-800 scale-110' : 'text-gray-500 hover:bg-gray-50 hover:scale-105'}`} onMouseEnter={() => {setHoveredPage('privacy'); setShowPreview(true);}}>
                     Privacy
                   </Link>
                 </div>
@@ -486,39 +492,39 @@ export default function Home() {
             )}
             {footerHoveredPage === 'pricing' && (
               <div>
-                <h2 className="text-sm font-bold text-gray-900 mb-2">Simple Pricing</h2>
+                <h2 className="text-sm font-bold text-gray-900 mb-2">Our Pricings</h2>
                 <p className="text-xs text-gray-600 mb-3">Choose the plan that fits your needs</p>
                 <div className="grid grid-cols-3 gap-2 mb-3">
-                  <div className="border-2 border-blue-400 bg-blue-50 rounded-lg p-2">
+                  <div className="bg-blue-600 rounded-lg p-2">
                     <div className="text-center">
-                      <div className="text-xs font-bold text-blue-600">Basic</div>
-                      <div className="text-lg font-bold text-gray-900">$40</div>
-                      <div className="text-xs text-gray-600 mb-2">/month</div>
-                      <div className="space-y-1 text-xs text-left">
+                      <div className="text-xs font-bold text-white">Basic</div>
+                      <div className="text-lg font-bold text-white">$40</div>
+                      <div className="text-xs text-blue-100 mb-2">/month</div>
+                      <div className="space-y-1 text-xs text-left text-white">
                         <div>✓ Dashboard</div>
                         <div>✓ DNA Results</div>
                         <div>✓ Genetic Map</div>
                       </div>
                     </div>
                   </div>
-                  <div className="border-2 border-blue-500 bg-blue-50 rounded-lg p-2">
+                  <div className="bg-blue-600 rounded-lg p-2">
                     <div className="text-center">
-                      <div className="text-xs font-bold text-blue-600">Premium</div>
-                      <div className="text-lg font-bold text-gray-900">$99</div>
-                      <div className="text-xs text-gray-600 mb-2">/month</div>
-                      <div className="space-y-1 text-xs text-left">
+                      <div className="text-xs font-bold text-white">Premium</div>
+                      <div className="text-lg font-bold text-white">$99</div>
+                      <div className="text-xs text-blue-100 mb-2">/month</div>
+                      <div className="space-y-1 text-xs text-left text-white">
                         <div>✓ All Basic</div>
                         <div>✓ Playground</div>
                         <div>✓ Analytics</div>
                       </div>
                     </div>
                   </div>
-                  <div className="border-2 border-blue-600 bg-blue-50 rounded-lg p-2">
+                  <div className="bg-blue-600 rounded-lg p-2">
                     <div className="text-center">
-                      <div className="text-xs font-bold text-blue-600">Enterprise</div>
-                      <div className="text-lg font-bold text-gray-900">$6000</div>
-                      <div className="text-xs text-gray-600 mb-2">/month</div>
-                      <div className="space-y-1 text-xs text-left">
+                      <div className="text-xs font-bold text-white">Enterprise</div>
+                      <div className="text-lg font-bold text-white">$6000</div>
+                      <div className="text-xs text-blue-100 mb-2">/month</div>
+                      <div className="space-y-1 text-xs text-left text-white">
                         <div>✓ All Premium</div>
                         <div>✓ Experiments</div>
                         <div>✓ Comparison</div>
@@ -685,8 +691,8 @@ export default function Home() {
                     </tbody>
                   </table>
                 </div>
-                <div className="bg-blue-50 rounded-lg p-2 text-center">
-                  <p className="text-xs text-blue-800">support@4-dna.com • +250-787-602-568</p>
+                <div className="bg-blue-600 rounded-lg p-2 text-center">
+                  <p className="text-xs text-white">support@4-dna.com • +250-787-602-568</p>
                 </div>
               </div>
             )}
@@ -765,18 +771,18 @@ export default function Home() {
               )}
               {hoveredPage === 'pricing' && (
                 <>
-                  <h2 className="text-lg font-bold text-gray-900">Simple Pricing</h2>
+                  <h2 className="text-lg font-bold text-gray-900">Our Pricings</h2>
                   <p className="text-gray-600 mb-4">Starting at $40 for comprehensive DNA analysis.</p>
                   <div className="space-y-3">
-                    <div className="p-3 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-white rounded-lg border border-gray-200">
                       <h4 className="font-semibold text-gray-900">Basic Plan - $40</h4>
                       <p className="text-sm text-gray-700">Complete genetic analysis with health insights</p>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-white rounded-lg border border-gray-200">
                       <h4 className="font-semibold text-gray-900">No Hidden Fees</h4>
                       <p className="text-sm text-gray-700">Transparent pricing with everything included upfront</p>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-white rounded-lg border border-gray-200">
                       <h4 className="font-semibold text-gray-900">Perfect for Your Needs</h4>
                       <p className="text-sm text-gray-700">From basic insights to comprehensive analysis packages</p>
                     </div>
@@ -909,7 +915,9 @@ export default function Home() {
       )}
       
       {/* Footer Trigger */}
-      <div className="fixed bottom-0 left-2 sm:left-12 w-12 sm:w-16 h-3 sm:h-4 bg-blue-600 rounded-t-lg cursor-pointer shadow-lg hover:shadow-2xl transition-shadow" onMouseEnter={() => setShowFooter(true)}></div>
+      <div className="fixed bottom-0 left-2 sm:left-12 w-12 sm:w-16 h-3 sm:h-4 bg-blue-600 rounded-t-lg cursor-pointer shadow-lg hover:shadow-2xl transition-shadow flex items-center justify-end pr-1" onMouseEnter={() => setShowFooter(true)}>
+        <ChevronLeft className="w-3 h-3 text-white rotate-90" />
+      </div>
     </div>
   );
 }

@@ -85,7 +85,7 @@ export default function Page() {
                     </AlertDescription>
                   </Alert>
                 ) : (
-                  <Alert className="border-green-200 bg-green-50">
+                  <Alert className="border-white-200 bg-white">
                     <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
                     <AlertDescription className="text-xs sm:text-sm">
                       Your DNA analysis is complete! View your personalized insights and recommendations.

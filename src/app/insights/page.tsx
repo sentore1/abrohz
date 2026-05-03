@@ -11,19 +11,19 @@ export default function InsightsPage() {
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <Link href="/" passHref>
-          <button className="text-blue-600 hover:text-blue-800 mb-6">
+          <button className="text-gray-600 hover:text-gray-800 mb-6">
             &larr; Back
           </button>
         </Link>
 
         {/* Title */}
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">
+        <h1 className="text-sm font-bold text-gray-900 mb-6">
           Explore Your Genetic Insights
         </h1>
 
         {/* Introduction */}
-        <p className="text-lg text-gray-700 mb-8">
-          At <span className="font-semibold text-blue-600">4-DNA.com</span>, we dive deep into your genetic makeup to provide insights that can transform your lifestyle. Whether it's improving your fitness, optimizing your nutrition, or learning more about your ancestry, we make sure that the data works for you.
+        <p className="text-sm text-gray-700 mb-8">
+          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we dive deep into your genetic makeup to provide insights that can transform your lifestyle. Whether it's improving your fitness, optimizing your nutrition, or learning more about your ancestry, we make sure that the data works for you.
         </p>
 
         {/* Sections List */}
@@ -39,8 +39,8 @@ export default function InsightsPage() {
             { title: "Blog", description: "Read articles and updates about genetic testing, health, fitness, and the latest trends in genomics." }
           ].map((item, i) => (
             <div key={i} className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out">
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
-              <p className="text-gray-600">{item.description}</p>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.title}</h3>
+              <p className="text-sm text-gray-600">{item.description}</p>
             </div>
           ))}
         </div>

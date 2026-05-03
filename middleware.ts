@@ -43,12 +43,45 @@ export async function middleware(req: NextRequest) {
       console.warn("Auth error in middleware:", error.message);
     }
 
+    // Check if user is blocked
+    if (user) {
+      const { data: userData } = await supabase
+        .from("users")
+        .select("is_blocked")
+        .eq("id", user.id)
+        .single();
+
+      if (userData?.is_blocked) {
+        // Sign out blocked user
+        await supabase.auth.signOut();
+        return NextResponse.redirect(new URL("/sign-in?blocked=true", req.url));
+      }
+    }
+
     // Check if trying to access protected routes
     if (req.nextUrl.pathname.startsWith("/dashboard")) {
       // If no user, redirect to login
       if (!user) {
         console.log("No user found, redirecting to login");
         return NextResponse.redirect(new URL("/sign-in", req.url));
+      }
+    }
+
+    // Check if trying to access admin routes
+    if (req.nextUrl.pathname.startsWith("/admin")) {
+      if (!user) {
+        return NextResponse.redirect(new URL("/sign-in", req.url));
+      }
+
+      // Check if user is superadmin
+      const { data: userData } = await supabase
+        .from("users")
+        .select("is_superadmin")
+        .eq("id", user.id)
+        .single();
+
+      if (!userData?.is_superadmin) {
+        return NextResponse.redirect(new URL("/dashboard", req.url));
       }
     }
 

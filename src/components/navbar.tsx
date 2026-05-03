@@ -11,6 +11,7 @@ export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -19,6 +20,18 @@ export default function Navbar() {
         data: { user },
       } = await supabase.auth.getUser();
       setUser(user);
+      
+      // Check if user is superadmin
+      if (user) {
+        const { data: userData } = await supabase
+          .from("users")
+          .select("is_superadmin")
+          .eq("id", user.id)
+          .single();
+        
+        setIsSuperAdmin(userData?.is_superadmin || false);
+      }
+      
       setLoading(false);
     };
 
@@ -28,6 +41,9 @@ export default function Navbar() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      if (!session?.user) {
+        setIsSuperAdmin(false);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -41,16 +57,16 @@ export default function Navbar() {
             <img src="/logo.png" alt="4-DNA" className="h-8 w-auto" />
           </Link>
           <div className="hidden md:flex items-center gap-4 lg:gap-8">
-            <Link href="/featureson" className="text-xs sm:text-sm font-medium hover:opacity-70">
+            <Link href="/features" className="text-xs font-medium hover:opacity-70">
               Features
             </Link>
-            <Link href="/howitworks" className="text-xs sm:text-sm font-medium hover:opacity-70">
+            <Link href="/howitworks" className="text-xs font-medium hover:opacity-70">
               How It Works
             </Link>
-            <Link href="/insights" className="text-xs sm:text-sm font-medium hover:opacity-70">
+            <Link href="/insights" className="text-xs font-medium hover:opacity-70">
               Insights
             </Link>
-            <Link href="/pricing" className="text-xs sm:text-sm font-medium hover:opacity-70">
+            <Link href="/pricing" className="text-xs font-medium hover:opacity-70">
               Pricing
             </Link>
           </div>
@@ -67,14 +83,22 @@ export default function Navbar() {
           <div className="hidden md:flex gap-3 sm:gap-6 items-center">
             {loading ? null : user ? (
               <>
-                <Link href="/dashboard" className="text-xs sm:text-sm font-medium hover:opacity-70">
+                <Link href="/dashboard" className="text-xs font-medium hover:opacity-70">
                   Dashboard
                 </Link>
+                {isSuperAdmin && (
+                  <Link href="/admin" className="text-xs font-medium text-blue-600 hover:opacity-70">
+                    Admin
+                  </Link>
+                )}
                 <SubscriptionNotification />
                 <UserProfile />
               </>
             ) : (
-              <Link href="/sign-in" className="text-xs sm:text-sm font-medium hover:opacity-70">
+              <Link 
+                href="/sign-in" 
+                className="px-6 py-2 text-xs font-medium bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
+              >
                 Sign In
               </Link>
             )}
@@ -83,16 +107,16 @@ export default function Navbar() {
 
         {mobileMenuOpen && (
           <div className="md:hidden mt-4 pb-4 space-y-3 border-t pt-4">
-            <Link href="/features" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/features" className="block text-xs font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
               Features
             </Link>
-            <Link href="/howitworks" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/howitworks" className="block text-xs font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
               How It Works
             </Link>
-            <Link href="/insights" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/insights" className="block text-xs font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
               Insights
             </Link>
-            <Link href="/pricing" className="block text-sm font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/pricing" className="block text-xs font-medium hover:opacity-70" onClick={() => setMobileMenuOpen(false)}>
               Pricing
             </Link>
           </div>

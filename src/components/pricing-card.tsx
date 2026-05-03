@@ -17,9 +17,11 @@ import { CheckoutDialog } from "./checkout-dialog";
 export default function PricingCard({
   item,
   user,
+  billingCycle = "monthly",
 }: {
   item: any;
   user: User | null;
+  billingCycle?: "monthly" | "yearly";
 }) {
   const router = useRouter();
 
@@ -36,93 +38,76 @@ export default function PricingCard({
     }
   };
 
-  // Define features based on plan type
-  const getFeatures = (planName: string | undefined) => {
-    if (!planName) return ["Dashboard", "DNA Results", "Genetic Map", "Settings"];
+  // Use features from item or fallback to default
+  const features: string[] = item.features && item.features.length > 0 
+    ? item.features 
+    : ["Dashboard", "DNA Results", "Genetic Map", "Settings"];
 
-    const planNameLower = planName.toLowerCase();
+  // Get price based on billing cycle
+  const displayPrice = billingCycle === "yearly" 
+    ? (item.yearlyPrice || (item.monthlyPrice || item.price || 40) * 10)
+    : (item.monthlyPrice || item.price || 40);
 
-    if (planNameLower.includes("basic")) {
-      return [
-        "Dashboard",
-        "DNA Results (all tabs)",
-        "Genetic Map",
-        "Settings"
-      ];
-    } else if (planNameLower.includes("premium")) {
-      return [
-        "All Basic Features",
-        "Playground",
-        "Analytics",
-        "Fitness",
-        "Nutrition",
-        "PDF Download"
-      ];
-    } else if (planNameLower.includes("enterprise")) {
-      return [
-        "All Premium Features",
-        "Experiments",
-        "Comparison",
-        "Templates",
-        "Community"
-      ];
-    }
-
-    return ["Dashboard", "DNA Results", "Genetic Map", "Settings"];
-  };
-
-  const features = getFeatures(item.name);
+  // Calculate monthly equivalent for yearly pricing
+  const monthlyEquivalent = billingCycle === "yearly"
+    ? Math.round(displayPrice / 12)
+    : displayPrice;
 
   return (
     <Card
-      className={`relative overflow-hidden transition-all hover:shadow-2xl rounded-3xl ${item.popular ? "border-2 border-blue-500 shadow-xl scale-105 bg-white" : "border border-gray-200 hover:border-blue-300"}`}
+      className={`relative overflow-hidden transition-all hover:shadow-2xl hover:scale-105 rounded-3xl ${item.popular ? "shadow-xl scale-105 bg-white" : "border border-gray-200"}`}
     >
       {item.popular && (
-        <div className="absolute top-0 right-0 bg-blue-600 text-white px-6 py-2 text-sm font-semibold rounded-bl-2xl">
+        <div className="absolute top-0 right-0 bg-blue-600 text-white px-4 py-1.5 text-xs font-semibold rounded-bl-2xl">
           POPULAR
         </div>
       )}
-      <CardHeader className="relative pt-8 pb-6">
-        <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
+      <CardHeader className="relative pt-6 pb-4">
+        <CardTitle className="text-xl font-bold text-gray-900 mb-1.5">
           {item.name || "Premium Plan"}
         </CardTitle>
-        <div className="flex items-baseline gap-1 mb-4">
-          <span className="text-5xl font-extrabold text-blue-600">
-            ${item.price || 40}
+        <div className="flex items-baseline gap-1 mb-1.5">
+          <span className="text-3xl text-gray-900">
+            ${billingCycle === "yearly" ? monthlyEquivalent : displayPrice}
           </span>
-          <span className="text-gray-500 text-lg">/month</span>
+          <span className="text-gray-500 text-xs">/month</span>
         </div>
-        <CardDescription className="text-gray-600 text-base">
-          {item.name === "Basic" && "Perfect for getting started with DNA analysis"}
-          {item.name === "Premium" && "Most comprehensive analysis for serious users"}
-          {item.name === "Enterprise" && "Complete solution for organizations and teams"}
+        {billingCycle === "yearly" && (
+          <p className="text-xs text-gray-600 mb-1.5">
+            ${displayPrice} billed annually
+          </p>
+        )}
+        <CardDescription className="text-gray-600 text-xs">
+          {item.description || "Perfect plan for your DNA analysis needs"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="relative pb-6">
-        <ul className="space-y-4">
-          {features.map((feature, index) => (
-            <li key={index} className="flex items-start gap-3">
-              <div className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Check className="w-3 h-3 text-blue-600" />
+      <CardContent className="relative pb-4">
+        <ul className="space-y-2">
+          {features.map((feature: string, index: number) => (
+            <li key={index} className="flex items-start gap-2">
+              <div className="w-3.5 h-3.5 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Check className="w-2 h-2 text-white" />
               </div>
-              <span className="text-gray-700 text-sm">{feature}</span>
+              <span className="text-gray-700 text-[11px]">{feature}</span>
             </li>
           ))}
         </ul>
       </CardContent>
-      <CardFooter className="relative pt-6">
+      <CardFooter className="relative pt-4 flex justify-center">
         {user ? (
           <CheckoutDialog 
             planName={item.name || "Premium"}
-            monthlyPrice={item.price || 40}
-            yearlyPrice={(item.price || 40) * 10}
+            monthlyPrice={item.monthlyPrice || item.price || 40}
+            yearlyPrice={item.yearlyPrice || (item.monthlyPrice || item.price || 40) * 10}
+            defaultCycle={billingCycle === "yearly" ? "year" : "month"}
           />
         ) : (
           <Button
             onClick={handleCheckout}
-            className={`w-full py-6 text-base font-semibold rounded-xl ${item.popular ? "bg-blue-600 hover:bg-blue-700" : ""}`}
+            className={`px-6 py-2 text-xs font-semibold rounded-2xl relative overflow-hidden group text-white ${item.popular ? "bg-blue-600 hover:bg-blue-700" : "bg-blue-600 hover:bg-blue-700"}`}
           >
-            Get Started
+            <span className="relative z-10">Get Started</span>
+            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
           </Button>
         )}
       </CardFooter>

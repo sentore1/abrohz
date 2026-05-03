@@ -36,7 +36,18 @@ export function BillingDialog() {
         .eq('status', 'active')
         .order('created_at', { ascending: false })
         .maybeSingle();
-      setSubscription(data);
+      
+      // Transform subscription data to match expected format
+      if (data) {
+        const transformedData = {
+          ...data,
+          plan_name: data.metadata?.planName || 'Premium',
+          billing_cycle: data.interval || 'monthly',
+        };
+        setSubscription(transformedData);
+      } else {
+        setSubscription(null);
+      }
     }
     setLoading(false);
   };
@@ -76,6 +87,7 @@ export function BillingDialog() {
               <div className="text-sm text-muted-foreground mb-3">
                 <p>Billing: {subscription.billing_cycle}</p>
                 <p>Expires: {new Date(subscription.current_period_end * 1000).toLocaleDateString()}</p>
+                <p className="text-xs mt-1">Powered by Polar.sh</p>
               </div>
               {subscription.plan_name !== 'Family' && (
                 <div className="flex gap-2">

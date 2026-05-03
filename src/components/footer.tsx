@@ -46,7 +46,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/features"
-                  className="text-gray-600 hover:text-blue-600 text-xs"
+                  className="text-gray-600 hover:text-gray-800 text-xs"
                 >
                   Features
                 </Link>
@@ -54,7 +54,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/pricing"
-                  className="text-gray-600 hover:text-blue-600 text-xs"
+                  className="text-gray-600 hover:text-gray-800 text-xs"
                 >
                   Pricing
                 </Link>
@@ -62,13 +62,13 @@ export default function Footer() {
               <li>
                 <Link
                   href="/dashboard"
-                  className="text-gray-600 hover:text-blue-600 text-xs"
+                  className="text-gray-600 hover:text-gray-800 text-xs"
                 >
                   Dashboard
                 </Link>
               </li>
               <li>
-                <Link href="/supported-dna-tests" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/supported-dna-tests" className="text-gray-600 hover:text-gray-800 text-xs">
                   Supported DNA Tests
                 </Link>
               </li>
@@ -80,22 +80,22 @@ export default function Footer() {
             <h3 className="font-semibold text-gray-900 mb-4 text-xs">Reports</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/insights" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/insights" className="text-gray-600 hover:text-gray-800 text-xs">
                   Health Insights
                 </Link>
               </li>
               <li>
-                <Link href="/fitness" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/fitness" className="text-gray-600 hover:text-gray-800 text-xs">
                   Fitness Profile
                 </Link>
               </li>
               <li>
-                <Link href="/nutrition" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/nutrition" className="text-gray-600 hover:text-gray-800 text-xs">
                   Nutrition Analysis
                 </Link>
               </li>
               <li>
-                <Link href="/ancestry" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/ancestry" className="text-gray-600 hover:text-gray-800 text-xs">
                   Ancestry
                 </Link>
               </li>
@@ -107,22 +107,22 @@ export default function Footer() {
             <h3 className="font-semibold text-gray-900 mb-4 text-xs">Resources</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/science" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/science" className="text-gray-600 hover:text-gray-800 text-xs">
                   Science & Research
                 </Link>
               </li>
               <li>
-                <Link href="/help" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/help" className="text-gray-600 hover:text-gray-800 text-xs">
                   Help Center
                 </Link>
               </li>
               <li>
-                <Link href="/community" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/community" className="text-gray-600 hover:text-gray-800 text-xs">
                   Community
                 </Link>
               </li>
               <li>
-                <Link href="mailto:sentore@yahoo.com" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="mailto:sentore@yahoo.com" className="text-gray-600 hover:text-gray-800 text-xs">
                   Contact Us
                 </Link>
               </li>
@@ -134,22 +134,22 @@ export default function Footer() {
             <h3 className="font-semibold text-gray-900 mb-4 text-xs">Legal</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/policy" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/policy" className="text-gray-600 hover:text-gray-800 text-xs">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/terms" className="text-gray-600 hover:text-gray-800 text-xs">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/datasecurity" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/datasecurity" className="text-gray-600 hover:text-gray-800 text-xs">
                   Data Security
                 </Link>
               </li>
               <li>
-                <Link href="/compliance" className="text-gray-600 hover:text-blue-600 text-xs">
+                <Link href="/compliance" className="text-gray-600 hover:text-gray-800 text-xs">
                   GDPR Compliance
                 </Link>
               </li>
@@ -186,11 +186,11 @@ export default function Footer() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-3 py-2 pr-14 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs placeholder:text-xs"
+                className="w-full px-3 py-2 pr-14 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 text-xs placeholder:text-xs"
               />
               <button
                 type="submit"
-                className="absolute right-1 top-1 bottom-1 px-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none text-[10px] font-medium"
+                className="absolute right-1 top-1 bottom-1 px-2 bg-blue-600 text-white rounded-md hover:bg-blue-600 focus:outline-none text-[10px] font-medium"
               >
                 Send
               </button>
@@ -202,13 +202,13 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-end md:items-center pt-8 border-t border-gray-200 text-xs">
           <div className="text-gray-600 mb-4 md:mb-0">
             © {currentYear} 4-DNA - Unlock your genetic potential with privacy and precision by{" "}
-            <a href="https://instagram.com/abrohz" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700">@abrohz</a>
+            <a href="https://instagram.com/abrohz" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-gray-800">@abrohz</a>
           </div>
 
           <div className="flex items-center space-x-4 self-end md:self-auto">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="text-blue-600 hover:text-blue-700 text-xs font-medium"
+              className="text-gray-600 hover:text-gray-800 text-xs font-medium"
             >
               More Options
             </button>
@@ -233,13 +233,13 @@ export default function Footer() {
           >
             <h2 className="text-lg font-semibold mb-4">Additional Options</h2>
             <ul className="space-y-2">
-              <li><Link href="/howitworks" className="text-blue-600 hover:underline">How It Works</Link></li>
-              <li><Link href="/science" className="text-blue-600 hover:underline">Our Science</Link></li>
-              <li><Link href="/help" className="text-blue-600 hover:underline">Support</Link></li>
+              <li><Link href="/howitworks" className="text-gray-600 hover:text-gray-800">How It Works</Link></li>
+              <li><Link href="/science" className="text-gray-600 hover:text-gray-800">Our Science</Link></li>
+              <li><Link href="/help" className="text-gray-600 hover:text-gray-800">Support</Link></li>
             </ul>
             <button
               onClick={() => setIsModalOpen(false)}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
+              className="mt-4 px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 text-sm"
             >
               Close
             </button>

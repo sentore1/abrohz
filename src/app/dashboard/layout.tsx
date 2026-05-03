@@ -11,7 +11,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SubscriptionCheck redirectTo="/pricing">
+    <SubscriptionCheck redirectTo="/pricing" verifyWithPolar={false}>
       <SidebarProvider>
         <AppSidebar variant="inset" />
         <SidebarInset>
