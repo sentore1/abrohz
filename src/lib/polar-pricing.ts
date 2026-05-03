@@ -69,17 +69,17 @@ const FALLBACK_PRICING: PricingPlan[] = [
     polarProductId: "",
   },
   {
-    id: "enterprise",
-    name: "Enterprise",
-    description: "Complete solution for organizations and teams",
-    monthlyPrice: 6000,
-    yearlyPrice: 60000,
+    id: "family",
+    name: "Family",
+    description: "Perfect for families with multiple members",
+    monthlyPrice: 199,
+    yearlyPrice: 1990,
     features: [
       "All Premium Features",
-      "Experiments",
-      "Comparison",
-      "Templates",
-      "Community",
+      "Up to 5 Family Members",
+      "Family Comparison",
+      "Shared Reports",
+      "Priority Support",
     ],
     popular: false,
     polarProductId: "",
@@ -179,7 +179,9 @@ export class PolarPricingService {
         features = product.description
           .split('\n')
           .map(line => line.trim())
-          .filter(line => line.length > 0);
+          .filter(line => line.length > 0)
+          // Remove checkmark symbols if they exist
+          .map(line => line.replace(/^[✓✔☑]+\s*/, ''));
       }
 
       const plan = {
@@ -217,8 +219,8 @@ export class PolarPricingService {
 
       const plans = this.convertToPricingPlans(products);
       
-      // Sort plans: Basic → Premium → Enterprise
-      const sortOrder = ['basic', 'premium', 'enterprise'];
+      // Sort plans: Basic → Premium → Family → Enterprise
+      const sortOrder = ['basic', 'premium', 'family', 'enterprise'];
       return plans.sort((a, b) => {
         const aIndex = sortOrder.findIndex(name => a.name.toLowerCase().includes(name));
         const bIndex = sortOrder.findIndex(name => b.name.toLowerCase().includes(name));

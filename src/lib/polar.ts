@@ -236,6 +236,45 @@ export class PolarService {
       return [];
     }
   }
+
+  /**
+   * List all subscriptions for the organization (using direct API call to avoid Zod issues)
+   */
+  async listSubscriptions() {
+    try {
+      const apiUrl = this.server === 'sandbox' 
+        ? 'https://sandbox-api.polar.sh/v1/subscriptions/'
+        : 'https://api.polar.sh/v1/subscriptions/';
+
+      const url = new URL(apiUrl);
+      url.searchParams.append('organization_id', this.organizationId);
+      url.searchParams.append('limit', '100');
+
+      console.log('Fetching subscriptions from:', url.toString());
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Polar API error:', errorData);
+        throw new Error(`Polar API error: ${JSON.stringify(errorData)}`);
+      }
+
+      const result = await response.json();
+      console.log('Subscriptions fetched:', result.items?.length || 0);
+      
+      return result.items || [];
+    } catch (error) {
+      console.error("Error listing subscriptions:", error);
+      return [];
+    }
+  }
 }
 
 // Export a singleton instance

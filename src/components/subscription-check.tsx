@@ -38,7 +38,6 @@ export function SubscriptionCheck({
           .from("subscriptions")
           .select("*")
           .eq("user_id", user.id)
-          .eq("status", "active")
           .order("created_at", { ascending: false })
           .limit(1);
         
@@ -50,14 +49,39 @@ export function SubscriptionCheck({
         console.log('- subscriptionStatus:', subscription?.status);
         console.log('- subscriptionEnd:', subscription?.current_period_end);
         console.log('- currentTime:', Math.floor(Date.now() / 1000));
+        console.log('- Full subscription:', subscription);
 
         if (error && error.code !== "PGRST116") {
           throw error;
         }
 
         // Check if subscription is valid
-        const isValid = subscription && 
-          new Date(subscription.current_period_end * 1000) > new Date();
+        let isValid = false;
+        if (subscription) {
+          // Check if status is active or trialing
+          const isActive = subscription.status === 'active' || subscription.status === 'trialing';
+          
+          // Handle both seconds and milliseconds timestamps
+          const endTime = subscription.current_period_end;
+          let hasValidEndDate = true;
+          
+          if (endTime) {
+            // If timestamp is in seconds (< year 2100 in seconds), multiply by 1000
+            const endDate = endTime < 4102444800 
+              ? new Date(endTime * 1000) 
+              : new Date(endTime);
+            hasValidEndDate = endDate > new Date();
+            console.log('- endDate:', endDate);
+            console.log('- hasValidEndDate:', hasValidEndDate);
+          } else {
+            console.log('- No end date, assuming valid if status is active/trialing');
+          }
+          
+          // Valid if status is active/trialing AND (no end date OR end date is in future)
+          isValid = isActive && hasValidEndDate;
+          console.log('- isActive:', isActive);
+          console.log('- isValid:', isValid);
+        }
 
         if (isValid) {
           console.log('User has valid subscription in database');
@@ -115,7 +139,7 @@ export function SubscriptionCheck({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-primary"></div>
       </div>
     );
   }

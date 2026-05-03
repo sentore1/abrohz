@@ -14,53 +14,122 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { createClient } from "@/lib/supabase/client";
 
+interface PricingPlan {
+  id: string;
+  name: string;
+  monthlyPrice: number;
+  yearlyPrice: number;
+  features: string[];
+  description: string;
+}
+
 export function BillingDialog() {
-  const [selectedPlan, setSelectedPlan] = useState<"basic" | "premium" | "family">("premium");
+  const [selectedPlan, setSelectedPlan] = useState<string>("premium");
   const [subscription, setSubscription] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const [plans, setPlans] = useState<PricingPlan[]>([]);
+  const [plansLoading, setPlansLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const supabase = createClient();
 
   const fetchSubscription = async () => {
     setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      const { data } = await supabase
-        .from('subscriptions')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .maybeSingle();
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      console.log('Fetching subscription for user:', user?.id);
       
-      // Transform subscription data to match expected format
-      if (data) {
-        const transformedData = {
-          ...data,
-          plan_name: data.metadata?.planName || 'Premium',
-          billing_cycle: data.interval || 'monthly',
-        };
-        setSubscription(transformedData);
-      } else {
-        setSubscription(null);
+      if (user) {
+        const { data, error } = await supabase
+          .from('subscriptions')
+          .select('*')
+          .eq('user_id', user.id)
+          .in('status', ['active', 'trialing'])
+          .order('created_at', { ascending: false })
+          .maybeSingle();
+        
+        console.log('Subscription query result:', { data, error });
+        
+        // Transform subscription data to match expected format
+        if (data) {
+          const transformedData = {
+            ...data,
+            plan_name: data.metadata?.planName || data.plan_name || 'Premium',
+            billing_cycle: data.interval || 'monthly',
+          };
+          console.log('Setting subscription:', transformedData);
+          setSubscription(transformedData);
+        } else {
+          console.log('No active subscription found');
+          setSubscription(null);
+        }
       }
+    } catch (error) {
+      console.error('Error fetching subscription:', error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+
+  const fetchPlans = async () => {
+    setPlansLoading(true);
+    try {
+      const response = await fetch('/api/pricing');
+      if (response.ok) {
+        const data = await response.json();
+        setPlans(data.plans || []);
+        // Set default selected plan to the first one or premium
+        if (data.plans && data.plans.length > 0) {
+          const premiumPlan = data.plans.find((p: PricingPlan) => 
+            p.name.toLowerCase().includes('premium')
+          );
+          setSelectedPlan(premiumPlan?.id || data.plans[0].id);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching plans:', error);
+    } finally {
+      setPlansLoading(false);
+    }
   };
 
   useEffect(() => {
     fetchSubscription();
+    fetchPlans();
   }, [supabase]);
 
-  const plans = [
-    { id: "basic" as const, name: "Basic", price: "$40", description: "Monthly", features: ["Health Insights", "700K+ Markers", "PDF Reports"] },
-    { id: "premium" as const, name: "Premium", price: "$99", description: "Monthly", features: ["All Basic", "Ancestry", "Traits Analysis"] },
-    { id: "family" as const, name: "Family", price: "$199", description: "Monthly", features: ["All Premium", "5 Members", "Priority Support"] },
-  ];
+  const handleSyncPolar = async () => {
+    setSyncing(true);
+    try {
+      console.log('Starting Polar sync...');
+      const response = await fetch('/api/sync-polar-subscriptions', {
+        method: 'POST',
+      });
+      
+      console.log('Sync response status:', response.status);
+      const data = await response.json();
+      console.log('Sync response data:', data);
+      
+      if (data.success) {
+        alert(`Success! ${data.message}\nPlan: ${data.subscription?.plan || 'N/A'}`);
+        await fetchSubscription();
+      } else {
+        const errorMsg = data.message || data.error || 'Failed to sync subscription';
+        console.error('Sync failed:', data);
+        alert(`Sync failed: ${errorMsg}\n\nDetails: ${data.hint || data.details || 'Check console for more info'}`);
+      }
+    } catch (error) {
+      console.error('Sync error:', error);
+      alert(`Network error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   return (
     <Dialog>
@@ -72,13 +141,20 @@ export function BillingDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{subscription ? 'Current Subscription' : 'Simple Pricing'}</DialogTitle>
+          <DialogTitle>
+            {loading ? 'Loading...' : subscription ? 'Current Subscription' : 'Choose Your Plan'}
+          </DialogTitle>
           <DialogDescription>
-            {subscription ? 'Manage your subscription' : 'Choose the plan that fits your needs'}
+            {subscription ? 'Manage your subscription' : 'Select a plan to unlock all features'}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          {subscription && (
+          {loading && (
+            <div className="text-center py-8 text-muted-foreground">
+              <div className="animate-pulse">Loading subscription...</div>
+            </div>
+          )}
+          {!loading && subscription && (
             <div className="p-4 border rounded-lg bg-green-50">
               <div className="flex justify-between items-center mb-2">
                 <span className="font-semibold">Active Plan: {subscription.plan_name}</span>
@@ -110,31 +186,32 @@ export function BillingDialog() {
               )}
             </div>
           )}
-          {showUpgrade && subscription && (
+          {showUpgrade && subscription && !plansLoading && (
             <div className="space-y-3">
               <h4 className="font-semibold">Upgrade Options</h4>
-              {subscription.plan_name === 'Basic' && (
-                <div className="p-3 border rounded-lg">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <span className="font-medium">Premium Plan</span>
-                      <p className="text-sm text-muted-foreground">$99/month</p>
+              {plans
+                .filter(plan => {
+                  const currentPlanIndex = plans.findIndex(p => 
+                    p.name.toLowerCase() === subscription.plan_name.toLowerCase()
+                  );
+                  const planIndex = plans.findIndex(p => p.id === plan.id);
+                  return planIndex > currentPlanIndex;
+                })
+                .map(plan => (
+                  <div key={plan.id} className="p-3 border rounded-lg">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <span className="font-medium">{plan.name} Plan</span>
+                        <p className="text-sm text-muted-foreground">${plan.monthlyPrice}/month</p>
+                      </div>
+                      <CheckoutDialog 
+                        planName={plan.name} 
+                        monthlyPrice={plan.monthlyPrice} 
+                        yearlyPrice={plan.yearlyPrice} 
+                      />
                     </div>
-                    <CheckoutDialog planName="Premium" monthlyPrice={99} yearlyPrice={99} />
                   </div>
-                </div>
-              )}
-              {(subscription.plan_name === 'Basic' || subscription.plan_name === 'Premium') && (
-                <div className="p-3 border rounded-lg">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <span className="font-medium">Family Plan</span>
-                      <p className="text-sm text-muted-foreground">$199/month</p>
-                    </div>
-                    <CheckoutDialog planName="Family" monthlyPrice={199} yearlyPrice={199} />
-                  </div>
-                </div>
-              )}
+                ))}
               <div className="flex gap-2">
                 <Button variant="ghost" size="sm" onClick={() => setShowUpgrade(false)}>
                   Cancel
@@ -154,39 +231,71 @@ export function BillingDialog() {
           )}
           {!subscription && !loading && (
             <>
-              <div className="grid grid-cols-3 gap-2">
-                {plans.map((plan) => (
-                  <button
-                    className={cn(
-                      "flex flex-col items-center justify-center rounded-lg border-2 p-4 transition-colors",
-                      selectedPlan === plan.id
-                        ? "border-primary bg-primary/5"
-                        : "border-input hover:border-primary/50"
-                    )}
-                    key={plan.id}
-                    onClick={() => setSelectedPlan(plan.id)}
-                    type="button"
-                  >
-                    <span className="font-semibold">{plan.name}</span>
-                    <span className="font-bold text-lg">{plan.price}</span>
-                    <span className="text-center text-muted-foreground text-xs">
-                      {plan.description}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div className="space-y-2">
-                <h4 className="font-semibold text-sm">Features included:</h4>
-                <ul className="space-y-2">
-                  {plans.find((p) => p.id === selectedPlan)?.features.map((feature, index) => (
-                    <li className="flex items-center gap-2 text-sm" key={index}>
-                      <CheckIcon className="h-4 w-4 text-primary" />
-                      <span>✓ {feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-xs text-muted-foreground mt-4">30-day money-back guarantee • No hidden fees</p>
-              </div>
+              {plansLoading ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <div className="animate-pulse">Loading plans...</div>
+                </div>
+              ) : plans.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground mb-2">No plans available</p>
+                  <p className="text-xs text-muted-foreground">Please contact support</p>
+                </div>
+              ) : (
+                <>
+                  <Alert className="bg-blue-50 border-blue-200">
+                    <AlertDescription className="text-xs">
+                      You don't have an active subscription yet. Choose a plan below to get started!
+                    </AlertDescription>
+                  </Alert>
+                  <Alert className="bg-yellow-50 border-yellow-200">
+                    <AlertDescription className="text-xs flex items-center justify-between">
+                      <span>Have a subscription in Polar but not seeing it?</span>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={handleSyncPolar}
+                        disabled={syncing}
+                        className="ml-2"
+                      >
+                        {syncing ? 'Syncing...' : 'Sync Now'}
+                      </Button>
+                    </AlertDescription>
+                  </Alert>
+                  <div className="grid grid-cols-3 gap-2">
+                    {plans.slice(0, 3).map((plan) => (
+                      <button
+                        className={cn(
+                          "flex flex-col items-center justify-center rounded-lg border-2 p-4 transition-colors",
+                          selectedPlan === plan.id
+                            ? "border-primary bg-primary/5"
+                            : "border-input hover:border-primary/50"
+                        )}
+                        key={plan.id}
+                        onClick={() => setSelectedPlan(plan.id)}
+                        type="button"
+                      >
+                        <span className="font-semibold text-sm">{plan.name}</span>
+                        <span className="font-bold text-lg">${plan.monthlyPrice}</span>
+                        <span className="text-center text-muted-foreground text-xs">
+                          /month
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-sm">Features included:</h4>
+                    <ul className="space-y-2">
+                      {plans.find((p) => p.id === selectedPlan)?.features.map((feature, index) => (
+                        <li className="flex items-center gap-2 text-sm" key={index}>
+                          <CheckIcon className="h-4 w-4 text-primary" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs text-muted-foreground mt-4">30-day money-back guarantee • No hidden fees</p>
+                  </div>
+                </>
+              )}
             </>
           )}
         </div>
@@ -196,11 +305,11 @@ export function BillingDialog() {
               Cancel
             </Button>
           </DialogClose>
-          {!subscription && !showUpgrade && (
+          {!subscription && !showUpgrade && !plansLoading && plans.length > 0 && (
             <CheckoutDialog 
               planName={plans.find((p) => p.id === selectedPlan)?.name || ""}
-              monthlyPrice={selectedPlan === "basic" ? 40 : selectedPlan === "premium" ? 99 : 199}
-              yearlyPrice={selectedPlan === "basic" ? 400 : selectedPlan === "premium" ? 990 : 1990}
+              monthlyPrice={plans.find((p) => p.id === selectedPlan)?.monthlyPrice || 0}
+              yearlyPrice={plans.find((p) => p.id === selectedPlan)?.yearlyPrice || 0}
             />
           )}
         </DialogFooter>
