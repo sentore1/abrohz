@@ -120,7 +120,7 @@ export class PolarService {
         id: subscriptionId,
       });
 
-      return response.result;
+      return (response as any).result || response;
     } catch (error) {
       console.error("Error fetching subscription:", error);
       return null;

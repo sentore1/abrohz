@@ -39,7 +39,7 @@ function SuccessContent() {
             .order("created_at", { ascending: false })
             .limit(1);
           
-          return subscriptions && subscriptions.length > 0;
+          return !!(subscriptions && subscriptions.length > 0);
         };
 
         const pollSubscription = async () => {
