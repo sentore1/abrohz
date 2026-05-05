@@ -71,9 +71,22 @@ export async function POST(request: NextRequest) {
       if (customerEmail && customerEmail.toLowerCase() === email.toLowerCase()) {
         console.log('Found matching subscription for user');
         
-        // Extract dates
-        const currentPeriodStart = sub.currentPeriodStart || sub.current_period_start;
-        const currentPeriodEnd = sub.currentPeriodEnd || sub.current_period_end;
+        // Extract and convert dates properly
+        let currentPeriodStart = sub.currentPeriodStart || sub.current_period_start;
+        let currentPeriodEnd = sub.currentPeriodEnd || sub.current_period_end;
+        
+        // Convert ISO strings to Date objects if needed
+        if (typeof currentPeriodStart === 'string') {
+          currentPeriodStart = new Date(currentPeriodStart);
+        }
+        if (typeof currentPeriodEnd === 'string') {
+          currentPeriodEnd = new Date(currentPeriodEnd);
+        }
+        
+        console.log('Subscription dates:', {
+          start: currentPeriodStart,
+          end: currentPeriodEnd,
+        });
         
         // Sync this subscription
         await SubscriptionService.handleSubscriptionChange({
@@ -108,13 +121,15 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Verify it was saved
+    // Verify it was saved (check for both active and trialing)
     const { data: dbSub } = await supabase
       .from('subscriptions')
       .select('*')
       .eq('user_id', user.user_id)
-      .eq('status', 'active')
-      .single();
+      .in('status', ['active', 'trialing'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     return NextResponse.json({
       success: true,
