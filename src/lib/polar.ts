@@ -132,13 +132,30 @@ export class PolarService {
    */
   async cancelSubscription(subscriptionId: string) {
     try {
-      const response = await this.client.subscriptions.cancel({
-        id: subscriptionId,
+      // Use direct API call since SDK doesn't have cancel method
+      const apiUrl = this.server === 'sandbox' 
+        ? `https://sandbox-api.polar.sh/v1/subscriptions/${subscriptionId}/cancel`
+        : `https://api.polar.sh/v1/subscriptions/${subscriptionId}/cancel`;
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.accessToken}`,
+          'Content-Type': 'application/json',
+        },
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Polar API error:', errorData);
+        throw new Error(`Polar API error: ${JSON.stringify(errorData)}`);
+      }
+
+      const result = await response.json();
 
       return {
         success: true,
-        subscription: response.result,
+        subscription: result,
       };
     } catch (error) {
       console.error("Error canceling subscription:", error);
@@ -181,7 +198,7 @@ export class PolarService {
         name,
       });
 
-      return response.result;
+      return (response as any).result || response;
     } catch (error) {
       console.error("Error creating customer:", error);
       throw error;
@@ -214,7 +231,7 @@ export class PolarService {
         id: productId,
       });
 
-      return response.result;
+      return (response as any).result || response;
     } catch (error) {
       console.error("Error fetching product:", error);
       return null;

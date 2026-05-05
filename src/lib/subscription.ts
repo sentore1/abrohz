@@ -189,7 +189,7 @@ export class SubscriptionService {
       const existingSubscription = await this.getUserSubscription(params.userId);
 
       const result = await polarService.createCheckoutSession({
-        productId: params.productId,
+        priceId: params.productId, // Note: This is actually a priceId, not productId
         customerEmail: params.userEmail,
         successUrl: params.successUrl,
         metadata: {
