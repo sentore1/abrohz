@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: "GenomeInsights - Unlock Your Genetic Potential",
   description:
     "Discover personalized health insights from your DNA with our secure and scientifically backed analysis.",
+  verification: {
+    google: "SvriGw4_AQA9DCmweSpSazgNpREU-xMEN9rDhnwHPoI",
+  },
 };
 
 export default async function RootLayout({

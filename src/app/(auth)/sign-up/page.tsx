@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/navbar";
@@ -31,36 +31,73 @@ export default function SignUpPage() {
     message?: string;
   }>({});
 
+  // Handle Google One Tap callback
+  const handleGoogleCallback = useCallback(async (response: any) => {
+    try {
+      setLoading(true);
+      setMessage({});
+
+      const supabase = createClient();
+      const rawNonce = sessionStorage.getItem('google_nonce_raw');
+
+      const { data, error } = await supabase.auth.signInWithIdToken({
+        provider: 'google',
+        token: response.credential,
+        nonce: rawNonce || undefined,
+      });
+
+      if (error) {
+        console.error("Google One Tap error:", error);
+        setMessage({ error: error.message });
+        setLoading(false);
+        return;
+      }
+
+      if (data?.user) {
+        window.location.href = "/dashboard";
+      } else {
+        setMessage({ error: "Sign up failed - no user data" });
+        setLoading(false);
+      }
+    } catch (error: any) {
+      console.error("Google One Tap exception:", error);
+      setMessage({ error: error.message || "Failed to sign up with Google" });
+      setLoading(false);
+    }
+  }, []);
+
   // Initialize Google One Tap
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
 
-    const initializeGoogleOneTap = () => {
-      if (typeof window !== "undefined" && (window as any).google) {
-        // Generate a random nonce for security
-        const nonce = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-        
-        // Store nonce in sessionStorage to use in callback
-        sessionStorage.setItem('google_nonce', nonce);
-        
-        (window as any).google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleCallback,
-          auto_select: false,
-          cancel_on_tap_outside: true,
-          nonce: nonce, // Pass nonce to Google
-        });
+    const initializeGoogleOneTap = async () => {
+      if (typeof window === "undefined" || !(window as any).google) return;
 
-        // Display the One Tap prompt
-        (window as any).google.accounts.id.prompt((notification: any) => {
-          if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-            console.log("One Tap not displayed:", notification.getNotDisplayedReason());
-          }
-        });
-      }
+      // Generate nonce: pass raw to Supabase, pass hashed to Google
+      const rawNonce = crypto.randomUUID();
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(rawNonce));
+      const hashedNonce = Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+
+      sessionStorage.setItem('google_nonce_raw', rawNonce);
+
+      (window as any).google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCallback,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        nonce: hashedNonce,
+      });
+
+      (window as any).google.accounts.id.prompt((notification: any) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          console.log("One Tap not displayed:", notification.getNotDisplayedReason());
+        }
+      });
     };
 
-    // Wait for Google script to load
     const checkGoogleLoaded = setInterval(() => {
       if ((window as any).google) {
         clearInterval(checkGoogleLoaded);
@@ -69,55 +106,7 @@ export default function SignUpPage() {
     }, 100);
 
     return () => clearInterval(checkGoogleLoaded);
-  }, []);
-
-  // Handle Google One Tap callback
-  const handleGoogleCallback = async (response: any) => {
-    try {
-      setLoading(true);
-      setMessage({});
-
-      const supabase = createClient();
-      
-      console.log("Google One Tap: Starting sign up...");
-      
-      // Retrieve the nonce we stored earlier
-      const nonce = sessionStorage.getItem('google_nonce');
-      
-      // Sign up with Google ID token and nonce
-      const { data, error } = await supabase.auth.signInWithIdToken({
-        provider: 'google',
-        token: response.credential,
-        nonce: nonce || undefined, // Pass the same nonce to Supabase
-      });
-
-      console.log("Google One Tap: Sign up response:", { data, error });
-
-      if (error) {
-        console.error("Google One Tap: Error:", error);
-        setMessage({ error: error.message });
-        setLoading(false);
-        return;
-      }
-
-      if (data?.user) {
-        console.log("Google One Tap: Success! User:", data.user.email);
-        setMessage({ success: "Account created successfully with Google!" });
-        
-        // Redirect to dashboard immediately
-        console.log("Google One Tap: Redirecting to dashboard...");
-        window.location.href = "/dashboard";
-      } else {
-        console.error("Google One Tap: No user data returned");
-        setMessage({ error: "Sign up failed - no user data" });
-        setLoading(false);
-      }
-    } catch (error: any) {
-      console.error("Google One Tap: Exception:", error);
-      setMessage({ error: error.message || "Failed to sign up with Google" });
-      setLoading(false);
-    }
-  };
+  }, [handleGoogleCallback]);
 
   // Handle Google Sign-Up Button Click
   const handleGoogleSignUp = async () => {
