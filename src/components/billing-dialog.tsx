@@ -45,12 +45,15 @@ export function BillingDialog() {
       console.log('Fetching subscription for user:', user?.id);
       
       if (user) {
+        // Order: active first, then trialing; use limit(1) to avoid maybeSingle() error on multiple rows
         const { data, error } = await supabase
           .from('subscriptions')
           .select('*')
           .eq('user_id', user.id)
           .in('status', ['active', 'trialing'])
+          .order('status', { ascending: true }) // 'active' sorts before 'trialing'
           .order('created_at', { ascending: false })
+          .limit(1)
           .maybeSingle();
         
         console.log('Subscription query result:', { data, error });

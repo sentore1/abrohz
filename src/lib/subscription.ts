@@ -229,11 +229,16 @@ export class SubscriptionService {
     });
 
     if (!userId) {
-      console.error("No userId in subscription metadata");
+      console.error("No userId in subscription metadata — cannot save subscription");
       return;
     }
 
-    const startDate = new Date(data.current_period_start);
+    if (!data.current_period_end) {
+      console.error("No current_period_end in subscription data — cannot save subscription");
+      return;
+    }
+
+    const startDate = data.current_period_start ? new Date(data.current_period_start) : new Date();
     const endDate = new Date(data.current_period_end);
 
     // Get plan name from metadata first, fallback to product lookup

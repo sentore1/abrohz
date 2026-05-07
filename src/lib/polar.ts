@@ -292,6 +292,60 @@ export class PolarService {
       return [];
     }
   }
+
+  /**
+   * Find active subscriptions for a specific customer email
+   * More reliable than scanning all subscriptions
+   */
+  async getSubscriptionByEmail(email: string) {
+    try {
+      const apiUrl = this.server === 'sandbox'
+        ? 'https://sandbox-api.polar.sh/v1/subscriptions/'
+        : 'https://api.polar.sh/v1/subscriptions/';
+
+      const url = new URL(apiUrl);
+      url.searchParams.append('organization_id', this.organizationId);
+      url.searchParams.append('limit', '100');
+      // Filter active/trialing only
+      url.searchParams.append('active', 'true');
+
+      console.log('Fetching subscriptions by email from:', url.toString());
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Polar API error:', errorData);
+        throw new Error(`Polar API error: ${JSON.stringify(errorData)}`);
+      }
+
+      const result = await response.json();
+      const items: any[] = result.items || [];
+
+      // Find matching subscription by email (case-insensitive)
+      const match = items.find((sub: any) => {
+        const customerEmail = sub.customer?.email || sub.customerEmail || '';
+        return customerEmail.toLowerCase() === email.toLowerCase();
+      });
+
+      if (match) {
+        console.log('Found subscription for email:', email, 'status:', match.status);
+      } else {
+        console.log('No active subscription found for email:', email, '(checked', items.length, 'subscriptions)');
+      }
+
+      return match || null;
+    } catch (error) {
+      console.error('Error fetching subscription by email:', error);
+      return null;
+    }
+  }
 }
 
 // Export a singleton instance
