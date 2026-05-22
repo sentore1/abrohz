@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+// Superadmin email constant (duplicated here to avoid server imports)
+const SUPERADMIN_EMAIL = "abdousentore@gmail.com";
+
 interface SubscriptionCheckProps {
   children: React.ReactNode;
   redirectTo?: string;
@@ -30,6 +33,14 @@ export function SubscriptionCheck({
 
         if (!user) {
           router.push("/sign-in");
+          return;
+        }
+
+        // BYPASS: Check if user is superadmin - they don't need subscription
+        if (user.email === SUPERADMIN_EMAIL) {
+          console.log('User is superadmin, bypassing subscription check');
+          setIsSubscribed(true);
+          setIsLoading(false);
           return;
         }
 
@@ -139,7 +150,7 @@ export function SubscriptionCheck({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-primary"></div>
+        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-primary"></div>
       </div>
     );
   }

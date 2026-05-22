@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Check Upload Status</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .status { padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffebee; color: #c62828; border: 1px solid #ef5350; }
+        .success { background: #e8f5e9; color: #2e7d32; border: 1px solid #66bb6a; }
+        .warning { background: #fff3e0; color: #e65100; border: 1px solid #ffa726; }
+        button { padding: 10px 20px; margin: 10px 5px; cursor: pointer; background: #2196f3; color: white; border: none; border-radius: 4px; }
+        button:hover { background: #1976d2; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 DNA Upload Status Checker</h1>
+    
+    <div>
+        <button onclick="checkEverything()">Check Everything</button>
+        <button onclick="window.location.href='http://localhost:3000/test-dna-upload'">Go to Test Tool</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        async function checkEverything() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p>Checking...</p>';
+            
+            let html = '';
+            
+            // 1. Check Authentication
+            html += '<h2>1. Authentication Status</h2>';
+            try {
+                const authResponse = await fetch('http://localhost:3000/api/analyze-dna', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (authResponse.status === 401) {
+                    html += '<div class="status error">❌ NOT LOGGED IN - Please log in at <a href="http://localhost:3000/sign-in">http://localhost:3000/sign-in</a></div>';
+                } else if (authResponse.status === 404) {
+                    html += '<div class="status success">✅ Logged in, but no DNA data uploaded yet</div>';
+                } else if (authResponse.ok) {
+                    const data = await authResponse.json();
+                    html += '<div class="status success">✅ Logged in with existing data</div>';
+                    html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    html += `<div class="status error">⚠️ Unexpected status: ${authResponse.status}</div>`;
+                }
+            } catch (error) {
+                html += `<div class="status error">❌ Error: ${error.message}</div>`;
+            }
+            
+            // 2. Check if server is running
+            html += '<h2>2. Server Status</h2>';
+            try {
+                const serverResponse = await fetch('http://localhost:3000/', {
+                    method: 'HEAD'
+                });
+                html += '<div class="status success">✅ Server is running</div>';
+            } catch (error) {
+                html += '<div class="status error">❌ Server not running - Start with: npm run dev</div>';
+            }
+            
+            // 3. Instructions
+            html += '<h2>3. Next Steps</h2>';
+            html += '<div class="status warning">';
+            html += '<h3>To upload DNA data:</h3>';
+            html += '<ol>';
+            html += '<li>Make sure you are logged in (check step 1 above)</li>';
+            html += '<li>Go to <a href="http://localhost:3000/dashboard">http://localhost:3000/dashboard</a></li>';
+            html += '<li>Click "Upload DNA Data" button</li>';
+            html += '<li>Select your TXT file (or use sample-dna-data.txt from project root)</li>';
+            html += '<li>Wait for processing to complete</li>';
+            html += '<li>Go to <a href="http://localhost:3000/dashboard/results">http://localhost:3000/dashboard/results</a></li>';
+            html += '</ol>';
+            html += '<p><strong>OR use the interactive test tool:</strong></p>';
+            html += '<p><a href="http://localhost:3000/test-dna-upload" style="color: #2196f3; font-weight: bold;">http://localhost:3000/test-dna-upload</a></p>';
+            html += '</div>';
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        // Auto-check on load
+        checkEverything();
+    </script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { AdminService } from "@/lib/admin";
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { testAIProvider } from "@/lib/ai-provider";
@@ -7,21 +8,17 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();
     
-    // Check if user is admin
+    // Check if user is superadmin
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     
     if (authError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("is_admin")
-      .eq("id", user.id)
-      .single();
+    const isSuperAdmin = await AdminService.isSuperAdmin(user.email || "");
 
-    if (!profile?.is_admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!isSuperAdmin) {
+      return NextResponse.json({ error: "Forbidden - Superadmin access required" }, { status: 403 });
     }
 
     const body = await request.json();

@@ -209,39 +209,54 @@ export default function DnaResults() {
       const pageHeight = pdf.internal.pageSize.getHeight();
 
       // Add logo/header section
-      pdf.setFillColor(59, 130, 246); // Blue background
+      pdf.setFillColor(255, 255, 255); // White background
       pdf.rect(0, 0, pageWidth, 40, "F");
 
-      // Add company logo and title
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(20);
+      // Add company logo
+      try {
+        const logoImg = new Image();
+        logoImg.src = '/logo.png';
+        await new Promise((resolve, reject) => {
+          logoImg.onload = resolve;
+          logoImg.onerror = reject;
+        });
+        // Add smaller logo to PDF with proper aspect ratio
+        pdf.addImage(logoImg, 'PNG', 20, 12, 20, 12);
+      } catch (error) {
+        console.error('Error loading logo:', error);
+      }
+
+      // Add company title (aligned with logo) - darker color
+      pdf.setTextColor(30, 30, 30); // Dark gray/black text
+      pdf.setFontSize(16);
       pdf.setFont("helvetica", "bold");
-      pdf.text("4-dna.com - DNA Insights", 20, 25);
+      pdf.text("4-dna.com - DNA Insights", 50, 18);
 
       // Add subtitle
-      pdf.setFontSize(12);
+      pdf.setFontSize(10);
       pdf.setFont("helvetica", "normal");
-      pdf.text("Personalized Genetic Analysis Report", 20, 35);
+      pdf.setTextColor(120, 120, 120); // Gray text
+      pdf.text("Personalized Genetic Analysis Report", 50, 26);
 
       // Reset text color
       pdf.setTextColor(0, 0, 0);
 
-      // Add user info section
-      pdf.setFontSize(12);
+      // Add user info section on the RIGHT side
+      pdf.setFontSize(10);
       pdf.setFont("helvetica", "bold");
-      pdf.text("Report Information", 20, 55);
+      pdf.text("Report Information", pageWidth - 80, 18);
 
       pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(10);
-      pdf.text(`User: ${user?.email || "User"}`, 20, 65);
-      pdf.text(`Report Generated: ${new Date().toLocaleDateString()}`, 20, 72);
+      pdf.setFontSize(9);
+      pdf.text(`User: ${user?.email || "User"}`, pageWidth - 80, 25);
+      pdf.text(`Report Generated: ${new Date().toLocaleDateString()}`, pageWidth - 80, 31);
       pdf.text(
         `Analysis Completed: ${dnaData?.created_at ? new Date(dnaData.created_at).toLocaleDateString() : "N/A"}`,
-        20,
-        79,
+        pageWidth - 80,
+        37,
       );
 
-      // Add variant count
+      // Add variant count below the header
       const rawResults = dnaData?.results;
       const totalVariants = rawResults
         ? Object.keys(rawResults.health_insights || {}).length +
@@ -255,9 +270,11 @@ export default function DnaResults() {
           Object.keys(rawResults.food_sensitivities || {}).length
         : 0;
 
-      pdf.text(`Total Variants Analyzed: ${totalVariants}`, 20, 86);
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(`Total Variants Analyzed: ${totalVariants}`, pageWidth - 80, 43);
 
-      let yPosition = 100;
+      let yPosition = 55;
 
       // Use processed results if available, otherwise fall back to original format
       const dataToUse = processedResults || dnaData.results;

@@ -49,7 +49,7 @@ export default function DnaUpload({ onUploadSuccess }: { onUploadSuccess?: () =>
         const lines = fileContent.trim().split("\n");
         const dataLines = lines.slice(1); // Skip header
         const variantCount = dataLines.length;
-        const batchSize = 15; // Match API batch size
+        const batchSize = 50; // Match optimized API batch size
         const batchCount = Math.ceil(variantCount / batchSize);
 
         setVariantCount(variantCount);
@@ -80,7 +80,7 @@ export default function DnaUpload({ onUploadSuccess }: { onUploadSuccess?: () =>
         setIsUploaded(true);
         toast({
           title: "Upload successful",
-          description: `Your DNA data (${variantCount} variants) has been uploaded and is being processed in ${estimatedBatches} batches. This may take ${Math.ceil(estimatedBatches * 2)} minutes.`,
+          description: `Your DNA data (${variantCount} variants) has been uploaded and is being processed in ${estimatedBatches} batches. This may take ${Math.ceil(estimatedBatches * 0.5)} minutes.`,
         });
 
         // Show success state briefly, then close dialog

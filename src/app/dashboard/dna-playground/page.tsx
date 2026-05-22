@@ -1027,7 +1027,9 @@ export default function DNAPlayground() {
                                     parts: geneticParts,
                                     outcome: biologicalOutcome
                                   };
-                                  const shareUrl = `${window.location.origin}/playground/shared/${btoa(JSON.stringify(projectData))}`;
+                                  // Use encodeURIComponent for better Unicode support
+                                  const encoded = encodeURIComponent(JSON.stringify(projectData));
+                                  const shareUrl = `${window.location.origin}/playground/shared/${encoded}`;
                                   navigator.clipboard.writeText(shareUrl);
                                   setIsSharing(true);
                                   setTimeout(() => setIsSharing(false), 2000);

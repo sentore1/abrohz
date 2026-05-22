@@ -1,19 +1,26 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
+import { getActiveAIProvider, callAI, AIMessage } from "@/lib/ai-provider";
+import { jsonrepair } from "jsonrepair";
+import { verifyVariantsBatch, getVerificationStats, type VerifiedVariant } from "@/lib/variant-verification";
 
 export async function POST(request: NextRequest) {
   try {
-    // Check if OpenAI API key is available
-    if (!process.env.OPENAI_API_KEY) {
+    // Get active AI provider (supports OpenAI, Groq, Gemini, Claude)
+    const aiProvider = await getActiveAIProvider();
+    
+    if (!aiProvider) {
       return NextResponse.json(
         {
           error:
-            "OpenAI API key is not configured. Please add OPENAI_API_KEY to your environment variables to enable DNA analysis.",
+            "No AI provider configured. Please configure an AI provider (OpenAI, Groq, Gemini, or Claude) in settings or add API keys to environment variables.",
         },
         { status: 503 },
       );
     }
+
+    console.log(`Using AI provider: ${aiProvider.provider_name} (${aiProvider.model_name})`);
 
     const supabase = await createClient();
     const {
@@ -366,24 +373,31 @@ export async function POST(request: NextRequest) {
     // Enhanced DNA data processing with configurable batch system
     const dataLines = lines.slice(1).filter((line) => line.trim().length > 0); // Skip header and empty lines
 
-    // Dynamic batch sizing based on dataset size and API limits
-    const OPTIMAL_BATCH_SIZE = 15; // Base batch size for reliability
-    const MAX_BATCH_SIZE = 25; // Maximum for smaller datasets
-    const MIN_BATCH_SIZE = 10; // Minimum for large datasets
+    // OPTIMIZED: Batch sizing adjusted for different AI providers
+    // Groq has lower token limits (12k TPM) compared to OpenAI
+    const isGroq = aiProvider.provider_name === 'groq';
+    const OPTIMAL_BATCH_SIZE = isGroq ? 10 : 150; // Reduced to 10 for Groq to avoid rate limits
+    const MAX_BATCH_SIZE = isGroq ? 15 : 200; // Reduced to 15 for Groq
+    const MIN_BATCH_SIZE = isGroq ? 5 : 100; // Reduced to 5 for Groq
 
     // Calculate optimal batch size based on dataset characteristics
     let batchSize = OPTIMAL_BATCH_SIZE;
-    if (dataLines.length < 100) {
+    if (dataLines.length < 300) {
+      // For small datasets, use larger batches to reduce API calls
       batchSize = Math.min(
         MAX_BATCH_SIZE,
-        Math.max(MIN_BATCH_SIZE, Math.ceil(dataLines.length / 5)),
+        Math.max(MIN_BATCH_SIZE, Math.ceil(dataLines.length / 2)),
       );
-    } else if (dataLines.length > 1000) {
-      batchSize = MIN_BATCH_SIZE; // Smaller batches for very large datasets
+    } else if (dataLines.length > 5000) {
+      // For very large datasets, use optimal batch size
+      batchSize = OPTIMAL_BATCH_SIZE;
+    } else {
+      // For medium datasets, use maximum batch size
+      batchSize = MAX_BATCH_SIZE;
     }
 
     console.log(
-      `Optimized batch size: ${batchSize} (dataset size: ${dataLines.length} lines)`,
+      `Optimized batch size for ${aiProvider.provider_name}: ${batchSize} (dataset size: ${dataLines.length} lines)`,
     );
 
     // Enhanced memory management for large files
@@ -634,6 +648,81 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // NEW: SMART DATABASE VERIFICATION (Only verify known clinical variants)
+    console.log(`\n=== SMART DATABASE VERIFICATION ===`);
+    
+    // List of well-known clinically significant rsIDs to prioritize
+    const knownClinicalVariants = new Set([
+      'rs429358', 'rs7412', // APOE - Alzheimer's
+      'rs1799966', 'rs1799950', // BRCA1/2 - Cancer
+      'rs1801133', 'rs1801131', // MTHFR - Folate
+      'rs4244285', 'rs4986893', 'rs12248560', // CYP2C19 - Drug metabolism
+      'rs1065852', 'rs3892097', // CYP2D6 - Drug metabolism
+      'rs4149056', // SLCO1B1 - Statins
+      'rs9939609', 'rs1421085', // FTO - Obesity
+      'rs7903146', 'rs12255372', // TCF7L2 - Diabetes
+      'rs1815739', // ACTN3 - Muscle
+      'rs4988235', // LCT - Lactose
+      'rs671', // ALDH2 - Alcohol
+      'rs4680', // COMT - Stress
+      'rs1801282', // PPARG - Diabetes
+      'rs9923231', // VKORC1 - Warfarin
+      'rs1800460', // TPMT - Drug metabolism
+    ]);
+    
+    // Filter to only verify known clinical variants present in the upload
+    const variantsToVerify = allValidRsids
+      .filter(rsid => knownClinicalVariants.has(rsid))
+      .map(rsid => ({
+        rsid,
+        genotype: originalGeneticData[rsid].genotype
+      }));
+    
+    console.log(`\n🔍 SMART FILTER RESULTS:`);
+    console.log(`  Total variants in upload: ${allValidRsids.length}`);
+    console.log(`  Known clinical variants to verify: ${variantsToVerify.length}`);
+    console.log(`  Skipping verification for: ${allValidRsids.length - variantsToVerify.length} variants`);
+    if (variantsToVerify.length > 0) {
+      console.log(`  Variants to verify: ${variantsToVerify.map(v => v.rsid).join(', ')}`);
+    }
+    
+    let verificationResults = new Map();
+    let verificationStats = {
+      total: 0,
+      clinvarVerified: 0,
+      dbsnpVerified: 0,
+      fullyVerified: 0,
+      highRisk: 0,
+      requiresCounseling: 0,
+      clinvarRate: 0,
+      dbsnpRate: 0,
+      verificationRate: 0
+    };
+    
+    if (variantsToVerify.length > 0) {
+      console.log(`Verifying ${variantsToVerify.length} variants with ClinVar and dbSNP...`);
+      
+      verificationResults = await verifyVariantsBatch(
+        variantsToVerify,
+        (current, total, phase) => {
+          if (current % 5 === 0 || current === total) {
+            console.log(`[${phase}] Progress: ${current}/${total} (${Math.round((current/total)*100)}%)`);
+          }
+        }
+      );
+      
+      verificationStats = getVerificationStats(verificationResults);
+      console.log(`\nVerification Complete:`);
+      console.log(`  ClinVar verified: ${verificationStats.clinvarVerified}/${verificationStats.total} (${verificationStats.clinvarRate}%)`);
+      console.log(`  dbSNP verified: ${verificationStats.dbsnpVerified}/${verificationStats.total} (${verificationStats.dbsnpRate}%)`);
+      console.log(`  Fully verified: ${verificationStats.fullyVerified}/${verificationStats.total} (${verificationStats.verificationRate}%)`);
+      console.log(`  High risk variants: ${verificationStats.highRisk}`);
+      console.log(`  Require counseling: ${verificationStats.requiresCounseling}`);
+    } else {
+      console.log(`No known clinical variants found in upload - skipping verification`);
+    }
+    console.log(`===============================\n`);
+
     // Initialize combined results structure
     let combinedResults = {
       health_insights: {},
@@ -646,6 +735,16 @@ export async function POST(request: NextRequest) {
       longevity_aging: {},
       food_sensitivities: {},
       original_genetic_data: originalGeneticData,
+      database_verification: {
+        clinvar_verified: verificationStats.clinvarVerified,
+        dbsnp_verified: verificationStats.dbsnpVerified,
+        fully_verified: verificationStats.fullyVerified,
+        high_risk_variants: verificationStats.highRisk,
+        requires_counseling: verificationStats.requiresCounseling,
+        verification_rate: verificationStats.verificationRate,
+        verification_timestamp: new Date().toISOString(),
+        verified_variants: Object.fromEntries(verificationResults)
+      },
       batch_info: {
         total_variants: validVariants,
         total_raw_lines: dataLines.length,
@@ -810,79 +909,108 @@ export async function POST(request: NextRequest) {
         }
 
         // Enhanced OpenAI prompt with explicit category requirements
-        const systemPrompt = `You are a clinical geneticist and DNA analysis expert specializing in comprehensive genetic variant interpretation. Analyze the provided genetic variants with scientific precision based on peer-reviewed research and clinical guidelines.
+        const systemPrompt = `You are a clinical geneticist and DNA analysis expert specializing in comprehensive genetic variant interpretation. Analyze EVERY SINGLE genetic variant provided with scientific precision based on peer-reviewed research and clinical guidelines.
 
 Batch Context: Processing ${validBatchVariants.length} variants from batch ${batchIndex + 1}/${totalBatches}
 Chromosome distribution: ${JSON.stringify(batchMetrics.chromosomeDistribution)}
 Clinically significant variants: ${batchMetrics.clinicallySignificant}
 
-CRITICAL: You MUST return a comprehensive JSON object with ALL of these sections, even if some sections are empty:
+CRITICAL INSTRUCTIONS:
+1. ANALYZE EVERY RS ID PROVIDED - Do not skip any variants
+2. For each rsID, provide detailed clinical interpretation even if evidence is limited
+3. If a variant has no known clinical significance, still include it with "uncertain" significance
+4. MUST return ALL 9 sections below, even if some sections have empty objects
+
+REQUIRED SECTIONS (ALL MUST BE PRESENT):
 - health_insights: Disease risks, protective factors, health implications with evidence levels
 - fitness_recommendations: Exercise response, muscle fiber composition, recovery optimization  
 - nutrition_advice: Nutrient metabolism, food sensitivities, personalized dietary guidance
 - drug_response: Pharmacogenomic variants affecting medication efficacy and safety
 - reproductive_health: Fertility factors, pregnancy considerations, genetic counseling insights
 - exercise_genomics: Athletic performance potential, injury susceptibility, training adaptation
-- environmental_sensitivity: Toxin processing capacity, environmental risk factors (REQUIRED)
-- longevity_aging: Aging-related variants, longevity factors, healthspan optimization (REQUIRED)
-- food_sensitivities: Metabolic responses to lactose, gluten, alcohol, caffeine, and other compounds (REQUIRED)
+- environmental_sensitivity: Toxin processing capacity, environmental risk factors
+- longevity_aging: Aging-related variants, longevity factors, healthspan optimization
+- food_sensitivities: Metabolic responses to lactose, gluten, alcohol, caffeine, and other compounds
 
-IMPORTANT: Pay special attention to environmental_sensitivity, longevity_aging, and food_sensitivities sections. These are critical categories that must be analyzed.
-
-For each clinically significant rsID, provide:
+OUTPUT FORMAT - For each clinically relevant rsID:
 {
   "rsXXXXXXX": {
     "genotype": "AA/AG/GG",
-    "insight": "Detailed clinical interpretation with specific health implications, quantified risk levels, and evidence-based actionable recommendations",
-    "risk_level": "high/medium/low",
+    "insight": "Direct, confident clinical interpretation with specific health implications and quantified effects. Use clear, definitive language based on research evidence. Avoid hedging words like 'may', 'might', 'possibly', 'potentially' unless evidence is truly uncertain. State associations clearly: 'This variant is associated with...' or 'This genotype increases/decreases...' Be thorough and specific.",
+    "risk_level": "high/medium/low/neutral",
     "confidence": "high/medium/low",
     "clinical_significance": "pathogenic/likely_pathogenic/uncertain/likely_benign/benign",
-    "evidence_level": "strong/moderate/limited",
+    "evidence_level": "strong/moderate/limited/emerging",
     "population_frequency": "common/uncommon/rare",
     "recommendations": ["specific, actionable clinical advice with implementation guidance"],
     "related_conditions": ["associated diseases or traits"],
-    "research_references": "key studies or databases supporting the interpretation"
+    "research_references": "key studies or databases (dbSNP, ClinVar, GWAS) supporting the interpretation"
   }
 }
 
-Prioritize variants with strong clinical evidence and established health implications. Provide actionable insights while maintaining scientific accuracy. ENSURE ALL 9 SECTIONS ARE PRESENT IN YOUR RESPONSE.`;
+LANGUAGE GUIDELINES:
+- Use DIRECT language: "This variant is associated with..." NOT "may be associated with..."
+- Use CONFIDENT phrasing: "increases risk by X%" NOT "might increase risk"
+- Use CLEAR statements: "This genotype affects..." NOT "could potentially affect..."
+- ONLY use hedging language when evidence is genuinely uncertain or conflicting
+- When confidence is high/moderate, state findings directly and clearly
+- Reserve "may", "might", "possibly" for low confidence or emerging evidence only
 
-        const userPrompt = `Analyze this optimized batch of genetic variants (${batchIndex + 1}/${totalBatches}):
+ANALYSIS PRIORITIES:
+1. Analyze ALL variants provided - aim for maximum coverage
+2. Include variants even with limited evidence (mark as "uncertain" or "emerging")
+3. Provide actionable insights while maintaining scientific accuracy
+4. Cross-reference with major databases: dbSNP, ClinVar, PharmGKB, GWAS Catalog
+5. Focus on clinical actionability and personalized recommendations
+6. Use confident, direct language appropriate to the evidence level
+
+ENSURE ALL 9 SECTIONS ARE PRESENT IN YOUR RESPONSE.
+
+CRITICAL: Your response MUST be ONLY valid JSON. Do not include any explanatory text before or after the JSON. Start your response with { and end with }.`;
+
+        const userPrompt = `Analyze this batch of ${validBatchVariants.length} genetic variants (batch ${batchIndex + 1}/${totalBatches}):
+
+IMPORTANT: 
+1. Analyze EVERY SINGLE RS ID listed below. Do not skip any variants.
+2. Return ONLY valid JSON - no explanatory text, no markdown, no code blocks.
+3. Your entire response must be parseable JSON starting with { and ending with }.
 
 Batch Statistics:
-- Total variants: ${validBatchVariants.length}
+- Total variants to analyze: ${validBatchVariants.length}
 - Clinically significant: ${batchMetrics.clinicallySignificant}
 - Chromosomes represented: ${Object.keys(batchMetrics.chromosomeDistribution).join(", ")}
 - Unique genotype patterns: ${batchMetrics.genotypeTypes.size}
 
-Genetic Data:
+Genetic Data (ANALYZE ALL):
 ${batchData}
 
-Provide comprehensive analysis focusing on:
-1. High-impact variants with established clinical significance
-2. Pharmacogenomic variants affecting drug metabolism and response
-3. Nutritional genomics variants influencing dietary recommendations
-4. Fitness genomics variants affecting exercise response and injury risk
-5. Disease susceptibility variants with actionable prevention strategies
-6. Metabolic variants affecting nutrient processing and sensitivities
-7. Environmental response variants influencing toxin processing (CRITICAL - MUST ANALYZE)
-8. Longevity and aging-related genetic factors (CRITICAL - MUST ANALYZE)
-9. Food sensitivities and metabolic responses (CRITICAL - MUST ANALYZE)
+ANALYSIS REQUIREMENTS:
+1. Process EVERY RS ID in the data above
+2. Categorize each variant into appropriate sections (health, fitness, nutrition, etc.)
+3. Provide detailed insights for each variant based on scientific literature
+4. Include variants with limited evidence (mark as "uncertain" or "emerging")
+5. Focus on actionable recommendations
+
+COMPREHENSIVE ANALYSIS FOCUS:
+1. Health Insights: Disease risks, protective factors, metabolic conditions
+2. Fitness Recommendations: Exercise response, muscle composition, recovery, injury risk
+3. Nutrition Advice: Nutrient metabolism, vitamin processing, dietary sensitivities
+4. Drug Response: Medication metabolism, efficacy, adverse reactions (pharmacogenomics)
+5. Reproductive Health: Fertility factors, pregnancy considerations, hormonal factors
+6. Exercise Genomics: Athletic performance, endurance vs strength, training adaptation
+7. Environmental Sensitivity: Toxin processing, pollution response, chemical sensitivities
+8. Longevity & Aging: Aging-related factors, cellular health, longevity markers
+9. Food Sensitivities: Lactose, gluten, alcohol, caffeine metabolism, food intolerances
 
 CRITICAL REQUIREMENTS:
-- You MUST include ALL 9 sections in your JSON response
-- Pay special attention to environmental_sensitivity, longevity_aging, and food_sensitivities
-- If no variants are found for a section, return an empty object {} for that section
-- Do not omit any sections from the response
+- MUST include ALL 9 sections in your JSON response
+- MUST analyze as many variants as possible from the provided data
+- If no variants found for a section, return empty object {} for that section
+- Do NOT omit any sections from the response
+- Prioritize thoroughness over brevity
+- RESPONSE MUST BE VALID JSON ONLY - NO OTHER TEXT
 
-Prioritize variants with:
-- Strong research evidence (Level A/B evidence)
-- Clinical actionability (preventive measures, lifestyle modifications)
-- Pharmacogenomic relevance (drug dosing, efficacy, adverse reactions)
-- Population health significance
-- Environmental and aging-related factors
-
-Return detailed JSON with comprehensive rsID-based insights, emphasizing variants that provide actionable health guidance. ENSURE ALL 9 SECTIONS ARE PRESENT.`;
+Return ONLY the JSON object. Do not wrap it in markdown code blocks or add any explanation.`;
 
         // Enhanced OpenAI API call with intelligent retry and rate limiting
         let response;
@@ -890,15 +1018,18 @@ Return detailed JSON with comprehensive rsID-based insights, emphasizing variant
         const maxRetries = 3;
         let apiCallSuccess = false;
         const apiStartTime = Date.now();
+        let batchResults: any; // Declare batchResults in the outer scope
 
-        // Dynamic token calculation based on batch size
+        // Dynamic token calculation based on batch size and provider
+        // Groq has stricter token limits than OpenAI
+        const maxTokensForProvider = isGroq ? 6000 : 8000;
         const estimatedTokens = Math.min(
-          4000,
-          Math.max(2000, validBatchVariants.length * 150),
+          maxTokensForProvider,
+          Math.max(2000, validBatchVariants.length * (isGroq ? 30 : 40)),
         );
 
         console.log(
-          `[BATCH ${batchIndex + 1}] Starting OpenAI API call (estimated tokens: ${estimatedTokens})`,
+          `[BATCH ${batchIndex + 1}] Starting AI API call with ${aiProvider.provider_name} (estimated tokens: ${estimatedTokens})`,
         );
 
         while (retryCount < maxRetries && !apiCallSuccess) {
@@ -908,276 +1039,127 @@ Return detailed JSON with comprehensive rsID-based insights, emphasizing variant
               `[BATCH ${batchIndex + 1}] API attempt ${retryCount + 1}/${maxRetries} (retry: ${retryAttempt})`,
             );
 
-            // Enhanced API request with optimized parameters
-            response = await fetch(
-              "https://api.openai.com/v1/chat/completions",
+            // Use the AI provider system (supports OpenAI, Groq, Gemini, Claude)
+            const aiMessages: AIMessage[] = [
               {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-                  "User-Agent": "DNA-Analysis-System/1.0",
-                },
-                body: JSON.stringify({
-                  model: "gpt-4o",
-                  messages: [
-                    {
-                      role: "system",
-                      content: systemPrompt,
-                    },
-                    {
-                      role: "user",
-                      content: userPrompt,
-                    },
-                  ],
-                  response_format: { type: "json_object" },
-                  temperature: 0.1,
-                  max_tokens: estimatedTokens,
-                  top_p: 0.9,
-                  frequency_penalty: 0.1,
-                  presence_penalty: 0.1,
-                }),
-                // Add timeout for large batches
-                signal: AbortSignal.timeout(120000), // 2 minute timeout
+                role: "system",
+                content: systemPrompt,
               },
-            );
+              {
+                role: "user",
+                content: userPrompt,
+              },
+            ];
+
+            const aiResponse = await callAI(aiMessages, {
+              provider: aiProvider,
+              maxTokens: estimatedTokens,
+              temperature: 0.1, // Low temperature for consistent, factual analysis
+            });
 
             const apiCallTime = Date.now() - attemptStartTime;
 
-            if (response.ok) {
-              apiCallSuccess = true;
-              console.log(
-                `[BATCH ${batchIndex + 1}] API call successful (${apiCallTime}ms)`,
-              );
-              break;
-            } else {
-              const errorData = await response
-                .json()
-                .catch(() => ({ error: "Unknown error" }));
-
-              console.error(
-                `[BATCH ${batchIndex + 1}] OpenAI API error (attempt ${retryCount + 1}):`,
-                {
-                  status: response.status,
-                  statusText: response.statusText,
-                  error: errorData,
-                  apiCallTime: apiCallTime,
-                  batchSize: validBatchVariants.length,
-                },
-              );
-
-              // Enhanced error handling with specific strategies
-              if (response.status === 429) {
-                // Rate limit - exponential backoff with jitter
-                const baseWaitTime = Math.pow(2, retryCount) * 2000;
-                const jitter = Math.random() * 1000;
-                const waitTime = baseWaitTime + jitter;
-                console.log(
-                  `[BATCH ${batchIndex + 1}] Rate limited, waiting ${Math.round(waitTime)}ms before retry`,
-                );
-                await new Promise((resolve) => setTimeout(resolve, waitTime));
-              } else if (response.status >= 500) {
-                // Server error - progressive backoff
-                const waitTime = 3000 * (retryCount + 1);
-                console.log(
-                  `[BATCH ${batchIndex + 1}] Server error, waiting ${waitTime}ms before retry`,
-                );
-                await new Promise((resolve) => setTimeout(resolve, waitTime));
-              } else if (response.status === 400) {
-                // Bad request - might be token limit, try with smaller batch
-                if (retryAttempt === 0 && validBatchVariants.length > 10) {
-                  console.log(
-                    `[BATCH ${batchIndex + 1}] Bad request, attempting batch split...`,
-                  );
-                  // Split batch and retry
-                  const halfSize = Math.ceil(validBatchVariants.length / 2);
-                  const firstHalf = validBatchVariants.slice(0, halfSize);
-                  const secondHalf = validBatchVariants.slice(halfSize);
-
-                  // Process smaller batches recursively
-                  console.log(
-                    `[BATCH ${batchIndex + 1}] Splitting into ${firstHalf.length} + ${secondHalf.length} variants`,
-                  );
-                  throw new Error(
-                    `Batch too large, requires splitting (${validBatchVariants.length} variants)`,
-                  );
-                }
+            // Parse the AI response with robust JSON extraction
+            try {
+              let jsonContent = aiResponse.content.trim();
+              
+              // Remove markdown code blocks if present
+              if (jsonContent.startsWith('```')) {
+                jsonContent = jsonContent.replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
               }
-
-              retryCount++;
-              if (retryCount >= maxRetries) {
-                throw new Error(
-                  `Max retries exceeded for batch ${batchIndex + 1}: ${response.status} ${response.statusText} - ${JSON.stringify(errorData)}`,
+              
+              // Try to extract JSON if there's text before/after it
+              const jsonMatch = jsonContent.match(/\{[\s\S]*\}/);
+              if (jsonMatch) {
+                jsonContent = jsonMatch[0];
+              }
+              
+              // Use jsonrepair to fix malformed JSON before parsing
+              try {
+                const repairedJson = jsonrepair(jsonContent);
+                batchResults = JSON.parse(repairedJson);
+                console.log(
+                  `[BATCH ${batchIndex + 1}] Successfully parsed JSON response (with repair)`,
+                );
+              } catch (repairError) {
+                // If repair fails, try direct parse as fallback
+                batchResults = JSON.parse(jsonContent);
+                console.log(
+                  `[BATCH ${batchIndex + 1}] Successfully parsed JSON response (direct)`,
                 );
               }
+            } catch (parseError) {
+              console.error(`[BATCH ${batchIndex + 1}] Failed to parse AI response:`, parseError);
+              console.error(`[BATCH ${batchIndex + 1}] Response preview:`, aiResponse.content.substring(0, 500));
+              throw new Error("AI returned invalid JSON");
             }
-          } catch (networkError) {
+
+            apiCallSuccess = true;
+            console.log(
+              `[BATCH ${batchIndex + 1}] API call successful (${apiCallTime}ms) using ${aiResponse.provider}`,
+            );
+            break;
+          } catch (aiError: any) {
+            const errorMessage = aiError.message || String(aiError);
             console.error(
-              `[BATCH ${batchIndex + 1}] Network error (attempt ${retryCount + 1}):`,
+              `[BATCH ${batchIndex + 1}] AI API error (attempt ${retryCount + 1}):`,
               {
-                message: networkError instanceof Error ? networkError.message : String(networkError),
-                name: networkError instanceof Error ? networkError.name : 'Unknown',
+                error: errorMessage,
+                provider: aiProvider.provider_name,
                 batchSize: validBatchVariants.length,
               },
             );
 
+            // Enhanced error handling with specific strategies
+            if (errorMessage.includes("rate limit") || errorMessage.includes("429")) {
+              // Rate limit - exponential backoff with jitter
+              const baseWaitTime = Math.pow(2, retryCount) * 2000;
+              const jitter = Math.random() * 1000;
+              const waitTime = baseWaitTime + jitter;
+              console.log(
+                `[BATCH ${batchIndex + 1}] Rate limited, waiting ${Math.round(waitTime)}ms before retry`,
+              );
+              await new Promise((resolve) => setTimeout(resolve, waitTime));
+            } else if (errorMessage.includes("500") || errorMessage.includes("503")) {
+              // Server error - progressive backoff
+              const waitTime = 3000 * (retryCount + 1);
+              console.log(
+                `[BATCH ${batchIndex + 1}] Server error, waiting ${waitTime}ms before retry`,
+              );
+              await new Promise((resolve) => setTimeout(resolve, waitTime));
+            } else if (errorMessage.includes("400") || errorMessage.includes("token")) {
+              // Bad request - might be token limit, try with smaller batch
+              if (retryAttempt === 0 && validBatchVariants.length > 10) {
+                console.log(
+                  `[BATCH ${batchIndex + 1}] Bad request, attempting batch split...`,
+                );
+                throw new Error(
+                  `Batch too large, requires splitting (${validBatchVariants.length} variants)`,
+                );
+              }
+            }
+
             retryCount++;
             if (retryCount >= maxRetries) {
               throw new Error(
-                `Network error after ${maxRetries} attempts for batch ${batchIndex + 1}: ${networkError instanceof Error ? networkError.message : String(networkError)}`,
+                `Max retries exceeded for batch ${batchIndex + 1}: ${errorMessage}`,
               );
             }
-
-            // Progressive wait for network errors with exponential backoff
-            const waitTime = Math.min(
-              10000,
-              2000 * Math.pow(2, retryCount - 1),
-            );
-            console.log(
-              `[BATCH ${batchIndex + 1}] Waiting ${waitTime}ms before network retry`,
-            );
-            await new Promise((resolve) => setTimeout(resolve, waitTime));
           }
         }
 
-        if (!response || !response.ok || !apiCallSuccess) {
-          console.error(
-            `[BATCH ${batchIndex + 1}] All retries failed, marking as failed`,
-          );
-          combinedResults.batch_info.failed_batches++;
-          // Don't return here - throw error to be caught by batch loop
-          throw new Error(`Batch ${batchIndex + 1} failed after all retries`);
+        if (!apiCallSuccess) {
+          throw new Error(`Failed to get AI response after ${maxRetries} attempts`);
         }
 
-        let data;
-        try {
-          data = await response.json();
-          console.log(
-            `[BATCH ${batchIndex + 1}] Response received, parsing...`,
-          );
-        } catch (jsonError) {
-          console.error(
-            `[BATCH ${batchIndex + 1}] Failed to parse response JSON:`,
-            jsonError,
-          );
+        // Process the batch results
+        console.log(`[BATCH ${batchIndex + 1}] Processing AI response...`);
+
+        // Validate batch results structure
+        if (!batchResults || typeof batchResults !== 'object') {
+          console.error(`[BATCH ${batchIndex + 1}] Invalid batch results structure`);
           combinedResults.batch_info.failed_batches++;
-          throw new Error(
-            `Batch ${batchIndex + 1} failed to parse response JSON`,
-          );
-        }
-
-        if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-          console.error(
-            `[BATCH ${batchIndex + 1}] Invalid response structure:`,
-            {
-              hasChoices: !!data.choices,
-              choicesLength: data.choices?.length,
-              hasMessage: !!data.choices?.[0]?.message,
-              fullResponse: JSON.stringify(data, null, 2).substring(0, 1000),
-            },
-          );
-          combinedResults.batch_info.failed_batches++;
-          throw new Error(
-            `Batch ${batchIndex + 1} received invalid response structure`,
-          );
-        }
-
-        // Additional validation for the response
-        if (!data.choices[0].message.content) {
-          console.error(`[BATCH ${batchIndex + 1}] Response has no content:`, {
-            finishReason: data.choices[0].finish_reason,
-            role: data.choices[0].message.role,
-            hasContent: !!data.choices[0].message.content,
-            contentLength: data.choices[0].message.content?.length || 0,
-          });
-          combinedResults.batch_info.failed_batches++;
-          throw new Error(
-            `Batch ${batchIndex + 1} received response with no content`,
-          );
-        }
-
-        // Check if the response was cut off
-        if (data.choices[0].finish_reason === "length") {
-          console.warn(
-            `[BATCH ${batchIndex + 1}] Response was truncated due to length limit`,
-          );
-        }
-
-        let batchResults;
-        try {
-          const rawContent = data.choices[0].message.content;
-          console.log(
-            `[BATCH ${batchIndex + 1}] Raw content length:`,
-            rawContent?.length,
-          );
-
-          // Validate that we have content to parse
-          if (!rawContent || rawContent.trim().length === 0) {
-            console.error(
-              `[BATCH ${batchIndex + 1}] Empty or null response content`,
-            );
-            combinedResults.batch_info.failed_batches++;
-            throw new Error(
-              `Batch ${batchIndex + 1} received empty response content`,
-            );
-          }
-
-          // Log first 200 characters for debugging
-          console.log(
-            `[BATCH ${batchIndex + 1}] Raw content preview:`,
-            rawContent.substring(0, 200) +
-              (rawContent.length > 200 ? "..." : ""),
-          );
-
-          // Try to clean the content if it has markdown formatting
-          let cleanContent = rawContent.trim();
-          if (cleanContent.startsWith("```json")) {
-            cleanContent = cleanContent
-              .replace(/^```json\s*/, "")
-              .replace(/\s*```$/, "");
-          } else if (cleanContent.startsWith("```")) {
-            cleanContent = cleanContent
-              .replace(/^```\s*/, "")
-              .replace(/\s*```$/, "");
-          }
-
-          // Additional validation - check if it looks like JSON
-          if (!cleanContent.startsWith("{") && !cleanContent.startsWith("[")) {
-            console.error(
-              `[BATCH ${batchIndex + 1}] Content doesn't appear to be JSON:`,
-              cleanContent.substring(0, 100),
-            );
-            combinedResults.batch_info.failed_batches++;
-            throw new Error(
-              `Batch ${batchIndex + 1} received non-JSON response`,
-            );
-          }
-
-          batchResults = JSON.parse(cleanContent);
-          console.log(
-            `[BATCH ${batchIndex + 1}] Successfully parsed JSON response`,
-          );
-        } catch (parseError) {
-          console.error(
-            `[BATCH ${batchIndex + 1}] Failed to parse JSON:`,
-            parseError,
-          );
-          console.error(
-            `[BATCH ${batchIndex + 1}] Full raw content:`,
-            data.choices[0].message.content,
-          );
-          console.error(`[BATCH ${batchIndex + 1}] Response structure:`, {
-            hasChoices: !!data.choices,
-            choicesLength: data.choices?.length,
-            hasMessage: !!data.choices?.[0]?.message,
-            hasContent: !!data.choices?.[0]?.message?.content,
-            contentType: typeof data.choices?.[0]?.message?.content,
-            finishReason: data.choices?.[0]?.finish_reason,
-          });
-          combinedResults.batch_info.failed_batches++;
-          throw new Error(
-            `Batch ${batchIndex + 1} failed to parse JSON response: ${parseError instanceof Error ? parseError.message : String(parseError)}`,
-          );
+          throw new Error(`Batch ${batchIndex + 1} returned invalid results structure`);
         }
 
         // Merge batch results into combined results with detailed logging
@@ -1287,21 +1269,21 @@ Return detailed JSON with comprehensive rsID-based insights, emphasizing variant
         const batchProcessingTime = Date.now() - batchStartTime;
         const apiProcessingTime = Date.now() - apiStartTime;
 
-        // Dynamic delay based on batch performance and API response time
-        let delayTime = 1500; // Base delay
+        // OPTIMIZED: Reduced delay for faster processing
+        let delayTime = 300; // Reduced from 1500ms to 300ms
 
         // Adjust delay based on processing time and batch size
         if (apiProcessingTime > 30000) {
           // If API took more than 30 seconds
-          delayTime = 3000; // Longer delay
+          delayTime = 1000; // Reduced from 3000ms
         } else if (apiProcessingTime < 5000) {
           // If API was very fast
-          delayTime = 1000; // Shorter delay
+          delayTime = 200; // Reduced from 1000ms
         }
 
         // Additional delay for large batches
-        if (validBatchVariants.length > 20) {
-          delayTime += 500;
+        if (validBatchVariants.length > 50) {
+          delayTime += 200; // Reduced from 500ms
         }
 
         console.log(
@@ -1312,17 +1294,7 @@ Return detailed JSON with comprehensive rsID-based insights, emphasizing variant
         );
 
         await new Promise((resolve) => setTimeout(resolve, delayTime));
-
-        // Return enhanced success indicator with metrics
-        return {
-          success: true,
-          variantsAdded: variantsAddedThisBatch,
-          processingTime: batchProcessingTime,
-          apiTime: apiProcessingTime,
-          batchSize: validBatchVariants.length,
-          clinicallySignificant: batchMetrics.clinicallySignificant,
-        };
-      };
+      }; // End of processBatch function
 
       // Process batches sequentially with enhanced error handling
       console.log(`\n=== STARTING BATCH PROCESSING ===`);
@@ -1355,6 +1327,10 @@ Return detailed JSON with comprehensive rsID-based insights, emphasizing variant
       console.log(`=====================================\n`);
       console.log(`=====================================\n`);
 
+      // OPTIMIZED: Sequential batch processing with delays to avoid rate limits
+      // Changed from parallel to sequential to prevent rate limit issues
+      const INTER_BATCH_DELAY = isGroq ? 3000 : 1000; // 3 seconds for Groq, 1 second for others
+      
       for (let i = 0; i < totalBatches; i++) {
         console.log(`\n--- BATCH ${i + 1}/${totalBatches} STARTING ---`);
 
@@ -1382,9 +1358,9 @@ Return detailed JSON with comprehensive rsID-based insights, emphasizing variant
           continue;
         }
 
-        let batchResult = null;
+        // Process batch sequentially
         try {
-          batchResult = await processBatch(i);
+          const batchResult = await processBatch(i);
           console.log(`--- BATCH ${i + 1}/${totalBatches} SUCCESS ---`);
           console.log(`Batch result:`, batchResult);
         } catch (error) {
@@ -1393,58 +1369,16 @@ Return detailed JSON with comprehensive rsID-based insights, emphasizing variant
             message: error instanceof Error ? error.message : String(error),
             stack: error instanceof Error ? error.stack?.substring(0, 500) : undefined,
           });
-
-          // Increment failed batches but continue processing
           combinedResults.batch_info.failed_batches++;
-
-          // Log current state
-          console.log(`Current processing state:`, {
-            successfulBatches: combinedResults.batch_info.successful_batches,
-            failedBatches: combinedResults.batch_info.failed_batches,
-            processedBatches: i + 1,
-            totalBatches: totalBatches,
-            variantsWithInsights:
-              combinedResults.batch_info.variants_with_insights,
-          });
-
-          // CRITICAL: Don't let failed batches stop processing
-          console.log(
-            `[BATCH ${i + 1}] Continuing to next batch despite failure...`,
-          );
         }
 
-        // Enhanced inter-batch delay with adaptive timing
+        console.log(`--- BATCH ${i + 1}/${totalBatches} COMPLETE ---\n`);
+        
+        // Add delay between batches to avoid rate limits
         if (i < totalBatches - 1) {
-          // Calculate adaptive delay based on batch performance
-          let interBatchDelay = 2000; // Base delay
-
-          if (batchResult && batchResult.apiTime) {
-            // Adjust delay based on API response time
-            if (batchResult.apiTime > 20000) {
-              interBatchDelay = 4000; // Longer delay for slow responses
-            } else if (batchResult.apiTime < 5000) {
-              interBatchDelay = 1500; // Shorter delay for fast responses
-            }
-          }
-
-          // Additional delay for failed batches to prevent cascading failures
-          if (!batchResult || !batchResult.success) {
-            interBatchDelay += 2000;
-          }
-
-          // Scale delay based on remaining batches (more aggressive throttling near the end)
-          const remainingBatches = totalBatches - i - 1;
-          if (remainingBatches < 5 && totalBatches > 10) {
-            interBatchDelay += 1000; // Extra caution for final batches
-          }
-
-          console.log(
-            `Adaptive inter-batch delay: ${interBatchDelay}ms (remaining: ${remainingBatches})`,
-          );
-          await new Promise((resolve) => setTimeout(resolve, interBatchDelay));
+          console.log(`Waiting ${INTER_BATCH_DELAY}ms before next batch to avoid rate limits...`);
+          await new Promise((resolve) => setTimeout(resolve, INTER_BATCH_DELAY));
         }
-
-        console.log(`--- BATCH ${i + 1}/${totalBatches} COMPLETED ---\n`);
       }
 
       console.log(`\n=== ENHANCED BATCH PROCESSING COMPLETE ===`);

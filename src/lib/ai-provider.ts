@@ -58,19 +58,54 @@ export async function getActiveAIProvider(): Promise<AIProvider | null> {
     return providers[0];
   }
 
-  // Fallback to environment variable
+  // Fallback to environment variables
+  const envProviders: AIProvider[] = [];
+  
   if (process.env.OPENAI_API_KEY) {
-    return {
-      id: "env",
+    envProviders.push({
+      id: "env-openai",
       provider_name: "openai",
       api_key: process.env.OPENAI_API_KEY,
       model_name: "gpt-4o-mini",
       is_active: true,
       is_default: true,
-      priority: 0,
+      priority: 3,
       max_tokens: 4000,
       temperature: 0.7,
-    };
+    });
+  }
+
+  if (process.env.GROQ_API_KEY) {
+    envProviders.push({
+      id: "env-groq",
+      provider_name: "groq",
+      api_key: process.env.GROQ_API_KEY,
+      model_name: "llama-3.3-70b-versatile",
+      is_active: true,
+      is_default: false,
+      priority: 2,
+      max_tokens: 4000,
+      temperature: 0.7,
+    });
+  }
+
+  if (process.env.GEMINI_API_KEY) {
+    envProviders.push({
+      id: "env-gemini",
+      provider_name: "gemini",
+      api_key: process.env.GEMINI_API_KEY,
+      model_name: "gemini-2.0-flash-exp",
+      is_active: true,
+      is_default: false,
+      priority: 1,
+      max_tokens: 4000,
+      temperature: 0.7,
+    });
+  }
+
+  // Return the highest priority provider from env
+  if (envProviders.length > 0) {
+    return envProviders.sort((a, b) => b.priority - a.priority)[0];
   }
 
   return null;

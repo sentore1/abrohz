@@ -43,87 +43,87 @@ const chartData = [
   { date: "2024-04-08", analyses: 42, variants: 35280 },
   { date: "2024-04-09", analyses: 6, variants: 5040 },
   { date: "2024-04-10", analyses: 25, variants: 21000 },
-  { date: "2024-04-11", desktop: 327, mobile: 350 },
-  { date: "2024-04-12", desktop: 292, mobile: 210 },
-  { date: "2024-04-13", desktop: 342, mobile: 380 },
-  { date: "2024-04-14", desktop: 137, mobile: 220 },
-  { date: "2024-04-15", desktop: 120, mobile: 170 },
-  { date: "2024-04-16", desktop: 138, mobile: 190 },
-  { date: "2024-04-17", desktop: 446, mobile: 360 },
-  { date: "2024-04-18", desktop: 364, mobile: 410 },
-  { date: "2024-04-19", desktop: 243, mobile: 180 },
-  { date: "2024-04-20", desktop: 89, mobile: 150 },
-  { date: "2024-04-21", desktop: 137, mobile: 200 },
-  { date: "2024-04-22", desktop: 224, mobile: 170 },
-  { date: "2024-04-23", desktop: 138, mobile: 230 },
-  { date: "2024-04-24", desktop: 387, mobile: 290 },
-  { date: "2024-04-25", desktop: 215, mobile: 250 },
-  { date: "2024-04-26", desktop: 75, mobile: 130 },
-  { date: "2024-04-27", desktop: 383, mobile: 420 },
-  { date: "2024-04-28", desktop: 122, mobile: 180 },
-  { date: "2024-04-29", desktop: 315, mobile: 240 },
-  { date: "2024-04-30", desktop: 454, mobile: 380 },
-  { date: "2024-05-01", desktop: 165, mobile: 220 },
-  { date: "2024-05-02", desktop: 293, mobile: 310 },
-  { date: "2024-05-03", desktop: 247, mobile: 190 },
-  { date: "2024-05-04", desktop: 385, mobile: 420 },
-  { date: "2024-05-05", desktop: 481, mobile: 390 },
-  { date: "2024-05-06", desktop: 498, mobile: 520 },
-  { date: "2024-05-07", desktop: 388, mobile: 300 },
-  { date: "2024-05-08", desktop: 149, mobile: 210 },
-  { date: "2024-05-09", desktop: 227, mobile: 180 },
-  { date: "2024-05-10", desktop: 293, mobile: 330 },
-  { date: "2024-05-11", desktop: 335, mobile: 270 },
-  { date: "2024-05-12", desktop: 197, mobile: 240 },
-  { date: "2024-05-13", desktop: 197, mobile: 160 },
-  { date: "2024-05-14", desktop: 448, mobile: 490 },
-  { date: "2024-05-15", desktop: 473, mobile: 380 },
-  { date: "2024-05-16", desktop: 338, mobile: 400 },
-  { date: "2024-05-17", desktop: 499, mobile: 420 },
-  { date: "2024-05-18", desktop: 315, mobile: 350 },
-  { date: "2024-05-19", desktop: 235, mobile: 180 },
-  { date: "2024-05-20", desktop: 177, mobile: 230 },
-  { date: "2024-05-21", desktop: 82, mobile: 140 },
-  { date: "2024-05-22", desktop: 81, mobile: 120 },
-  { date: "2024-05-23", desktop: 252, mobile: 290 },
-  { date: "2024-05-24", desktop: 294, mobile: 220 },
-  { date: "2024-05-25", desktop: 201, mobile: 250 },
-  { date: "2024-05-26", desktop: 213, mobile: 170 },
-  { date: "2024-05-27", desktop: 420, mobile: 460 },
-  { date: "2024-05-28", desktop: 233, mobile: 190 },
-  { date: "2024-05-29", desktop: 78, mobile: 130 },
-  { date: "2024-05-30", desktop: 340, mobile: 280 },
-  { date: "2024-05-31", desktop: 178, mobile: 230 },
-  { date: "2024-06-01", desktop: 178, mobile: 200 },
-  { date: "2024-06-02", desktop: 470, mobile: 410 },
-  { date: "2024-06-03", desktop: 103, mobile: 160 },
-  { date: "2024-06-04", desktop: 439, mobile: 380 },
-  { date: "2024-06-05", desktop: 88, mobile: 140 },
-  { date: "2024-06-06", desktop: 294, mobile: 250 },
-  { date: "2024-06-07", desktop: 323, mobile: 370 },
-  { date: "2024-06-08", desktop: 385, mobile: 320 },
-  { date: "2024-06-09", desktop: 438, mobile: 480 },
-  { date: "2024-06-10", desktop: 155, mobile: 200 },
-  { date: "2024-06-11", desktop: 92, mobile: 150 },
-  { date: "2024-06-12", desktop: 492, mobile: 420 },
-  { date: "2024-06-13", desktop: 81, mobile: 130 },
-  { date: "2024-06-14", desktop: 426, mobile: 380 },
-  { date: "2024-06-15", desktop: 307, mobile: 350 },
-  { date: "2024-06-16", desktop: 371, mobile: 310 },
-  { date: "2024-06-17", desktop: 475, mobile: 520 },
-  { date: "2024-06-18", desktop: 107, mobile: 170 },
-  { date: "2024-06-19", desktop: 341, mobile: 290 },
-  { date: "2024-06-20", desktop: 408, mobile: 450 },
-  { date: "2024-06-21", desktop: 169, mobile: 210 },
-  { date: "2024-06-22", desktop: 317, mobile: 270 },
-  { date: "2024-06-23", desktop: 480, mobile: 530 },
-  { date: "2024-06-24", desktop: 132, mobile: 180 },
-  { date: "2024-06-25", desktop: 141, mobile: 190 },
-  { date: "2024-06-26", desktop: 434, mobile: 380 },
-  { date: "2024-06-27", desktop: 448, mobile: 490 },
-  { date: "2024-06-28", desktop: 149, mobile: 200 },
-  { date: "2024-06-29", desktop: 103, mobile: 160 },
-  { date: "2024-06-30", desktop: 446, mobile: 400 },
+  { date: "2024-04-11", analyses: 19, variants: 15960 },
+  { date: "2024-04-12", analyses: 17, variants: 14280 },
+  { date: "2024-04-13", analyses: 21, variants: 17640 },
+  { date: "2024-04-14", analyses: 8, variants: 6720 },
+  { date: "2024-04-15", analyses: 7, variants: 5880 },
+  { date: "2024-04-16", analyses: 8, variants: 6720 },
+  { date: "2024-04-17", analyses: 26, variants: 21840 },
+  { date: "2024-04-18", analyses: 22, variants: 18480 },
+  { date: "2024-04-19", analyses: 14, variants: 11760 },
+  { date: "2024-04-20", analyses: 5, variants: 4200 },
+  { date: "2024-04-21", analyses: 8, variants: 6720 },
+  { date: "2024-04-22", analyses: 13, variants: 10920 },
+  { date: "2024-04-23", analyses: 8, variants: 6720 },
+  { date: "2024-04-24", analyses: 23, variants: 19320 },
+  { date: "2024-04-25", analyses: 12, variants: 10080 },
+  { date: "2024-04-26", analyses: 4, variants: 3360 },
+  { date: "2024-04-27", analyses: 22, variants: 18480 },
+  { date: "2024-04-28", analyses: 7, variants: 5880 },
+  { date: "2024-04-29", analyses: 18, variants: 15120 },
+  { date: "2024-04-30", analyses: 27, variants: 22680 },
+  { date: "2024-05-01", analyses: 9, variants: 7560 },
+  { date: "2024-05-02", analyses: 17, variants: 14280 },
+  { date: "2024-05-03", analyses: 14, variants: 11760 },
+  { date: "2024-05-04", analyses: 22, variants: 18480 },
+  { date: "2024-05-05", analyses: 28, variants: 23520 },
+  { date: "2024-05-06", analyses: 29, variants: 24360 },
+  { date: "2024-05-07", analyses: 22, variants: 18480 },
+  { date: "2024-05-08", analyses: 8, variants: 6720 },
+  { date: "2024-05-09", analyses: 13, variants: 10920 },
+  { date: "2024-05-10", analyses: 17, variants: 14280 },
+  { date: "2024-05-11", analyses: 19, variants: 15960 },
+  { date: "2024-05-12", analyses: 11, variants: 9240 },
+  { date: "2024-05-13", analyses: 11, variants: 9240 },
+  { date: "2024-05-14", analyses: 26, variants: 21840 },
+  { date: "2024-05-15", analyses: 28, variants: 23520 },
+  { date: "2024-05-16", analyses: 19, variants: 15960 },
+  { date: "2024-05-17", analyses: 29, variants: 24360 },
+  { date: "2024-05-18", analyses: 18, variants: 15120 },
+  { date: "2024-05-19", analyses: 13, variants: 10920 },
+  { date: "2024-05-20", analyses: 10, variants: 8400 },
+  { date: "2024-05-21", analyses: 4, variants: 3360 },
+  { date: "2024-05-22", analyses: 4, variants: 3360 },
+  { date: "2024-05-23", analyses: 14, variants: 11760 },
+  { date: "2024-05-24", analyses: 17, variants: 14280 },
+  { date: "2024-05-25", analyses: 11, variants: 9240 },
+  { date: "2024-05-26", analyses: 12, variants: 10080 },
+  { date: "2024-05-27", analyses: 24, variants: 20160 },
+  { date: "2024-05-28", analyses: 13, variants: 10920 },
+  { date: "2024-05-29", analyses: 4, variants: 3360 },
+  { date: "2024-05-30", analyses: 19, variants: 15960 },
+  { date: "2024-05-31", analyses: 10, variants: 8400 },
+  { date: "2024-06-01", analyses: 10, variants: 8400 },
+  { date: "2024-06-02", analyses: 27, variants: 22680 },
+  { date: "2024-06-03", analyses: 6, variants: 5040 },
+  { date: "2024-06-04", analyses: 25, variants: 21000 },
+  { date: "2024-06-05", analyses: 5, variants: 4200 },
+  { date: "2024-06-06", analyses: 17, variants: 14280 },
+  { date: "2024-06-07", analyses: 18, variants: 15120 },
+  { date: "2024-06-08", analyses: 22, variants: 18480 },
+  { date: "2024-06-09", analyses: 25, variants: 21000 },
+  { date: "2024-06-10", analyses: 9, variants: 7560 },
+  { date: "2024-06-11", analyses: 5, variants: 4200 },
+  { date: "2024-06-12", analyses: 29, variants: 24360 },
+  { date: "2024-06-13", analyses: 4, variants: 3360 },
+  { date: "2024-06-14", analyses: 24, variants: 20160 },
+  { date: "2024-06-15", analyses: 18, variants: 15120 },
+  { date: "2024-06-16", analyses: 21, variants: 17640 },
+  { date: "2024-06-17", analyses: 28, variants: 23520 },
+  { date: "2024-06-18", analyses: 6, variants: 5040 },
+  { date: "2024-06-19", analyses: 19, variants: 15960 },
+  { date: "2024-06-20", analyses: 23, variants: 19320 },
+  { date: "2024-06-21", analyses: 9, variants: 7560 },
+  { date: "2024-06-22", analyses: 18, variants: 15120 },
+  { date: "2024-06-23", analyses: 28, variants: 23520 },
+  { date: "2024-06-24", analyses: 7, variants: 5880 },
+  { date: "2024-06-25", analyses: 8, variants: 6720 },
+  { date: "2024-06-26", analyses: 25, variants: 21000 },
+  { date: "2024-06-27", analyses: 26, variants: 21840 },
+  { date: "2024-06-28", analyses: 8, variants: 6720 },
+  { date: "2024-06-29", analyses: 6, variants: 5040 },
+  { date: "2024-06-30", analyses: 26, variants: 21840 },
 ]
 
 const chartConfig = {
@@ -143,15 +143,46 @@ const chartConfig = {
 export function ChartAreaInteractive() {
   const isMobile = useIsMobile()
   const [loading, setLoading] = React.useState(true)
-  const [timeRange, setTimeRange] = React.useState("30d")
+  const [timeRange, setTimeRange] = React.useState("7d")
   const [chartType, setChartType] = React.useState("area")
+  const [activityData, setActivityData] = React.useState(chartData)
 
   React.useEffect(() => {
     if (isMobile) {
       setTimeRange("7d")
     }
-    setTimeout(() => setLoading(false), 800)
   }, [isMobile])
+
+  React.useEffect(() => {
+    const fetchActivityData = async () => {
+      setLoading(true)
+      try {
+        const days = timeRange === "7d" ? 7 : timeRange === "30d" ? 30 : 90
+        const response = await fetch(`/api/analytics/dna-activity?days=${days}`)
+        
+        if (response.ok) {
+          const result = await response.json()
+          if (result.data && result.data.length > 0) {
+            setActivityData(result.data)
+          } else {
+            // Use fallback data if no real data exists
+            setActivityData(chartData)
+          }
+        } else {
+          // Use fallback data on error
+          setActivityData(chartData)
+        }
+      } catch (error) {
+        console.error("Error fetching DNA activity:", error)
+        // Use fallback data on error
+        setActivityData(chartData)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchActivityData()
+  }, [timeRange])
 
   if (loading) {
     return (
@@ -167,9 +198,9 @@ export function ChartAreaInteractive() {
     )
   }
 
-  const filteredData = chartData.filter((item) => {
+  const filteredData = activityData.filter((item) => {
     const date = new Date(item.date)
-    const referenceDate = new Date("2024-06-30")
+    const referenceDate = new Date()
     let daysToSubtract = 90
     if (timeRange === "30d") {
       daysToSubtract = 30

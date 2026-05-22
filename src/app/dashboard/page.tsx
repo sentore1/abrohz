@@ -76,8 +76,11 @@ export default function Page() {
                     <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
                       <span className="text-xs sm:text-sm">Upload your DNA data to get started with personalized genetic insights</span>
                       <Button size="sm" className="text-xs" onClick={() => {
-                        const uploadSection = document.getElementById('dna-upload-section');
-                        uploadSection?.scrollIntoView({ behavior: 'smooth' });
+                        setActiveTab("upload");
+                        setTimeout(() => {
+                          const uploadSection = document.getElementById('dna-upload-section');
+                          uploadSection?.scrollIntoView({ behavior: 'smooth' });
+                        }, 100);
                       }}>
                         <Upload className="h-3 w-3 mr-1" />
                         Upload Now
