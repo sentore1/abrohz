@@ -820,6 +820,10 @@ export default function DnaResults() {
                     const rawResults = dnaData?.results;
                     if (!rawResults) return "0 variants analyzed";
 
+                    // Use batch_info for total (actual count from file)
+                    const totalFromFile = rawResults.batch_info?.total_variants || 0;
+                    
+                    // Count significant variants kept after filtering
                     const totalVariants =
                       Object.keys(rawResults.health_insights || {}).length +
                       Object.keys(rawResults.fitness_recommendations || {})
@@ -833,6 +837,10 @@ export default function DnaResults() {
                       Object.keys(rawResults.longevity_aging || {}).length +
                       Object.keys(rawResults.food_sensitivities || {}).length;
 
+                    if (totalFromFile > 0) {
+                      return `${totalFromFile.toLocaleString()} variants analyzed (${totalVariants.toLocaleString()} significant)`;
+                    }
+                    
                     return `${totalVariants} variants analyzed`;
                   })()}
                 </span>

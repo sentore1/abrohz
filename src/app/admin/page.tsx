@@ -1,10 +1,20 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { AdminService } from "@/lib/admin";
+import { AdminService, SUPERADMIN_EMAIL } from "@/lib/admin";
 import { Users, Activity, TrendingUp, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function AdminDashboard() {
+  // ── Auth guard — superadmin only ──────────────────────────
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user || user.email?.toLowerCase() !== SUPERADMIN_EMAIL.toLowerCase()) {
+    redirect("/dashboard");
+  }
+  // ─────────────────────────────────────────────────────────
   const users = await AdminService.getAllUsers();
   const trafficStats = await AdminService.getTrafficStats(30);
 

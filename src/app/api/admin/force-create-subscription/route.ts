@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { polarService } from '@/lib/polar';
+import { SUPERADMIN_EMAIL } from '@/lib/admin';
 
 /**
  * Force create subscription directly in database
@@ -9,6 +10,13 @@ import { polarService } from '@/lib/polar';
  */
 export async function POST(request: NextRequest) {
   try {
+    // ── Superadmin guard ────────────────────────────────────
+    const supabase = await createClient();
+    const { data: { user: caller } } = await supabase.auth.getUser();
+    if (!caller || caller.email?.toLowerCase() !== SUPERADMIN_EMAIL.toLowerCase()) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+    // ───────────────────────────────────────────────────────
     const { email } = await request.json();
 
     if (!email) {
@@ -17,8 +25,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    const supabase = await createClient();
 
     // Find user
     const { data: users } = await supabase
@@ -34,7 +40,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const user = users[0];
+    const targetUser = users[0];
 
     // Fetch subscriptions from Polar
     const subscriptions = await polarService.listSubscriptions();
@@ -68,7 +74,7 @@ export async function POST(request: NextRequest) {
 
     // Direct insert
     const subscriptionData = {
-      user_id: user.user_id,
+      user_id: targetUser.user_id,
       stripe_id: userSub.id,
       customer_id: userSub.customer?.id || userSub.customerId,
       price_id: userSub.price?.id || userSub.priceId,

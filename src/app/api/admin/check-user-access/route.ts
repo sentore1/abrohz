@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { SUPERADMIN_EMAIL } from '@/lib/admin';
 
 /**
  * Admin endpoint to check a user's subscription and feature access
@@ -8,6 +9,14 @@ import { createClient } from '@/lib/supabase/server';
  */
 export async function POST(request: NextRequest) {
   try {
+    // ── Superadmin guard ────────────────────────────────────
+    const supabase = await createClient();
+    const { data: { user: caller } } = await supabase.auth.getUser();
+    if (!caller || caller.email?.toLowerCase() !== SUPERADMIN_EMAIL.toLowerCase()) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+    // ───────────────────────────────────────────────────────
+
     const { email } = await request.json();
 
     if (!email) {
@@ -16,8 +25,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    const supabase = await createClient();
 
     // Find user by email
     const { data: users } = await supabase

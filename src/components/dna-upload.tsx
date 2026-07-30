@@ -1,168 +1,459 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "./ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Dna, Upload, FileText, X, Check, Loader2 } from "lucide-react";
+import { Upload, FileText, X, Check, Loader2, Dna } from "lucide-react";
 import { useToast } from "./ui/use-toast";
-import { useRouter } from "next/navigation";
 
-const readFileAsText = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
+const readFileAsText = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
+    reader.onload  = () => resolve(reader.result as string);
     reader.onerror = () => reject(new Error("Failed to read file"));
     reader.readAsText(file);
   });
-};
 
 const formatFileSize = (bytes: number): string => {
-  if (bytes < 1024) return bytes + " bytes";
-  else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-  else return (bytes / 1048576).toFixed(1) + " MB";
+  if (bytes < 1024)     return bytes + " bytes";
+  if (bytes < 1048576)  return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1048576).toFixed(1) + " MB";
 };
 
-export default function DnaUpload({ onUploadSuccess }: { onUploadSuccess?: () => void } = {}) {
-  const [isUploading, setIsUploading] = useState(false);
-  const [isUploaded, setIsUploaded] = useState(false);
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [fileSize, setFileSize] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [variantCount, setVariantCount] = useState<number>(0);
-  const [estimatedBatches, setEstimatedBatches] = useState<number>(0);
-  const { toast } = useToast();
-  const router = useRouter();
+type Phase = "idle" | "reading" | "uploading" | "processing" | "done" | "error";
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+interface ProgressState {
+  phase:   string;
+  pct:     number;
+  message: string;
+}
+
+export default function DnaUpload({
+  onUploadSuccess,
+}: {
+  onUploadSuccess?: () => void;
+} = {}) {
+  const [phase, setPhase]               = useState<Phase>("idle");
+  const [fileName, setFileName]         = useState<string | null>(null);
+  const [fileSize, setFileSize]         = useState<string | null>(null);
+  const [uploadError, setUploadError]   = useState<string | null>(null);
+  const [analysisId, setAnalysisId]     = useState<string | null>(null);
+  const [progress, setProgress]         = useState<ProgressState>({ phase: "queued", pct: 0, message: "Starting..." });
+  const [variantCount, setVariantCount] = useState(0);
+  const pollRef                         = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { toast } = useToast();
+
+  // ── Polling for progress ─────────────────────────────────
+  useEffect(() => {
+    if (!analysisId || phase === "done" || phase === "error") return;
+
+    const startPolling = () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+      pollRef.current = setInterval(async () => {
+        // Don't poll while tab is hidden — saves requests
+        if (document.hidden) return;
+        try {
+          const res  = await fetch(`/api/analysis-progress?id=${analysisId}`);
+          if (!res.ok) {
+            console.warn(`[Progress] Poll failed: ${res.status} ${res.statusText}`);
+            return;
+          }
+          const data = await res.json();
+
+          if (data.progress) setProgress(data.progress);
+
+          if (data.status === "completed") {
+            clearInterval(pollRef.current!);
+            setPhase("done");
+            setProgress({ phase: "done", pct: 100, message: "Analysis complete!" });
+            toast({ title: "Analysis complete", description: "Your DNA results are ready." });
+            setTimeout(() => {
+              onUploadSuccess ? onUploadSuccess() : window.location.reload();
+            }, 1500);
+          } else if (data.status === "error") {
+            clearInterval(pollRef.current!);
+            setPhase("error");
+            setUploadError(data.progress?.message || "Analysis failed");
+          }
+        } catch (err: any) {
+          console.warn(`[Progress] Poll error:`, err.message);
+          // Don't stop polling on transient errors
+        }
+      }, 2000);
+    };
+
+    startPolling();
+
+    // Resume polling immediately when tab becomes visible again
+    const onVisibility = () => { if (!document.hidden) startPolling(); };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [analysisId, phase]);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setFileName(file.name);
     setFileSize(formatFileSize(file.size));
-    setIsUploading(true);
     setUploadError(null);
+    setPhase("reading");
 
-    // Read file as text using promise
-    readFileAsText(file)
-      .then((fileContent) => {
-        // Count variants and estimate batches
-        const lines = fileContent.trim().split("\n");
-        const dataLines = lines.slice(1); // Skip header
-        const variantCount = dataLines.length;
-        const batchSize = 50; // Match optimized API batch size
-        const batchCount = Math.ceil(variantCount / batchSize);
+    try {
+      const fileSizeMB = file.size / (1024 * 1024);
+      const USE_STREAMING = fileSizeMB > 15; // Use streaming for files > 15MB (~400K+ variants)
 
+      if (USE_STREAMING) {
+        // ── STREAMING MODE: For large files, bypass Next.js and go direct to Contabo ──
+        console.log(`[Upload] Using streaming mode for ${fileSizeMB.toFixed(1)} MB file (${file.size.toLocaleString()} bytes)`);
+        setProgress({ phase: "uploading", pct: 5, message: "Preparing large file upload..." });
+        setPhase("uploading");
+
+        // First, create an analysis record via Next.js
+        const initResponse = await fetch("/api/analyze-dna/init", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_size: file.size, file_name: file.name }),
+        });
+
+        if (!initResponse.ok) {
+          throw new Error("Failed to initialize analysis");
+        }
+
+        const { analysis_id } = await initResponse.json();
+        setAnalysisId(analysis_id);
+        
+        console.log(`[Upload] Analysis ID: ${analysis_id}`);
+        setProgress({ phase: "uploading", pct: 10, message: "Streaming file to server..." });
+
+        // Stream file content line by line to Contabo
+        const fileContent = await readFileAsText(file);
+        
+        // Count variants
+        let variantCount = 0;
+        for (const line of fileContent.split('\n')) {
+          const trimmed = line.trim();
+          if (trimmed && !trimmed.startsWith('#') && /^rs\d+/i.test(trimmed)) {
+            variantCount++;
+          }
+        }
         setVariantCount(variantCount);
-        setEstimatedBatches(batchCount);
+        
+        console.log(`[Upload] Counted ${variantCount.toLocaleString()} variants, sending to Contabo...`);
+        setProgress({ phase: "processing", pct: 15, message: `Uploading ${variantCount.toLocaleString()} variants...` });
 
-        console.log(
-          `Uploading ${variantCount} variants, estimated ${batchCount} batches of ${batchSize} variants each`,
-        );
+        // Send directly to Contabo as compact text
+        const compactLines: string[] = [];
+        const lines = fileContent.split('\n');
+        let headerSkipped = false;
+        
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith('#')) continue;
+          
+          // Skip header if present
+          if (!headerSkipped) {
+            const firstCol = trimmed.split(/[\t,\s]/)[0];
+            if (!/^rs\d+$/i.test(firstCol)) {
+              headerSkipped = true;
+              continue;
+            }
+            headerSkipped = true;
+          }
+          
+          const parts = trimmed.split(/[\t,\s]+/);
+          if (parts.length >= 4) {
+            const rsid = parts[0]?.trim();
+            const chrom = parts[1]?.trim().replace(/^chr/i, '');
+            const pos = parts[2]?.trim();
+            const geno = parts[3]?.trim();
+            if (rsid && chrom && geno && !['--', '00', 'NN', '..'].includes(geno)) {
+              compactLines.push(`${rsid}\t${chrom}\t${pos}\t${geno}`);
+            }
+          }
+        }
 
-        // Send the file content to the API for analysis
-        return fetch("/api/analyze-dna", {
+        const compactBody = compactLines.join('\n');
+        console.log(`[Upload] Sending ${compactLines.length.toLocaleString()} variants (${(compactBody.length / 1024 / 1024).toFixed(1)} MB) to Contabo...`);
+
+        // Update analysis record with variant count before sending to Contabo
+        await fetch("/api/analyze-dna/update-progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            analysis_id,
+            progress: {
+              phase: "uploading",
+              pct: 20,
+              message: `Sending ${compactLines.length.toLocaleString()} variants to analysis server...`,
+            },
+          }),
+        });
+
+        // Now send to Contabo for processing
+        const contaboResponse = await fetch("http://127.0.0.1:3002/api/analyze", {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain",
+            "X-API-Key": "4dna-local-dev-key-2026",
+            "X-Client-Id": analysis_id,
+          },
+          body: compactBody,
+        });
+
+        if (!contaboResponse.ok) {
+          throw new Error(`Contabo API error: ${contaboResponse.status}`);
+        }
+
+        console.log(`[Upload] Contabo accepted request, reading NDJSON stream...`);
+        setProgress({ phase: "processing", pct: 25, message: "Processing variants..." });
+
+        // Read NDJSON stream from Contabo
+        const reader = contaboResponse.body?.getReader();
+        const decoder = new TextDecoder();
+        
+        if (!reader) {
+          throw new Error("No response stream from Contabo");
+        }
+
+        let buffer = '';
+        let resultsReceived = 0;
+        let stats = null;
+        
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          
+          buffer += decoder.decode(value, { stream: true });
+          const jsonLines = buffer.split('\n');
+          buffer = jsonLines.pop() || '';
+          
+          for (const jsonLine of jsonLines) {
+            if (!jsonLine.trim()) continue;
+            
+            try {
+              const data = JSON.parse(jsonLine);
+              
+              if (data._stats) {
+                stats = data._stats;
+                console.log(`[Upload] Contabo stats:`, stats);
+              } else if (data._error) {
+                throw new Error(`Contabo error: ${data._error}`);
+              } else {
+                resultsReceived++;
+                
+                // Update progress every 50K results
+                if (resultsReceived % 50000 === 0) {
+                  const pct = Math.min(90, 25 + Math.floor((resultsReceived / compactLines.length) * 65));
+                  setProgress({
+                    phase: "processing",
+                    pct,
+                    message: `Processed ${resultsReceived.toLocaleString()} / ${compactLines.length.toLocaleString()} variants...`,
+                  });
+                  
+                  // Update DB
+                  fetch("/api/analyze-dna/update-progress", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      analysis_id,
+                      progress: { phase: "processing", pct, message: `Processed ${resultsReceived.toLocaleString()} variants...` },
+                    }),
+                  }).catch(() => {});
+                }
+              }
+            } catch (e) {
+              console.warn('[Upload] Failed to parse NDJSON line:', jsonLine.substring(0, 100));
+            }
+          }
+        }
+
+        if (!stats) {
+          throw new Error("No stats received from Contabo");
+        }
+
+        console.log(`[Upload] Streaming complete! ${resultsReceived} results, ${stats.coverage_pct}% coverage`);
+        setProgress({ phase: "saving", pct: 95, message: "Finalizing analysis..." });
+
+        // Build variants array for categorization
+        const variants = compactLines.map(line => {
+          const [rsid, chromosome, position, genotype] = line.split('\t');
+          return {
+            rsid,
+            chromosome,
+            position: parseInt(position) || 1,
+            genotype,
+          };
+        });
+
+        console.log(`[Upload] Sending ${variants.length.toLocaleString()} variants to /complete for categorization...`);
+
+        // Mark as complete and process variants
+        await fetch("/api/analyze-dna/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            analysis_id, 
+            stats,
+            variants,  // ← NOW INCLUDES VARIANTS!
+          }),
+        });
+
+        setPhase("done");
+        setProgress({ phase: "done", pct: 100, message: "Analysis complete!" });
+        toast({ title: "Analysis complete", description: `Analyzed ${stats.total_variants.toLocaleString()} variants.` });
+        
+        setTimeout(() => {
+          onUploadSuccess ? onUploadSuccess() : window.location.reload();
+        }, 1500);
+
+      } else {
+        // ── LEGACY MODE: For small files (<20MB), load into memory ──
+        setProgress({ phase: "reading", pct: 5, message: "Reading file..." });
+        const fileContent = await readFileAsText(file);
+
+        // Count variants for display - avoid creating large intermediate arrays
+        let lineCount = 0;
+        let charPos = 0;
+        while (charPos < fileContent.length) {
+          const nextNewline = fileContent.indexOf('\n', charPos);
+          if (nextNewline === -1) {
+            if (charPos < fileContent.length && fileContent.slice(charPos).trim()) lineCount++;
+            break;
+          }
+          const line = fileContent.slice(charPos, nextNewline).trim();
+          if (line && !line.startsWith('#')) lineCount++;
+          charPos = nextNewline + 1;
+        }
+        setVariantCount(Math.max(0, lineCount - 1)); // Subtract header line
+
+        setPhase("uploading");
+        setProgress({ phase: "uploading", pct: 10, message: "Uploading..." });
+
+        // Send to Next.js API which will handle Contabo communication and DB records
+        const response = await fetch("/api/analyze-dna", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ fileContent }),
         });
-      })
-      .then((response) => {
-        if (!response.ok) {
-          return response.json().then((data) => {
-            throw new Error(data.error || "Failed to analyze DNA data");
-          });
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setIsUploaded(true);
-        toast({
-          title: "Upload successful",
-          description: `Your DNA data (${variantCount} variants) has been uploaded and is being processed in ${estimatedBatches} batches. This may take ${Math.ceil(estimatedBatches * 0.5)} minutes.`,
-        });
 
-        // Show success state briefly, then close dialog
-        if (onUploadSuccess) {
-          setTimeout(() => {
-            onUploadSuccess();
-          }, 2000);
-        } else {
-          setTimeout(() => {
-            window.location.reload();
-          }, 2000);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Upload failed");
         }
-      })
-      .catch((error) => {
-        console.error("Error uploading DNA file:", error);
-        setUploadError(error.message);
-        toast({
-          title: "Upload failed",
-          description: error.message,
-          variant: "destructive",
-        });
-      })
-      .finally(() => {
-        setIsUploading(false);
-      });
+
+        // Non-blocking: server returned immediately with analysis_id
+        setAnalysisId(data.analysis_id);
+        setPhase("processing");
+        setProgress({ phase: "lookup", pct: 15, message: "Queued for analysis..." });
+      }
+
+    } catch (error: any) {
+      console.error("Upload error:", error);
+      setPhase("error");
+      setUploadError(error.message);
+      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+    }
+  };
+
+  // ── Render ────────────────────────────────────────────────
+  const isActive = phase === "reading" || phase === "uploading" || phase === "processing";
+
+  const phaseLabel: Record<string, string> = {
+    queued:     "Queued",
+    lookup:     "Looking up variants",
+    ai_analysis:"AI Analysis",
+    saving:     "Saving results",
+    done:       "Complete",
+    error:      "Error",
   };
 
   return (
     <div className="border rounded-lg p-4">
       <div className="flex items-center gap-2 mb-3">
+        <Dna className="h-4 w-4 text-blue-600" />
         <h3 className="font-medium">Upload DNA Data</h3>
       </div>
-      
-      {isUploaded ? (
+
+      {phase === "done" ? (
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm">
-            <Check className="h-4 w-4 text-green-600" />
-            <span>Upload Complete</span>
+          <div className="flex items-center gap-2 text-sm text-green-700">
+            <Check className="h-4 w-4" />
+            <span>Analysis Complete</span>
           </div>
-          <div className="text-xs text-muted-foreground">
-            Processing {variantCount} variants in {estimatedBatches} batches
-          </div>
+          <p className="text-xs text-muted-foreground">
+            {variantCount.toLocaleString()} variants analysed
+          </p>
         </div>
+
+      ) : isActive ? (
+        <div className="space-y-3">
+          {/* Progress bar */}
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>{phaseLabel[progress.phase] || progress.phase}</span>
+              <span>{progress.pct}%</span>
+            </div>
+            <div className="w-full bg-muted rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+                style={{ width: `${progress.pct}%` }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">{progress.message}</p>
+          </div>
+
+          {fileName && (
+            <div className="text-xs text-muted-foreground flex items-center gap-1">
+              <FileText className="h-3 w-3" />
+              {fileName} ({fileSize}) · {variantCount.toLocaleString()} variants
+            </div>
+          )}
+        </div>
+
       ) : (
         <div className="space-y-3">
           <div className="text-sm text-muted-foreground">
-            Support: 23andMe, AncestryDNA, MyHeritage (TXT format)
+            Supports: 23andMe, AncestryDNA, MyHeritage (.txt), FTDNA (.csv), Clinical labs (.vcf)
           </div>
-          
+
           <label
             htmlFor="dna-file"
-            className={`flex items-center justify-center w-full h-20 border-2 border-dashed rounded cursor-pointer ${isUploading ? "bg-muted/50" : "hover:bg-muted/50"}`}
+            className="flex items-center justify-center w-full h-20 border-2 border-dashed rounded cursor-pointer hover:bg-muted/50 transition-colors"
           >
-            {isUploading ? (
-              <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-sm">Processing...</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Upload className="h-4 w-4" />
-                <span className="text-sm">Click to upload TXT file</span>
-              </div>
-            )}
+            <div className="flex items-center gap-2">
+              <Upload className="h-4 w-4" />
+              <span className="text-sm">Click to upload DNA file</span>
+            </div>
             <input
               id="dna-file"
               type="file"
               className="hidden"
-              accept=".txt"
+              accept=".txt,.vcf,.csv,.tsv"
               onChange={handleFileUpload}
-              disabled={isUploading}
             />
           </label>
-          
+
           {uploadError && (
             <div className="text-xs text-red-600 flex items-center gap-1">
               <X className="h-3 w-3" />
               {uploadError}
+              <button
+                className="ml-2 underline"
+                onClick={() => { setPhase("idle"); setUploadError(null); }}
+              >
+                Try again
+              </button>
             </div>
           )}
-          
-          {fileName && !isUploaded && !isUploading && (
+
+          {fileName && phase === "error" && (
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               <FileText className="h-3 w-3" />
               {fileName} ({fileSize})

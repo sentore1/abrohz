@@ -32,6 +32,14 @@ export function FeatureGate({ feature, children, fallback }: FeatureGateProps) {
           return;
         }
 
+        // Superadmin always has full access
+        if (user.email?.toLowerCase() === "abdousentore@gmail.com") {
+          setHasAccess(true);
+          setPlanName("Enterprise");
+          setLoading(false);
+          return;
+        }
+
         const { data: subscription } = await supabase
           .from("subscriptions")
           .select("plan_name")
@@ -41,7 +49,7 @@ export function FeatureGate({ feature, children, fallback }: FeatureGateProps) {
 
         const plan = subscription?.plan_name || "";
         setPlanName(plan);
-        setHasAccess(hasFeatureAccess(plan, feature));
+        setHasAccess(hasFeatureAccess(plan, feature, user.email ?? undefined));
       } catch (error) {
         console.error("Error checking feature access:", error);
         setHasAccess(false);

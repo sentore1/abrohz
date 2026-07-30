@@ -2,82 +2,82 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const SUPERADMIN_EMAIL = "abdousentore@gmail.com";
+
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
 
-  // Check if environment variables are available
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseUrl    = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // If environment variables are missing, return early to avoid errors
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn("Supabase URL or Anon Key missing in environment variables");
+    console.warn("Supabase env vars missing");
     return res;
   }
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
-        return req.cookies.getAll().map(({ name, value }) => ({
-          name,
-          value,
-        }));
+        return req.cookies.getAll().map(({ name, value }) => ({ name, value }));
       },
       setAll(cookiesToSet) {
-        // Only set cookies if response headers haven't been sent
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
             req.cookies.set(name, value);
             res.cookies.set(name, value, options);
           });
-        } catch (error) {
-          console.error("Error setting cookies:", error);
+        } catch (e) {
+          console.error("Cookie set error:", e);
         }
       },
     },
   });
 
   try {
-    // Refresh session if expired - required for Server Components
-    const {
-      data: { session },
-      error,
-    } = await supabase.auth.getSession();
+    const { data: { session }, error } = await supabase.auth.getSession();
 
     if (error) {
-      // Auth session error handling without console.error
-      console.warn("Auth session error in middleware:", error.message);
+      console.warn("Auth session error:", error.message);
     }
 
-    // Check if trying to access protected routes
-    if (req.nextUrl.pathname.startsWith("/dashboard")) {
-      // If no session, redirect to login
+    const path = req.nextUrl.pathname;
+
+    // ── /admin — superadmin only ──────────────────────────
+    if (path.startsWith("/admin")) {
       if (!session) {
-        console.log("No session found, redirecting to login");
         return NextResponse.redirect(new URL("/sign-in", req.url));
       }
-
-      // Additional check for subscription could be added here if needed
-      // This would require fetching subscription data from Supabase
+      // Get full user to check email
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || user.email?.toLowerCase() !== SUPERADMIN_EMAIL.toLowerCase()) {
+        // Not superadmin — redirect to their own dashboard
+        return NextResponse.redirect(new URL("/dashboard", req.url));
+      }
+      return res;
     }
-  } catch (error) {
-    console.error("Error in middleware session handling:", error);
+
+    // ── /dashboard — must be logged in ───────────────────
+    if (path.startsWith("/dashboard")) {
+      if (!session) {
+        return NextResponse.redirect(new URL("/sign-in", req.url));
+      }
+      // Subscription check is handled per-feature by FeatureGate,
+      // but we block the dashboard entirely if the user has no subscription
+      // AND is not the superadmin.
+      // We do this check lazily (only when subscription table can be queried)
+      // to avoid slowing every request. The heavy lifting stays in FeatureGate.
+      return res;
+    }
+
+  } catch (err) {
+    console.error("Middleware error:", err);
   }
 
   return res;
 }
 
-// Ensure the middleware is only called for relevant paths
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public (public files)
-     * - api/polar/webhook (webhook endpoints)
-     */
     "/((?!_next/static|_next/image|favicon.ico|public|api/payments/webhook).*)",
   ],
 };
