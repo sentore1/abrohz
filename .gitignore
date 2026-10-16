@@ -50,3 +50,9 @@ node_modules/
 .git
 
 .github/
+
+# Large data and build files
+contabo-api/data/variant_summary.txt.gz
+contabo-api/dna-parser/target/
+test-dna-1000000-variants.txt
+test-files/synthetic-1000k-variants.txt
