@@ -15,6 +15,7 @@ import {
   HelpCircleIcon,
   LayoutDashboardIcon,
   ListIcon,
+  MessageCircleIcon,
   PlayIcon,
   SearchIcon,
   SettingsIcon,
@@ -55,6 +56,11 @@ const data = {
       title: "DNA Results",
       url: "/dashboard/results",
       icon: FileTextIcon,
+    },
+    {
+      title: "Chat with DNA",
+      url: "/dashboard/chat",
+      icon: MessageCircleIcon,
     },
     {
       title: "Genetic Map",

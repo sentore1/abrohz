@@ -105,8 +105,7 @@ export function NavMain({
           <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <DnaIcon className="h-5 w-5" />
+                <DialogTitle>
                   New DNA Analysis
                 </DialogTitle>
               </DialogHeader>

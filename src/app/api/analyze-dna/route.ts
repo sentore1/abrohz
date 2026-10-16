@@ -796,11 +796,11 @@ function parseDnaFile(fileContent: string): {
 
   const findCol = (names: string[]) => {
     for (const name of names) {
-      const i = header.findIndex((c) => c.toLowerCase().trim() === name.toLowerCase());
+      const i = header.findIndex((c) => c && c.toLowerCase().trim() === name.toLowerCase());
       if (i !== -1) return i;
     }
     for (const name of names) {
-      const i = header.findIndex((c) => c.toLowerCase().trim().includes(name.toLowerCase()));
+      const i = header.findIndex((c) => c && c.toLowerCase().trim().includes(name.toLowerCase()));
       if (i !== -1) return i;
     }
     return -1;

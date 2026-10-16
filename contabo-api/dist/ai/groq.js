@@ -33,11 +33,19 @@ async function analyzeNovelVariants(variants, useQualityModel = false) {
     const variantLines = variants
         .map(v => `${v.rsid}|${v.chromosome}|${v.position}|${v.genotype}`)
         .join('\n');
-    const prompt = `DNA variant analysis. Return JSON array only, no explanation.
-Format per item: {"rsid":"","gene":"","risk_level":"low|medium|high|unknown","clinical_significance":"","health_impact":"","categories":[],"drug_response":"","confidence":"low|medium|high"}
+    const prompt = `Analyze DNA variants and return JSON array. For each variant, research its clinical significance, associated gene, and health implications.
 
-Variants (rsid|chrom|pos|genotype):
-${variantLines}`;
+Return format:
+{"variants": [
+  {"rsid":"rs123","gene":"GENE_NAME","risk_level":"low|medium|high|unknown","clinical_significance":"benign|pathogenic|uncertain|not_found","health_impact":"brief description","categories":["category1"],"drug_response":"if applicable","confidence":"low|medium|high"}
+]}
+
+If a variant is not documented in scientific literature, use: "clinical_significance":"not_found", "health_impact":"No documented clinical significance in literature"
+
+Variants (rsid|chromosome|position|genotype):
+${variantLines}
+
+Return valid JSON only, no markdown or explanations.`;
     try {
         const response = await fetch(GROQ_API_URL, {
             method: 'POST',
@@ -69,26 +77,55 @@ ${variantLines}`;
             console.error('Failed to parse Groq response:', content.substring(0, 200));
             return [];
         }
+        console.log('[Groq] Raw response:', JSON.stringify(parsed).substring(0, 500));
         // Handle both array and object with array inside
         const items = Array.isArray(parsed)
             ? parsed
             : parsed.variants || parsed.results || Object.values(parsed);
-        const results = items.map((item) => ({
-            rsid: item.rsid || '',
-            gene: item.gene || undefined,
-            risk_level: item.risk_level || 'unknown',
-            clinical_significance: item.clinical_significance || 'Not determined',
-            health_impact: item.health_impact || 'No significant impact identified',
-            categories: Array.isArray(item.categories) ? item.categories : [],
-            drug_response: item.drug_response || undefined,
-            confidence: item.confidence || 'low',
-            source: 'groq_ai',
-            model,
-            tokens_used: Math.round(tokensUsed / variants.length),
-        }));
+        console.log(`[Groq] Extracted ${items.length} items from response`);
+        const results = items.map((item) => {
+            const clinical_sig = item.clinical_significance || 'Not determined';
+            const health_impact = item.health_impact || 'No significant impact identified';
+            // Handle variants not found in literature
+            const isUnknown = clinical_sig === 'unknown' || clinical_sig === 'not_found' ||
+                (clinical_sig === 'Not determined' && health_impact === 'unknown');
+            return {
+                rsid: item.rsid || '',
+                gene: item.gene || undefined,
+                risk_level: item.risk_level || 'unknown',
+                clinical_significance: isUnknown ? 'No data available' : clinical_sig,
+                health_impact: isUnknown ? 'This variant is not documented in current scientific literature' : health_impact,
+                categories: Array.isArray(item.categories) ? item.categories : [],
+                drug_response: item.drug_response || undefined,
+                confidence: item.confidence || 'low',
+                source: 'groq_ai',
+                model,
+                tokens_used: Math.round(tokensUsed / variants.length),
+            };
+        });
+        // Create a map of returned results by rsid
+        const resultMap = new Map(results.map(r => [r.rsid.toLowerCase(), r]));
+        // Ensure all input variants have a result
+        const completeResults = variants.map(v => {
+            const existing = resultMap.get(v.rsid.toLowerCase());
+            if (existing)
+                return existing;
+            // If Groq didn't return this variant, create a fallback
+            console.warn(`[Groq] Missing result for ${v.rsid}, using fallback`);
+            return {
+                rsid: v.rsid,
+                risk_level: 'unknown',
+                clinical_significance: 'Analysis unavailable',
+                health_impact: 'AI analysis did not return data for this variant',
+                categories: [],
+                confidence: 'low',
+                source: 'groq_ai',
+                model,
+            };
+        });
         console.log(`[Groq] Analyzed ${variants.length} novel variants` +
             ` using ${model} (${tokensUsed} tokens)`);
-        return results;
+        return completeResults;
     }
     catch (err) {
         console.error('[Groq] Analysis failed:', err.message);

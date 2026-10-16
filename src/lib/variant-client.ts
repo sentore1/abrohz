@@ -352,14 +352,78 @@ export function contaboResultsToAnalysisFormat(
 
   for (const v of results) {
     const rsid     = v.rsid;
+    if (!rsid) continue; // Skip results without rsid (like error objects)
+    
+    // Skip variants with "Analysis unavailable" or "No data available" - no meaningful data to show
+    if (v.clinical_significance === 'Analysis unavailable' || 
+        v.clinical_significance === 'No data available' ||
+        v.clinical_significance === 'unknown' ||
+        v.clinical_significance === 'not_found' ||
+        (v as any).health_impact === 'Could not analyze this variant at this time' ||
+        (v as any).health_impact === 'AI analysis did not return data for this variant' ||
+        (v as any).health_impact === 'This variant is not documented in current scientific literature' ||
+        (v as any).health_impact === 'No documented clinical significance in literature' ||
+        (v as any).health_impact === 'unknown') {
+      console.log(`[categorizeVariants] Skipping ${rsid}: ${v.clinical_significance || (v as any).health_impact}`);
+      continue;
+    }
+    
     const genotype = userGenotypes[rsid.toLowerCase()] || userGenotypes[rsid] || '??';
     const gene     = v.gene_symbol?.toUpperCase() || '';
 
     // Build the base variant object
+    // Filter out meaningless condition values from ClinVar
+    const filterCondition = (condition: string): string | null => {
+      if (!condition) return null;
+      
+      // Split by pipe and filter out non-informative values
+      const parts = condition.split('|')
+        .map(c => c.trim())
+        .filter(c => {
+          const lower = c.toLowerCase();
+          return c.length > 0 
+            && !lower.includes('not provided')
+            && !lower.includes('not specified')
+            && !lower.includes('not included')
+            && lower !== 'unknown'
+            && lower !== 'na'
+            && lower !== 'n/a';
+        });
+      
+      // Return the first meaningful condition, or null if none
+      return parts.length > 0 ? parts[0] : null;
+    };
+    
+    // Also filter clinical significance
+    const filterClinicalSig = (sig: string): string => {
+      if (!sig) return 'Unknown significance';
+      const lower = sig.toLowerCase();
+      if (lower.includes('not provided') || lower.includes('not specified')) {
+        return 'Unknown significance';
+      }
+      return sig;
+    };
+    
+    const meaningfulCondition = v.primary_condition ? filterCondition(v.primary_condition) : null;
+    const cleanClinicalSig = filterClinicalSig(v.clinical_significance ?? '');
+    
+    // Build insight - skip if clinical significance indicates no data
+    const hasNoData = !cleanClinicalSig || 
+                      cleanClinicalSig.toLowerCase().includes('unknown') ||
+                      cleanClinicalSig.toLowerCase().includes('not provided') ||
+                      cleanClinicalSig.toLowerCase().includes('no data') ||
+                      cleanClinicalSig.toLowerCase().includes('not_found');
+    
+    // Skip this variant entirely if we have no meaningful insight to show
+    if (hasNoData && !v.ai_summary && !meaningfulCondition) {
+      console.log(`[categorizeVariants] Skipping ${rsid}: No meaningful data (${cleanClinicalSig})`);
+      continue;
+    }
+    
     const insight = v.ai_summary
-      || (v.primary_condition
-        ? `This variant in ${v.gene_symbol || rsid} is associated with ${v.primary_condition}.`
-        : `${v.clinical_significance || 'Unknown significance'} variant${gene ? ' in ' + gene : ''}.`);
+      || (meaningfulCondition
+        ? `This variant in ${v.gene_symbol || rsid} is associated with ${meaningfulCondition}.`
+        : `${cleanClinicalSig} variant${gene ? ' in ' + gene : ''}.`);
 
     const base = {
       genotype,
@@ -367,11 +431,11 @@ export function contaboResultsToAnalysisFormat(
       // Normalise risk_level to lowercase — DB/Groq return mixed casing
       risk_level:           (v.risk_level || 'unknown').toLowerCase().replace('moderate','medium') as 'high'|'medium'|'low'|'neutral'|'unknown',
       confidence:           'high' as const,
-      clinical_significance:v.clinical_significance || 'Unknown',
+      clinical_significance:cleanClinicalSig,
       evidence_level:       'strong' as const,
       source:               v.data_source || v.source || 'database',
       insight,
-      related_conditions:   v.primary_condition ? [v.primary_condition] : [],
+      related_conditions:   meaningfulCondition ? [meaningfulCondition] : [],
       allele_frequency:     v.allele_frequency,
     };
 

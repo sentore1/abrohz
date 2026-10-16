@@ -87,19 +87,58 @@ router.post('/', async (req, res) => {
         // PARALLEL PROCESSING: Process multiple chunks simultaneously
         // ──────────────────────────────────────────────────────────────────────
         // ⚡ OPTIMIZED: Use ClickHouse + Parallel Processing (10-20x faster!)
+        // Falls back to PostgreSQL if ClickHouse is unavailable
         // ──────────────────────────────────────────────────────────────────────
-        console.log(`[Analyze] Using ClickHouse + Parallel Processing for ${nums.length.toLocaleString()} variants`);
         const foundSet = new Set();
-        // Use parallel processor with ClickHouse queries
-        // Smaller batches to avoid "Field value too long" error
-        const results = await (0, parallel_processor_1.processInParallelAuto)(nums, 10000, // 10K variants per batch (reduced from 50K)
-        async (batch) => {
-            const rows = await (0, clickhouse_1.queryVariantsBatch)(batch);
-            return rows;
-        }, true // Show progress
-        );
-        // Flatten results
-        const allRows = results.flat();
+        let allRows = [];
+        try {
+            console.log(`[Analyze] Attempting ClickHouse query for ${nums.length.toLocaleString()} variants`);
+            // Use parallel processor with ClickHouse queries
+            // Smaller batches to avoid "Field value too long" error
+            const results = await (0, parallel_processor_1.processInParallelAuto)(nums, 10000, // 10K variants per batch (reduced from 50K)
+            async (batch) => {
+                const rows = await (0, clickhouse_1.queryVariantsBatch)(batch);
+                return rows;
+            }, true // Show progress
+            );
+            // Flatten results
+            allRows = results.flat();
+            console.log(`[Analyze] ClickHouse found ${allRows.length.toLocaleString()} variants`);
+        }
+        catch (clickhouseError) {
+            console.error(`[Analyze] ClickHouse error: ${clickhouseError.message}`);
+            console.log(`[Analyze] Falling back to PostgreSQL for ${nums.length.toLocaleString()} variants`);
+            // Fallback to PostgreSQL with parallel processing
+            const results = await (0, parallel_processor_1.processInParallelAuto)(nums, 5000, // 5K variants per batch for PostgreSQL
+            async (batch) => {
+                // Convert BigInt array to PostgreSQL array format
+                const numStrings = batch.map(n => n.toString());
+                const placeholders = numStrings.map((_, i) => `$${i + 1}`).join(',');
+                const pgQuery = `
+            SELECT 
+              'rs' || rsid_num AS rsid,
+              chromosome,
+              position,
+              ref_allele,
+              alt_allele,
+              gene_symbol,
+              clinical_significance,
+              risk_level,
+              primary_condition,
+              allele_frequency,
+              drug_response,
+              ai_summary,
+              ai_categories
+            FROM variant_lookup
+            WHERE rsid_num = ANY($1::bigint[])
+          `;
+                const rows = await (0, postgres_1.query)(pgQuery, [numStrings]);
+                return rows;
+            }, true // Show progress
+            );
+            allRows = results.flat();
+            console.log(`[Analyze] PostgreSQL found ${allRows.length.toLocaleString()} variants`);
+        }
         console.log(`[Analyze] Found in DB: ${allRows.length.toLocaleString()}, Novel: ${nums.length - allRows.length}`);
         // Track found variants and stream results in BATCHES (much faster!)
         let foundCount = 0;
