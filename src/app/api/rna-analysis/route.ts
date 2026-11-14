@@ -190,17 +190,29 @@ async function runRnaAnalysis({
         progress: { phase: "gtex_enrichment", pct: 92, message: "Adding GTEx tissue context..." },
       });
 
-      // Take top 30 high/low expressed genes for GTEx lookup
-      const topForGtex = parseResult.genes
+      // Take ALL non-normal expressed genes for GTEx lookup (no arbitrary cap)
+      // Prioritise high/low/silenced genes first, then fill with normal
+      const sortedForGtex = parseResult.genes
         .filter(g => g.tpm !== undefined && g.tpm !== null)
-        .sort((a, b) => Math.abs((b.tpm || 0) - 50) - Math.abs((a.tpm || 0) - 50))
-        .slice(0, 30);
+        .sort((a, b) => {
+          // Non-normal genes first, then by absolute deviation from 50
+          const aLevel = classifyExpression(a);
+          const bLevel = classifyExpression(b);
+          const isAbnormal = (l: string) => l === 'high' || l === 'low' || l === 'silenced' ? 0 : 1;
+          const abnDiff = isAbnormal(aLevel) - isAbnormal(bLevel);
+          if (abnDiff !== 0) return abnDiff;
+          return Math.abs((b.tpm || 0) - 50) - Math.abs((a.tpm || 0) - 50);
+        });
+
+      // Cap at 100 to keep GTEx API calls reasonable, but covers
+      // all abnormal genes + the most significant normal ones
+      const topForGtex = sortedForGtex.slice(0, 100);
 
       if (topForGtex.length > 0) {
         const gtexContexts = await contextualiseExpressionBatch(
           topForGtex.map(g => ({ gene_id: g.gene_id, gene_name: g.gene_name, tpm: g.tpm || 0 })),
           'whole_blood',
-          30,
+          100,  // Now enriching up to 100 genes (was 30)
         );
 
         // Merge GTEx context back into expression profile

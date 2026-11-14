@@ -33,6 +33,7 @@ import {
 import CdssAlerts from "@/components/cdss-alerts";
 import TherapyMatches from "@/components/therapy-matches";
 import MedicationDdiPanel from "@/components/medication-ddi-panel";
+import AncestryContext from "@/components/ancestry-context";
 import AnimatedSpinner from "@/components/animated-spinner";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -1832,6 +1833,7 @@ export default function DnaResults() {
             {/* ── NEW: PGx Drug Safety Alerts ─────────────────── */}
             <TabsContent value="pgx" className="space-y-4">
               <FeatureGate feature="cdss_basic">
+                <AncestryContext />
                 <CdssAlerts />
               </FeatureGate>
             </TabsContent>

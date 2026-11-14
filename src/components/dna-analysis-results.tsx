@@ -147,6 +147,9 @@ function SectionPanel({
   data?: SectionData;
   emptyMessage: string;
 }) {
+  const PAGE_SIZE = 50;
+  const [page, setPage] = useState(0);
+
   const entries = Object.entries(data || {}).filter(
     ([, v]) => v && typeof v === "object"
   );
@@ -162,17 +165,39 @@ function SectionPanel({
 
   // Sort: high risk first
   const order = { high: 0, medium: 1, low: 2, neutral: 3, unknown: 4 };
-  const sorted = entries.sort(
+  const sorted = [...entries].sort(
     ([, a], [, b]) =>
       (order[a.risk_level as keyof typeof order] ?? 4) -
       (order[b.risk_level as keyof typeof order] ?? 4)
   );
 
+  // Paginate — show (page+1)*PAGE_SIZE items
+  const visibleCount = (page + 1) * PAGE_SIZE;
+  const visible      = sorted.slice(0, visibleCount);
+  const hasMore      = sorted.length > visibleCount;
+  const remaining    = sorted.length - visibleCount;
+
   return (
     <div className="space-y-3">
-      {sorted.map(([rsid, variant]) => (
+      {visible.map(([rsid, variant]) => (
         <VariantCard key={rsid} rsid={rsid} data={variant} />
       ))}
+
+      {/* Load-more button */}
+      {hasMore && (
+        <div className="flex flex-col items-center gap-1 pt-2">
+          <button
+            onClick={() => setPage(p => p + 1)}
+            className="px-4 py-2 text-xs text-blue-600 border border-blue-200 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
+          >
+            Show {Math.min(PAGE_SIZE, remaining).toLocaleString()} more
+            &nbsp;({remaining.toLocaleString()} remaining)
+          </button>
+          <p className="text-[10px] text-muted-foreground">
+            Showing {visibleCount.toLocaleString()} of {sorted.length.toLocaleString()} variants
+          </p>
+        </div>
+      )}
     </div>
   );
 }

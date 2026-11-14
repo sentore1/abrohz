@@ -21,6 +21,8 @@ import { getAllCpicRecommendations, getActionableRecommendations, getPhenotype }
 import { matchTherapies } from "@/lib/cdss/therapy-matcher";
 import { generatePgxReport } from "@/lib/cdss/pgx-report-generator";
 import { enrichAnalysisSectionWithConfidence } from "@/lib/ai-confidence";
+import { enqueueAnalysis } from "@/lib/analysis-queue";
+import { findTrialsForAllMatches } from "@/lib/clinicaltrials-client";
 
 // App Router route segment config
 export const maxDuration = 300; // 5 minutes for large files (3B variants)
@@ -391,16 +393,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Return immediately — process in background ───────────
-    // We do NOT await this. The client polls GET for progress.
-    runAnalysis({
-      analysisId:         pendingAnalysis.id,
-      userId:             user.id,
-      originalGeneticData,
-      validVariants,
-      dataLinesCount,
-    }).catch((err) => {
-      console.error(`[Analysis ${pendingAnalysis.id}] Background error:`, err);
+    // ── Queue the analysis (tracked, retryable, crash-resistant) ──
+    enqueueAnalysis(user.id, 'dna', async () => {
+      await runAnalysis({
+        analysisId:         pendingAnalysis.id,
+        userId:             user.id,
+        originalGeneticData,
+        validVariants,
+        dataLinesCount,
+      });
     });
 
     return NextResponse.json({
@@ -679,6 +680,26 @@ async function runAnalysis({
           parpRationale:          therapy.parpRationale,
           summary:                therapy.summary,
         };
+
+        // ── Fetch and store clinical trials for FDA-approved therapy matches ──
+        try {
+          const fdaMatches = therapy.matches.filter(m => m.fdaApproved).slice(0, 5);
+          if (fdaMatches.length > 0) {
+            console.log(`[Analysis ${analysisId}] Fetching clinical trials for ${fdaMatches.length} FDA-approved matches...`);
+            const trials = await findTrialsForAllMatches(
+              fdaMatches.map(m => ({
+                gene:     m.gene,
+                therapy:  m.therapy,
+                indication: m.indication,
+              })),
+              3, // max 3 trials per match
+            );
+            cdssResults.clinical_trials = trials;
+            console.log(`[Analysis ${analysisId}] Clinical trials: ${Object.keys(trials).length} gene:drug pairs with trials`);
+          }
+        } catch (trialErr: any) {
+          console.warn(`[Analysis ${analysisId}] ClinicalTrials.gov fetch failed (non-fatal):`, trialErr.message);
+        }
 
         // Generate structured PGx report
         try {
