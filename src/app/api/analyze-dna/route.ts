@@ -15,10 +15,12 @@ import {
   updateAnalysis,
 } from "@/lib/analyses-client";
 import { parseWithRust, isRustParserAvailable } from "@/lib/rust-parser-client";
-import { buildGenotypeCalls } from "@/lib/cdss/pgx-genotype-mapper";
-import { runCdssEngine, getCriticalAlerts } from "@/lib/cdss/cdss-engine";
+import { buildGenotypeCalls, buildExtendedGenotypeCalls } from "@/lib/cdss/pgx-genotype-mapper";
+import { runFullCdss } from "@/lib/cdss/cdss-engine";
 import { getAllCpicRecommendations, getActionableRecommendations, getPhenotype } from "@/lib/cdss/cpic-engine";
 import { matchTherapies } from "@/lib/cdss/therapy-matcher";
+import { generatePgxReport } from "@/lib/cdss/pgx-report-generator";
+import { enrichAnalysisSectionWithConfidence } from "@/lib/ai-confidence";
 
 // App Router route segment config
 export const maxDuration = 300; // 5 minutes for large files (3B variants)
@@ -615,73 +617,106 @@ async function runAnalysis({
     const cdssResults: Record<string, any> = {};
 
     try {
-      // Build genotype calls from user's variants
+      // Build standard genotype calls (CYP2D6, CYP2C19, etc.)
       const genotypeCalls = buildGenotypeCalls(originalGeneticData);
 
-      if (genotypeCalls.length > 0) {
-        console.log(`[Analysis ${analysisId}] CDSS: ${genotypeCalls.length} genotype calls → running engines`);
+      // Build extended genotype calls (HLA-B, G6PD, NUDT15, CYP2B6, NAT2, F5, F2, etc.)
+      const extendedCalls = buildExtendedGenotypeCalls(
+        Object.fromEntries(
+          Object.entries(originalGeneticData).map(([rsid, v]) => [rsid, { genotype: v.genotype }])
+        )
+      );
 
-        // Run CDSS drug safety engine
-        const cdss = runCdssEngine(genotypeCalls);
+      const totalPgxGenes = genotypeCalls.length + extendedCalls.length;
+      console.log(`[Analysis ${analysisId}] PGx: ${genotypeCalls.length} standard + ${extendedCalls.length} extended gene calls`);
+
+      if (totalPgxGenes > 0) {
+        // Run all three engines in one call: standard CPIC + extended PGx + DDI
+        const fullCdss = runFullCdss(genotypeCalls, extendedCalls, []);
+
         cdssResults.cdss = {
-          alerts:          cdss.alerts,
-          interactions:    cdss.interactions,
-          contraindicatedDrugs: cdss.contraindicatedDrugs,
-          doseModifications: cdss.doseModifications,
-          summary:         cdss.summary,
-          highestSeverity: cdss.highestSeverity,
+          alerts:               fullCdss.combined.allAlerts,
+          interactions:         fullCdss.ddi.interactions,
+          contraindicatedDrugs: fullCdss.combined.allContraindicated,
+          doseModifications:    [
+            ...fullCdss.standard.doseModifications,
+            ...fullCdss.extended.doseModifications,
+          ],
+          summary:              fullCdss.combined.summary,
+          highestSeverity:      fullCdss.combined.highestSeverity,
         };
 
-        // Run CPIC recommendations
-        const cpicRecs = getAllCpicRecommendations(genotypeCalls);
         cdssResults.cpic = {
-          recommendations:   cpicRecs,
-          actionable:        getActionableRecommendations(genotypeCalls),
-          genotypeCalls:     genotypeCalls.map(c => ({
-            gene:       c.gene,
-            diplotype:  c.diplotype,
-            phenotype:  getPhenotype(c) || 'unknown',
+          recommendations:  getAllCpicRecommendations(genotypeCalls),
+          actionable:       getActionableRecommendations(genotypeCalls),
+          genotypeCalls:    genotypeCalls.map(c => ({
+            gene:      c.gene,
+            diplotype: c.diplotype,
+            phenotype: getPhenotype(c) || 'unknown',
           })),
+          extendedCalls: extendedCalls,
         };
 
-        console.log(`[Analysis ${analysisId}] CDSS: ${cdss.alerts.length} alerts, ${cpicRecs.length} CPIC recommendations`);
-
-        // Run therapy matching (for known cancer variants)
-        // Convert originalGeneticData to ParsedVariant-like objects for therapy matching
+        // Therapy matching
         const variantList = Object.entries(originalGeneticData).map(([rsid, v]) => ({
-          rsid:         rsid,
+          rsid,
           original_rsid: rsid,
-          chromosome:   v.chromosome,
-          position:     v.position,
-          genotype:     v.genotype,
-          ref_allele:   '',
-          alt_allele:   '',
-          filter:       'PASS',
-          qual:         null as any,
+          chromosome:    v.chromosome,
+          position:      v.position,
+          genotype:      v.genotype,
+          ref_allele:    '',
+          alt_allele:    '',
+          filter:        'PASS',
+          qual:          null as any,
         }));
 
         const therapy = matchTherapies(variantList as any);
-        if (therapy.matches.length > 0) {
-          cdssResults.therapy = {
-            matches:               therapy.matches,
-            immunotherapyEligible: therapy.immunotherapyEligible,
-            immunotherapyRationale:therapy.immunotherapyRationale,
-            parpInhibitorCandidate:therapy.parpInhibitorCandidate,
-            parpRationale:         therapy.parpRationale,
-            summary:               therapy.summary,
-          };
-          console.log(`[Analysis ${analysisId}] Therapy: ${therapy.matches.length} matches (${therapy.matches.filter(m => m.fdaApproved).length} FDA-approved)`);
+        cdssResults.therapy = {
+          matches:                therapy.matches,
+          immunotherapyEligible:  therapy.immunotherapyEligible,
+          immunotherapyRationale: therapy.immunotherapyRationale,
+          parpInhibitorCandidate: therapy.parpInhibitorCandidate,
+          parpRationale:          therapy.parpRationale,
+          summary:                therapy.summary,
+        };
+
+        // Generate structured PGx report
+        try {
+          const pgxReport = generatePgxReport({ standardCalls: genotypeCalls, extendedCalls });
+          cdssResults.pgx_report = pgxReport;
+        } catch (pgxErr: any) {
+          console.warn(`[Analysis ${analysisId}] PGx report generation failed (non-fatal):`, pgxErr.message);
         }
+
+        console.log(
+          `[Analysis ${analysisId}] CDSS: ${fullCdss.combined.allAlerts.length} alerts, ` +
+          `${fullCdss.ddi.interactions.length} DDIs, ` +
+          `${fullCdss.combined.allContraindicated.length} contraindications`
+        );
       } else {
-        console.log(`[Analysis ${analysisId}] CDSS: No pharmacogenomic variants detected in user data`);
+        console.log(`[Analysis ${analysisId}] CDSS: No pharmacogenomic variants detected`);
       }
     } catch (cdssErr: any) {
-      // Non-fatal — analysis still completes, just without CDSS
       console.warn(`[Analysis ${analysisId}] CDSS error (non-fatal):`, cdssErr.message);
     }
 
     // ── Step 4: Finalize and save ────────────────────────────
     await updateProgress("saving", 95, "Saving results...");
+
+    // Enrich key AI sections with confidence scores and evidence links
+    const sectionsToEnrich = [
+      'health_insights', 'drug_response', 'reproductive_health', 'longevity_aging',
+    ] as const;
+    for (const section of sectionsToEnrich) {
+      if (combinedResults[section] && typeof combinedResults[section] === 'object') {
+        try {
+          combinedResults[section] = enrichAnalysisSectionWithConfidence(
+            combinedResults[section],
+            'ai',
+          );
+        } catch { /* non-fatal */ }
+      }
+    }
 
     const batchInfo = {
       total_variants:     validVariants,

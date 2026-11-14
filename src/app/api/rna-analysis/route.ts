@@ -10,6 +10,8 @@
 import { createClient }       from "@/lib/supabase/server";
 import { NextResponse }       from "next/server";
 import { NextRequest }        from "next/server";
+import { contextualiseExpressionBatch } from "@/lib/gtex-client";
+import { buildEvidenceLinks }            from "@/lib/ai-confidence";
 import { getActiveAIProvider, callAI } from "@/lib/ai-provider";
 import { hasFeatureAccess }   from "@/utils/feature-access";
 import {
@@ -181,11 +183,59 @@ async function runRnaAnalysis({
       }
     }
 
-    // ── Step 7: Save results ─────────────────────────────────
+    // ── Step 7: Enrich top expressed genes with GTEx tissue context ──
+    // Non-fatal — analysis completes without GTEx if API unavailable
+    try {
+      await updateRnaAnalysis(analysisId, {
+        progress: { phase: "gtex_enrichment", pct: 92, message: "Adding GTEx tissue context..." },
+      });
+
+      // Take top 30 high/low expressed genes for GTEx lookup
+      const topForGtex = parseResult.genes
+        .filter(g => g.tpm !== undefined && g.tpm !== null)
+        .sort((a, b) => Math.abs((b.tpm || 0) - 50) - Math.abs((a.tpm || 0) - 50))
+        .slice(0, 30);
+
+      if (topForGtex.length > 0) {
+        const gtexContexts = await contextualiseExpressionBatch(
+          topForGtex.map(g => ({ gene_id: g.gene_id, gene_name: g.gene_name, tpm: g.tpm || 0 })),
+          'whole_blood',
+          30,
+        );
+
+        // Merge GTEx context back into expression profile
+        for (const ctx of gtexContexts) {
+          if (fullExpressionProfile[ctx.gene_id]) {
+            fullExpressionProfile[ctx.gene_id].gtex_context = {
+              fold_vs_normal:  ctx.fold_vs_normal,
+              context_level:   ctx.context_level,
+              interpretation:  ctx.interpretation,
+              gtex_median_tpm: ctx.gtex_median_tpm,
+              tissue:          ctx.tissue,
+            };
+          }
+        }
+
+        console.log(`[RNA ${analysisId}] GTEx: enriched ${gtexContexts.length} genes with tissue baselines`);
+      }
+    } catch (gtexErr: any) {
+      console.warn(`[RNA ${analysisId}] GTEx enrichment failed (non-fatal):`, gtexErr.message);
+    }
+
+    // ── Step 8: Add evidence links to health signals ──────────
+    try {
+      for (const [geneId, gene] of Object.entries(aiResults.health_signals)) {
+        const g = gene as any;
+        if (g && typeof g === 'object') {
+          g._evidenceLinks = buildEvidenceLinks(geneId, g.gene_name || geneId, undefined);
+        }
+      }
+    } catch { /* non-fatal */ }
+
+    // ── Step 9: Save results ──────────────────────────────────
     await updateRnaAnalysis(analysisId, {
       progress: { phase: "saving", pct: 95, message: "Saving results..." },
     });
-
     const finalResults = {
       summary,
       expression_profile:  fullExpressionProfile,

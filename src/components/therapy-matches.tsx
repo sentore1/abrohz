@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
 import {
   Dna,
   Target,
@@ -13,6 +14,7 @@ import {
   Loader2,
   Pill,
   Activity,
+  ExternalLink,
 } from "lucide-react";
 import AnimatedSpinner from "./animated-spinner";
 
@@ -100,6 +102,8 @@ export default function TherapyMatches() {
   const [data, setData] = useState<TherapyData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [trialsMap, setTrialsMap] = useState<Record<string, any[]>>({});
+  const [loadingTrials, setLoadingTrials] = useState(false);
 
   useEffect(() => {
     async function fetchTherapy() {
@@ -120,6 +124,24 @@ export default function TherapyMatches() {
     }
     fetchTherapy();
   }, []);
+
+  // Load clinical trials for FDA-approved matches
+  const loadTrials = async (matches: TherapyMatch[]) => {
+    setLoadingTrials(true);
+    const map: Record<string, any[]> = {};
+    const fdaMatches = matches.filter(m => m.fdaApproved).slice(0, 5);
+    for (const m of fdaMatches) {
+      try {
+        const res = await fetch(`/api/clinical-trials?gene=${encodeURIComponent(m.gene)}&drug=${encodeURIComponent(m.therapy)}`);
+        if (res.ok) {
+          const d = await res.json();
+          if (d.trials?.length > 0) map[`${m.gene}:${m.therapy}`] = d.trials;
+        }
+      } catch { /* non-fatal */ }
+    }
+    setTrialsMap(map);
+    setLoadingTrials(false);
+  };
 
   if (loading) {
     return (
@@ -196,13 +218,43 @@ export default function TherapyMatches() {
               <Target className="h-4 w-4 text-green-600" />
               FDA-Approved Targeted Therapies ({fdaMatches.length})
             </CardTitle>
-            <CardDescription className="text-xs">
-              Variants in your genetic profile match FDA-approved targeted treatments
+            <CardDescription className="text-xs flex items-center justify-between">
+              <span>Variants in your genetic profile match FDA-approved targeted treatments</span>
+              <Button size="sm" variant="outline" className="text-[10px] ml-2 shrink-0"
+                onClick={() => loadTrials(fdaMatches)} disabled={loadingTrials}>
+                {loadingTrials
+                  ? <><Loader2 className="h-3 w-3 mr-1 animate-spin" />Loading trials...</>
+                  : <><ExternalLink className="h-3 w-3 mr-1" />Find open trials</>}
+              </Button>
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {fdaMatches.map((match, i) => (
-              <TherapyCard key={i} match={match} />
+              <div key={i}>
+                <TherapyCard match={match} />
+                {/* Clinical trials for this match */}
+                {trialsMap[`${match.gene}:${match.therapy}`]?.length > 0 && (
+                  <div className="mt-2 ml-2 space-y-1.5">
+                    <p className="text-[10px] font-medium text-green-700 flex items-center gap-1">
+                      <ExternalLink className="h-2.5 w-2.5" />
+                      Open clinical trials:
+                    </p>
+                    {trialsMap[`${match.gene}:${match.therapy}`].map((trial: any, ti: number) => (
+                      <a key={ti} href={trial.url} target="_blank" rel="noopener noreferrer"
+                        className="flex items-start gap-2 p-2 rounded border border-green-100 bg-green-50 hover:bg-green-100 transition-colors">
+                        <ExternalLink className="h-3 w-3 text-green-600 mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-[10px] font-medium text-green-800">{trial.nctId} — {trial.phase}</p>
+                          <p className="text-[10px] text-green-700 leading-relaxed">{trial.title.substring(0, 100)}{trial.title.length > 100 ? '...' : ''}</p>
+                          {trial.locations.length > 0 && (
+                            <p className="text-[10px] text-muted-foreground mt-0.5">📍 {trial.locations.slice(0,3).join(', ')}</p>
+                          )}
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </CardContent>
         </Card>

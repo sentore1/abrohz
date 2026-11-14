@@ -30,6 +30,9 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import CdssAlerts from "@/components/cdss-alerts";
+import TherapyMatches from "@/components/therapy-matches";
+import MedicationDdiPanel from "@/components/medication-ddi-panel";
 import AnimatedSpinner from "@/components/animated-spinner";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -868,6 +871,11 @@ export default function DnaResults() {
                 <Button onMouseEnter={() => setActiveTab("environmental")} size="sm" variant={activeTab === "environmental" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Env</Button>
                 <Button onMouseEnter={() => setActiveTab("longevity")} size="sm" variant={activeTab === "longevity" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Longevity</Button>
                 <Button onMouseEnter={() => setActiveTab("food-sensitivities")} size="sm" variant={activeTab === "food-sensitivities" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Food</Button>
+              </ButtonGroup>
+              <ButtonGroup className="flex-wrap gap-1.5 sm:gap-2">
+                <Button onMouseEnter={() => setActiveTab("pgx")} size="sm" variant={activeTab === "pgx" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3 bg-purple-50 hover:bg-purple-100 border-purple-200 text-purple-800">💊 PGx</Button>
+                <Button onMouseEnter={() => setActiveTab("therapy")} size="sm" variant={activeTab === "therapy" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3 bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-800">🎯 Therapy</Button>
+                <Button onMouseEnter={() => setActiveTab("medications")} size="sm" variant={activeTab === "medications" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">💊 My Meds</Button>
               </ButtonGroup>
             </div>
 
@@ -1820,6 +1828,26 @@ export default function DnaResults() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* ── NEW: PGx Drug Safety Alerts ─────────────────── */}
+            <TabsContent value="pgx" className="space-y-4">
+              <FeatureGate feature="cdss_basic">
+                <CdssAlerts />
+              </FeatureGate>
+            </TabsContent>
+
+            {/* ── NEW: Targeted Therapy Matches ───────────────── */}
+            <TabsContent value="therapy" className="space-y-4">
+              <FeatureGate feature="therapy_matching">
+                <TherapyMatches />
+              </FeatureGate>
+            </TabsContent>
+
+            {/* ── NEW: My Medications DDI Panel ───────────────── */}
+            <TabsContent value="medications" className="space-y-4">
+              <MedicationDdiPanel />
+            </TabsContent>
+
           </Tabs>
     </div>
   );
