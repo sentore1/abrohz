@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { AdminService, SUPERADMIN_EMAIL } from "@/lib/admin";
-import { Users, Activity, TrendingUp, RefreshCw } from "lucide-react";
+import { Users, Activity, TrendingUp, RefreshCw, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -17,6 +17,7 @@ export default async function AdminDashboard() {
   // ─────────────────────────────────────────────────────────
   const users = await AdminService.getAllUsers();
   const trafficStats = await AdminService.getTrafficStats(30);
+  const rnaStats = await AdminService.getRnaStats();
 
   const activeSubscriptions = users.filter(
     (u) => u.subscription_status === "active"
@@ -79,6 +80,65 @@ export default async function AdminDashboard() {
               {trafficStats.uniqueVisitors}
             </div>
             <p className="text-xs text-muted-foreground">Last 30 days</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* RNA Analysis Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">RNA Analyses</CardTitle>
+            <FlaskConical className="h-4 w-4 text-purple-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-purple-700">{rnaStats.totalAnalyses}</div>
+            <p className="text-xs text-muted-foreground">
+              {rnaStats.processing} processing
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">RNA Completed</CardTitle>
+            <Activity className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{rnaStats.completed}</div>
+            <p className="text-xs text-muted-foreground">
+              Gene expression analyses done
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Genes Processed</CardTitle>
+            <TrendingUp className="h-4 w-4 text-blue-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {rnaStats.totalGenesProcessed.toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Total across all analyses
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              ClickHouse Variant DB
+            </CardTitle>
+            <FlaskConical className="h-4 w-4 text-indigo-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">2.6M+</div>
+            <p className="text-xs text-muted-foreground">
+              Variants indexed for lookup
+            </p>
           </CardContent>
         </Card>
       </div>

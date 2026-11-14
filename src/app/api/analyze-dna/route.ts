@@ -15,6 +15,10 @@ import {
   updateAnalysis,
 } from "@/lib/analyses-client";
 import { parseWithRust, isRustParserAvailable } from "@/lib/rust-parser-client";
+import { buildGenotypeCalls } from "@/lib/cdss/pgx-genotype-mapper";
+import { runCdssEngine, getCriticalAlerts } from "@/lib/cdss/cdss-engine";
+import { getAllCpicRecommendations, getActionableRecommendations, getPhenotype } from "@/lib/cdss/cpic-engine";
+import { matchTherapies } from "@/lib/cdss/therapy-matcher";
 
 // App Router route segment config
 export const maxDuration = 300; // 5 minutes for large files (3B variants)
@@ -605,7 +609,78 @@ async function runAnalysis({
       }
     }
 
-    // ── Step 3: Finalize and save ────────────────────────────
+    // ── Step 3: Run CDSS / Pharmacogenomics / Therapy Matching ──
+    await updateProgress("cdss", 92, "Running clinical decision support analysis...");
+
+    const cdssResults: Record<string, any> = {};
+
+    try {
+      // Build genotype calls from user's variants
+      const genotypeCalls = buildGenotypeCalls(originalGeneticData);
+
+      if (genotypeCalls.length > 0) {
+        console.log(`[Analysis ${analysisId}] CDSS: ${genotypeCalls.length} genotype calls → running engines`);
+
+        // Run CDSS drug safety engine
+        const cdss = runCdssEngine(genotypeCalls);
+        cdssResults.cdss = {
+          alerts:          cdss.alerts,
+          interactions:    cdss.interactions,
+          contraindicatedDrugs: cdss.contraindicatedDrugs,
+          doseModifications: cdss.doseModifications,
+          summary:         cdss.summary,
+          highestSeverity: cdss.highestSeverity,
+        };
+
+        // Run CPIC recommendations
+        const cpicRecs = getAllCpicRecommendations(genotypeCalls);
+        cdssResults.cpic = {
+          recommendations:   cpicRecs,
+          actionable:        getActionableRecommendations(genotypeCalls),
+          genotypeCalls:     genotypeCalls.map(c => ({
+            gene:       c.gene,
+            diplotype:  c.diplotype,
+            phenotype:  getPhenotype(c) || 'unknown',
+          })),
+        };
+
+        console.log(`[Analysis ${analysisId}] CDSS: ${cdss.alerts.length} alerts, ${cpicRecs.length} CPIC recommendations`);
+
+        // Run therapy matching (for known cancer variants)
+        // Convert originalGeneticData to ParsedVariant-like objects for therapy matching
+        const variantList = Object.entries(originalGeneticData).map(([rsid, v]) => ({
+          rsid:         rsid,
+          original_rsid: rsid,
+          chromosome:   v.chromosome,
+          position:     v.position,
+          genotype:     v.genotype,
+          ref_allele:   '',
+          alt_allele:   '',
+          filter:       'PASS',
+          qual:         null as any,
+        }));
+
+        const therapy = matchTherapies(variantList as any);
+        if (therapy.matches.length > 0) {
+          cdssResults.therapy = {
+            matches:               therapy.matches,
+            immunotherapyEligible: therapy.immunotherapyEligible,
+            immunotherapyRationale:therapy.immunotherapyRationale,
+            parpInhibitorCandidate:therapy.parpInhibitorCandidate,
+            parpRationale:         therapy.parpRationale,
+            summary:               therapy.summary,
+          };
+          console.log(`[Analysis ${analysisId}] Therapy: ${therapy.matches.length} matches (${therapy.matches.filter(m => m.fdaApproved).length} FDA-approved)`);
+        }
+      } else {
+        console.log(`[Analysis ${analysisId}] CDSS: No pharmacogenomic variants detected in user data`);
+      }
+    } catch (cdssErr: any) {
+      // Non-fatal — analysis still completes, just without CDSS
+      console.warn(`[Analysis ${analysisId}] CDSS error (non-fatal):`, cdssErr.message);
+    }
+
+    // ── Step 4: Finalize and save ────────────────────────────
     await updateProgress("saving", 95, "Saving results...");
 
     const batchInfo = {
@@ -618,6 +693,7 @@ async function runAnalysis({
 
     const finalResults = {
       ...combinedResults,
+      ...cdssResults,
       batch_info: batchInfo,
       // Do NOT save original_genetic_data for large files — it's 50MB+ and will blow Supabase limits
       // Only save it for small files (<= 10K variants) for the genetic map feature

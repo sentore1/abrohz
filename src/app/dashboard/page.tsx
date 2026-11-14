@@ -13,7 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { ButtonGroup } from "@/components/ui/button-group"
-import { Dna, FileText, Map, Upload, TrendingUp, CheckCircle, Clock, AlertCircle, Heart, Activity, Salad, BellIcon, Star } from "lucide-react"
+import { Dna, FileText, Map, Upload, TrendingUp, CheckCircle, Clock, AlertCircle, Heart, Activity, Salad, BellIcon, Star, FlaskConical } from "lucide-react"
 import DnaUpload from "@/components/dna-upload"
 import { DashboardSkeleton } from "@/components/dashboard-skeleton"
 import { useRouter } from "next/navigation"
@@ -140,6 +140,7 @@ export default function Page() {
                 { id: "results",  icon: <FileText className="h-3 w-3 sm:h-4 sm:w-4" />, label: "Results",  disabled: !hasDnaResults },
                 { id: "upload",   icon: <Upload className="h-3 w-3 sm:h-4 sm:w-4" />,   label: "Upload",   disabled: false },
                 { id: "insights", icon: <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />, label: "Insights", disabled: !hasDnaResults },
+                { id: "rna",      icon: <FlaskConical className="h-3 w-3 sm:h-4 sm:w-4" />, label: "RNA", disabled: false },
               ].map(tab => (
                 <Button key={tab.id} size="sm" variant={activeTab === tab.id ? "default" : "outline"}
                   disabled={tab.disabled} onClick={() => setActiveTab(tab.id)}
@@ -195,6 +196,17 @@ export default function Page() {
                       {hasDnaResults
                         ? <Badge variant="default" className="text-[10px] sm:text-xs">Ready</Badge>
                         : <Badge variant="secondary" className="text-[10px] sm:text-xs">Required</Badge>}
+                    </div>
+                  </div>
+                  {/* RNA Analysis card */}
+                  <div className="cursor-pointer p-2.5 sm:p-3 border border-purple-200 rounded-lg bg-purple-50 hover:bg-purple-100 transition-colors" onClick={() => setActiveTab("rna")}>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <FlaskConical className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-600" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs sm:text-sm font-medium truncate text-purple-900">RNA Analysis</p>
+                        <p className="text-[10px] sm:text-xs text-purple-600">Gene expression</p>
+                      </div>
+                      <Badge className="text-[10px] sm:text-xs bg-purple-600 hover:bg-purple-700">New</Badge>
                     </div>
                   </div>
                 </div>
@@ -293,6 +305,127 @@ export default function Page() {
                     <AlertCircle className="h-3 w-3 sm:h-4 sm:w-4" />Complete DNA analysis to access insights
                   </div>
                 )}
+              </div>
+            )}
+
+            {activeTab === "rna" && (
+              <div className="space-y-4 sm:space-y-6">
+                {/* RNA intro banner */}
+                <Alert className="border-purple-200 bg-purple-50">
+                  <FlaskConical className="h-3 w-3 sm:h-4 sm:w-4 text-purple-600" />
+                  <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+                    <div>
+                      <span className="text-xs sm:text-sm font-medium text-purple-900">RNA Analysis — Gene Expression Profiling</span>
+                      <p className="text-[10px] sm:text-xs text-purple-700 mt-0.5">
+                        Upload an RNA-Seq count matrix to see which genes are active in your body right now.
+                        {hasDnaResults && " Combined with your DNA data, this enables personalized medicine insights."}
+                      </p>
+                    </div>
+                    <Button size="sm" className="text-xs bg-purple-600 hover:bg-purple-700 shrink-0" onClick={() => router.push("/dashboard/rna")}>
+                      <Upload className="h-3 w-3 mr-1" />Upload RNA Data
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+
+                {/* What you get grid */}
+                <div className="grid gap-2 sm:gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="h-6 w-6 rounded-full bg-purple-100 flex items-center justify-center">
+                        <Activity className="h-3 w-3 text-purple-600" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium">Gene Expression Profile</p>
+                    </div>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">See which genes are over or underexpressed in your sample across ~20,000 genes.</p>
+                  </div>
+                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center">
+                        <Dna className="h-3 w-3 text-blue-600" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium">DNA + RNA Correlation</p>
+                    </div>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">
+                      {hasDnaResults
+                        ? "Cross-reference your DNA variants with live expression data for deeper insights."
+                        : "Upload DNA data first to unlock DNA + RNA correlation analysis."}
+                    </p>
+                  </div>
+                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="h-6 w-6 rounded-full bg-green-100 flex items-center justify-center">
+                        <TrendingUp className="h-3 w-3 text-green-600" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium">Expression Timeline</p>
+                    </div>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">Track changes in gene expression over time by uploading multiple RNA snapshots.</p>
+                  </div>
+                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="h-6 w-6 rounded-full bg-amber-100 flex items-center justify-center">
+                        <Heart className="h-3 w-3 text-amber-600" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium">Transcriptomic Health Signals</p>
+                    </div>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">Detect inflammatory, immune, and stress response gene expression patterns.</p>
+                  </div>
+                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="h-6 w-6 rounded-full bg-red-100 flex items-center justify-center">
+                        <FlaskConical className="h-3 w-3 text-red-600" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium">Pathway Enrichment</p>
+                    </div>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">Identify which biological pathways — metabolism, immunity, repair — are most active.</p>
+                  </div>
+                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center">
+                        <Salad className="h-3 w-3 text-indigo-600" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium">Personalized Medicine</p>
+                    </div>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">Drug response and treatment recommendations grounded in your actual gene activity.</p>
+                  </div>
+                </div>
+
+                {/* Accepted file formats */}
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
+                      <FileText className="h-3 w-3 text-purple-600" />Accepted RNA File Formats
+                    </CardTitle>
+                    <CardDescription className="text-xs">Upload any of the following from your RNA-Seq pipeline</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+                      {[
+                        { fmt: "Count Matrix (.tsv / .csv)", src: "DESeq2, edgeR, HTSeq" },
+                        { fmt: "TPM / FPKM Table (.tsv)", src: "Salmon, Kallisto, STAR" },
+                        { fmt: "Transcript-level (.sf)", src: "Salmon quant files" },
+                        { fmt: "featureCounts output", src: "Subread featureCounts" },
+                        { fmt: "RSEM results (.genes.results)", src: "RSEM pipeline" },
+                        { fmt: "GEO Series Matrix (.txt)", src: "NCBI GEO datasets" },
+                      ].map(({ fmt, src }) => (
+                        <div key={fmt} className="flex items-start gap-2 p-2 border rounded bg-gray-50">
+                          <CheckCircle className="h-3 w-3 text-green-500 mt-0.5 shrink-0" />
+                          <div>
+                            <p className="font-medium text-[11px]">{fmt}</p>
+                            <p className="text-muted-foreground text-[10px]">{src}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <Button size="sm" className="text-xs bg-purple-600 hover:bg-purple-700" onClick={() => router.push("/dashboard/rna")}>
+                        <Upload className="h-3 w-3 mr-1" />Go to RNA Upload
+                      </Button>
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => router.push("/dashboard/rna-results")}>
+                        View RNA Results
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             )}
           </div>

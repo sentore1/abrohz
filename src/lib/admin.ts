@@ -33,6 +33,13 @@ export interface TrafficStats {
   recentVisits: PageVisit[];
 }
 
+export interface RnaStats {
+  totalAnalyses:      number;
+  completed:          number;
+  processing:         number;
+  totalGenesProcessed:number;
+}
+
 export class AdminService {
   /**
    * Check if user is superadmin
@@ -204,5 +211,35 @@ export class AdminService {
     }
 
     return visits || [];
+  }
+
+  /**
+   * Get RNA analysis statistics from contabo-api
+   */
+  static async getRnaStats(): Promise<RnaStats> {
+    try {
+      const contaboUrl = process.env.CONTABO_API_URL || "http://127.0.0.1:3002";
+      const apiKey     = process.env.CONTABO_API_KEY  || "4dna-local-dev-key-2026";
+
+      const res = await fetch(`${contaboUrl}/api/rna-analyses/stats/overview`, {
+        headers: { "X-API-Key": apiKey },
+      });
+
+      if (!res.ok) {
+        console.warn("[AdminService] RNA stats fetch failed:", res.status);
+        return { totalAnalyses: 0, completed: 0, processing: 0, totalGenesProcessed: 0 };
+      }
+
+      const data = await res.json();
+      return {
+        totalAnalyses:      data.total_analyses || 0,
+        completed:          data.completed || 0,
+        processing:         data.processing || 0,
+        totalGenesProcessed: data.total_genes_processed || 0,
+      };
+    } catch (err: any) {
+      console.warn("[AdminService] RNA stats error:", err.message);
+      return { totalAnalyses: 0, completed: 0, processing: 0, totalGenesProcessed: 0 };
+    }
   }
 }

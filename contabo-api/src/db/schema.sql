@@ -230,3 +230,42 @@ CREATE INDEX IF NOT EXISTS idx_dna_analyses_user
 
 CREATE INDEX IF NOT EXISTS idx_dna_analyses_status
   ON dna_analyses(status);
+
+-- ============================================================
+-- RNA ANALYSES STORAGE
+-- Stores RNA-Seq gene expression analysis results per user.
+-- Mirrors dna_analyses but for transcriptomic data.
+-- Auth still handled by Supabase — only results stored here.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS rna_analyses (
+  id          UUID          PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID          NOT NULL,           -- Supabase auth user ID
+  status      VARCHAR(20)   NOT NULL DEFAULT 'processing'
+                            CHECK (status IN ('processing', 'completed', 'error')),
+  results     JSONB,                            -- expression profile + AI insights
+  progress    JSONB,                            -- { phase, pct, message }
+  created_at  TIMESTAMPTZ   DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ   DEFAULT NOW()
+);
+
+-- Fast user lookups, most recent first
+CREATE INDEX IF NOT EXISTS idx_rna_analyses_user
+  ON rna_analyses(user_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_rna_analyses_status
+  ON rna_analyses(status);
+
+-- Auto-update updated_at on every write
+CREATE OR REPLACE FUNCTION update_rna_analyses_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_rna_analyses_updated_at ON rna_analyses;
+CREATE TRIGGER trg_rna_analyses_updated_at
+  BEFORE UPDATE ON rna_analyses
+  FOR EACH ROW EXECUTE FUNCTION update_rna_analyses_updated_at();

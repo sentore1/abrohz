@@ -12,6 +12,7 @@ import healthRouter   from './routes/health';
 import variantsRouter from './routes/variants';
 import analyzeRouter  from './routes/analyze';
 import analysesRouter from './routes/analyses';
+import rnaRouter      from './routes/rna';
 import { requireApiKey } from './middleware/auth';
 
 const app  = express();
@@ -47,6 +48,7 @@ app.use('/api/health', healthRouter);
 app.use('/api/variants', requireApiKey, variantsRouter);
 app.use('/api/analyze',  requireApiKey, analyzeRouter);
 app.use('/api/analyses', requireApiKey, analysesRouter);
+app.use('/api/rna-analyses', requireApiKey, rnaRouter);
 
 // ── 404 handler ───────────────────────────────────────────────
 app.use((_req, res) => {
@@ -73,6 +75,8 @@ const server = app.listen(PORT, () => {
   console.log(`  GET  http://localhost:${PORT}/api/variants/:rsid`);
   console.log(`  POST http://localhost:${PORT}/api/variants/batch`);
   console.log(`  POST http://localhost:${PORT}/api/analyze`);
+  console.log(`  POST http://localhost:${PORT}/api/rna-analyses`);
+  console.log(`  GET  http://localhost:${PORT}/api/rna-analyses/:userId`);
 });
 
 // Increase timeouts for large requests (1M variants)

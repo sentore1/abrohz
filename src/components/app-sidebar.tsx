@@ -24,6 +24,7 @@ import {
   GitCompareIcon,
   BookOpenIcon,
   MoreHorizontalIcon,
+  Dna,
 } from "lucide-react"
 
 import { NavDocuments } from "@/components/nav-documents"
@@ -66,6 +67,11 @@ const data = {
       title: "Genetic Map",
       url: "/dashboard/map",
       icon: DatabaseIcon,
+    },
+    {
+      title: "RNA Analysis",
+      url: "/dashboard/rna",
+      icon: Dna,
     },
     {
       title: "Analytics",

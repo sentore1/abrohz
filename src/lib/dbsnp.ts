@@ -4,6 +4,40 @@
  * Provides gene information, location, and population frequencies
  */
 
+// ─────────────────────────────────────────────────────────────
+// Retry helper with exponential backoff (same pattern as ClinVar)
+// ─────────────────────────────────────────────────────────────
+
+async function fetchWithRetry(url: string, maxRetries = 3, baseDelayMs = 1000): Promise<Response> {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'Accept': 'application/json' },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (res.status === 429) {
+        const delay = baseDelayMs * Math.pow(2, attempt);
+        console.warn(`[dbSNP] Rate limited. Waiting ${delay}ms (retry ${attempt + 1}/${maxRetries})`);
+        await new Promise(r => setTimeout(r, delay));
+        continue;
+      }
+      if (res.status >= 500) {
+        const delay = baseDelayMs * Math.pow(2, attempt);
+        await new Promise(r => setTimeout(r, delay));
+        continue;
+      }
+      return res;
+    } catch (err: any) {
+      lastError = err;
+      if (attempt < maxRetries - 1) {
+        await new Promise(r => setTimeout(r, baseDelayMs * Math.pow(2, attempt)));
+      }
+    }
+  }
+  throw lastError || new Error('Max retries exceeded');
+}
+
 export interface DbSNPResult {
   rsid: string;
   gene: string | null;
@@ -31,11 +65,7 @@ export async function queryDbSNP(rsid: string): Promise<DbSNPResult | null> {
     
     const url = `https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/${rsNumber}`;
     
-    const response = await fetch(url, {
-      headers: {
-        'Accept': 'application/json'
-      }
-    });
+    const response = await fetchWithRetry(url);
     
     if (!response.ok) {
       if (response.status === 404) {

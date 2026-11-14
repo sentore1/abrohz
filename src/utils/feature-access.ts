@@ -7,8 +7,12 @@ export const FEATURE_ACCESS = {
     'dna_results',
     'genetic_map',
     'settings',
-    // Basic gets core health + fitness + nutrition only
     'health_insights',
+    // RNA: Basic can upload but limited analysis
+    'rna_upload',
+    'rna_expression_basic',
+    // CDSS: Basic gets basic drug info (no safety alerts, no therapy matching)
+    'cdss_basic',
   ],
   Premium: [
     'dna_upload',
@@ -29,6 +33,20 @@ export const FEATURE_ACCESS = {
     'food_sensitivities',
     'ancestry_full',
     'pdf_download',
+    // RNA: Premium gets full analysis + correlation + PDF
+    'rna_upload',
+    'rna_full_analysis',
+    'rna_dna_correlation',
+    'rna_pathway_analysis',
+    'rna_pdf_export',
+    // CDSS: Premium gets full drug safety alerts + CPIC dose recommendations
+    'cdss_basic',
+    'cdss_full',
+    'cdss_drug_safety',
+    'cdss_dose_recommendations',
+    // Therapy: Premium gets FDA-approved therapy matching
+    'therapy_matching',
+    'biomarker_scoring',
   ],
   Enterprise: [
     'dna_upload',
@@ -53,6 +71,30 @@ export const FEATURE_ACCESS = {
     'ancestry_full',
     'pdf_download',
     'community_access',
+    // RNA: Enterprise gets everything + timeline + comparison
+    'rna_upload',
+    'rna_full_analysis',
+    'rna_dna_correlation',
+    'rna_pathway_analysis',
+    'rna_pdf_export',
+    'rna_timeline',
+    'rna_comparison',
+    // CDSS: Enterprise gets everything + OncoKB live enrichment + clinical reports
+    'cdss_basic',
+    'cdss_full',
+    'cdss_drug_safety',
+    'cdss_dose_recommendations',
+    'cdss_oncokb_enrichment',
+    'cdss_clinical_report',
+    // Therapy: Enterprise gets full OncoKB + FHIR export + provider sharing
+    'therapy_matching',
+    'therapy_oncokb',
+    'therapy_clinical_trials',
+    'biomarker_scoring',
+    'fhir_export',
+    'hl7_export',
+    'provider_sharing',
+    'audit_log',
   ],
 } as const;
 

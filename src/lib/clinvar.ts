@@ -6,6 +6,53 @@
 
 import { createClient } from "@/lib/supabase/server";
 
+// ─────────────────────────────────────────────────────────────
+// Retry helper with exponential backoff
+// ─────────────────────────────────────────────────────────────
+
+async function fetchWithRetry(
+  url: string,
+  maxRetries = 3,
+  baseDelayMs = 1000,
+): Promise<Response> {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'Accept': 'application/json' },
+        signal: AbortSignal.timeout(10000), // 10 second timeout
+      });
+
+      // Rate limited — wait and retry
+      if (res.status === 429) {
+        const retryAfter = parseInt(res.headers.get('Retry-After') || '1') * 1000;
+        const delay = Math.max(retryAfter, baseDelayMs * Math.pow(2, attempt));
+        console.warn(`[ClinVar] Rate limited (429). Waiting ${delay}ms before retry ${attempt + 1}/${maxRetries}`);
+        await new Promise(r => setTimeout(r, delay));
+        continue;
+      }
+
+      // Server error — retry with backoff
+      if (res.status >= 500) {
+        const delay = baseDelayMs * Math.pow(2, attempt);
+        console.warn(`[ClinVar] Server error ${res.status}. Retrying in ${delay}ms (${attempt + 1}/${maxRetries})`);
+        await new Promise(r => setTimeout(r, delay));
+        continue;
+      }
+
+      return res;
+    } catch (err: any) {
+      lastError = err;
+      if (attempt < maxRetries - 1) {
+        const delay = baseDelayMs * Math.pow(2, attempt);
+        console.warn(`[ClinVar] Network error: ${err.message}. Retrying in ${delay}ms (${attempt + 1}/${maxRetries})`);
+        await new Promise(r => setTimeout(r, delay));
+      }
+    }
+  }
+  throw lastError || new Error('Max retries exceeded');
+}
+
 export interface ClinVarResult {
   rsid: string;
   clinicalSignificance: string;
@@ -44,11 +91,7 @@ export async function queryClinVar(rsid: string, useCache: boolean = true): Prom
     // Step 1: Search for variant in ClinVar
     const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=${rsid}[Variant Name]&retmode=json&retmax=1`;
     
-    const searchResponse = await fetch(searchUrl);
-    if (!searchResponse.ok) {
-      console.error(`[ClinVar] Search failed for ${rsid}: ${searchResponse.status}`);
-      return null;
-    }
+    const searchResponse = await fetchWithRetry(searchUrl);
     
     const searchData = await searchResponse.json();
     const ids = searchData.esearchresult?.idlist || [];
@@ -77,11 +120,7 @@ export async function queryClinVar(rsid: string, useCache: boolean = true): Prom
     // Step 2: Get detailed information
     const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=clinvar&id=${clinvarId}&retmode=json`;
     
-    const summaryResponse = await fetch(summaryUrl);
-    if (!summaryResponse.ok) {
-      console.error(`[ClinVar] Summary failed for ${rsid}: ${summaryResponse.status}`);
-      return null;
-    }
+    const summaryResponse = await fetchWithRetry(summaryUrl);
     
     const summaryData = await summaryResponse.json();
     const result = summaryData.result?.[clinvarId];

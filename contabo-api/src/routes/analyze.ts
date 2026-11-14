@@ -209,9 +209,12 @@ router.post('/', async (req: Request, res: Response) => {
     novelCount = novelRsids.length;
     console.log(`[Analyze] Found in DB: ${foundCount.toLocaleString()}, Novel: ${novelCount.toLocaleString()}`);
 
-    // ── Step 4: Groq for novel variants (capped at 500) ────────
-    const MAX_GROQ = 500;
+    // ── Step 4: Groq for novel variants (capped at 2000) ────────
+    // Increased from 500. Groq handles 2000 in reasonable time.
+    // Any beyond this are noted in stats so user knows coverage is partial.
+    const MAX_GROQ = 2000;
     const groqCandidates = novelRsids.slice(0, MAX_GROQ);
+    const novelUncovered = novelRsids.length - groqCandidates.length;
 
     if (groqCandidates.length > 0) {
       const novelInputs: NovelVariantInput[] = groqCandidates.map(rsid => {
@@ -272,6 +275,7 @@ router.post('/', async (req: Request, res: Response) => {
         found_in_db:      foundCount,
         novel_variants:   novelCount,
         analyzed_by_groq: groqCount,
+        novel_uncovered:  typeof novelUncovered !== 'undefined' ? novelUncovered : 0,
         elapsed_ms:       elapsed,
         coverage_pct:     Math.round((foundCount / total) * 100),
       }
