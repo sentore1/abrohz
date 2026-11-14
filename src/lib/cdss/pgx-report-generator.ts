@@ -15,6 +15,7 @@ import type { GenotypeCall, CpicRecommendation, ExtendedGenotypeCall, ExtendedCp
 import type { DrugSafetyAlert, DrugDrugInteraction, CdssResult } from './cdss-engine';
 import { getPhenotype, getAllCpicRecommendations, getExtendedCpicRecommendations } from './cpic-engine';
 import { runCdssEngine, runExtendedCdssEngine, checkDrugInteractions } from './cdss-engine';
+import { PGX_STANDARD_GENES } from './pgx-genotype-mapper';
 
 // ─────────────────────────────────────────────────────────────
 // Types
@@ -48,6 +49,10 @@ export interface GeneCard {
   evidenceLevel:      string;
   guidelineRef:       string;
   population:         string;         // Which populations are most affected
+
+  // QC / call confidence
+  callConfidence?:    'high' | 'reduced';
+  qcFlags?:           string[];       // e.g. ['structural_variants_not_assessed']
 }
 
 /** Complete PGx report structure */
@@ -63,6 +68,7 @@ export interface PgxReport {
   // Gene cards
   geneCards:          GeneCard[];
   genesWithNoFindings:string[];       // Genes tested but no actionable variants
+  uncoveredGenes:     string[];       // Standard PGx genes NOT assessed (no rsID present) — true no-calls
 
   // Alerts
   criticalAlerts:     DrugSafetyAlert[];   // FDA boxed warnings first
@@ -77,6 +83,7 @@ export interface PgxReport {
   stats: {
     totalGenesAnalysed:    number;
     genesWithFindings:     number;
+    genesNotAssessed:      number;      // No rsID present — true no-calls
     contraindicatedDrugs:  number;
     dosingAdjustments:     number;
     drugInteractions:      number;
@@ -159,6 +166,8 @@ function buildGeneCard(
   activityScore: number | null,
   recs: Array<CpicRecommendation | ExtendedCpicRecommendation>,
   alerts: DrugSafetyAlert[],
+  qcFlags?: string[],
+  callConfidence?: 'high' | 'reduced',
 ): GeneCard {
   const meta = GENE_METADATA[gene] || {
     fullName:   gene,
@@ -229,6 +238,13 @@ function buildGeneCard(
   let clinicalNote = meta.function ? `${meta.fullName}: ${meta.function}.` : '';
   if (meta.population) clinicalNote += ` Most clinically significant in: ${meta.population}.`;
 
+  // Surface QC caveats honestly. Without copy-number data, CYP2D6 cannot be
+  // fully typed — a "Normal" call may hide a *5 deletion or duplication.
+  if (qcFlags?.includes('structural_variants_not_assessed')) {
+    clinicalNote +=
+      ' ⚠ Data-quality caveat: structural variants (whole-gene deletion *5 and duplications/CNV) were not assessed for this gene. A "Normal" result should be interpreted with caution and may warrant confirmatory testing.';
+  }
+
   // Build recommendations
   const recommendations: string[] = [];
   if (avoid.length > 0) {
@@ -267,6 +283,8 @@ function buildGeneCard(
     evidenceLevel,
     guidelineRef,
     population:      meta.population,
+    callConfidence,
+    qcFlags,
   };
 }
 
@@ -315,7 +333,7 @@ export function generatePgxReport(input: PgxReportInput): PgxReport {
     const alerts    = allAlerts.filter(a => a.gene === call.gene);
 
     if (recs.length > 0 || alerts.length > 0) {
-      geneCards.push(buildGeneCard(call.gene, call.diplotype, phenotype, score >= 0 ? score : null, recs, alerts));
+      geneCards.push(buildGeneCard(call.gene, call.diplotype, phenotype, score >= 0 ? score : null, recs, alerts, call.qcFlags, call.callConfidence));
     } else {
       genesWithNoFindings.push(call.gene);
     }
@@ -386,6 +404,10 @@ export function generatePgxReport(input: PgxReportInput): PgxReport {
     headline = `PGx profile complete. ${genesProcessed} genes analysed. No actionable pharmacogenomic findings.`;
   }
 
+  // Standard PGx genes with NO rsID present in the sample — true no-calls.
+  const coveredStandardGenes = new Set(input.standardCalls.map((c) => c.gene));
+  const uncoveredGenes = PGX_STANDARD_GENES.filter((g) => !coveredStandardGenes.has(g));
+
   return {
     reportId,
     generatedAt: now,
@@ -394,6 +416,7 @@ export function generatePgxReport(input: PgxReportInput): PgxReport {
     criticalFindings,
     geneCards,
     genesWithNoFindings: Array.from(new Set(genesWithNoFindings)),
+    uncoveredGenes,
     criticalAlerts,
     warningAlerts,
     infoAlerts,
@@ -401,6 +424,7 @@ export function generatePgxReport(input: PgxReportInput): PgxReport {
     criticalInteractions:ddiResult.criticalPairs,    stats: {
       totalGenesAnalysed:    genesProcessed,
       genesWithFindings:     geneCards.length,
+      genesNotAssessed:      uncoveredGenes.length,
       contraindicatedDrugs:  totalContra,
       dosingAdjustments:     totalDosing,
       drugInteractions:      totalDdi,

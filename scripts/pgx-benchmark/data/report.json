@@ -1,0 +1,150 @@
+{
+  "totalSamples": 6,
+  "totalComparisons": 6,
+  "overallDiplotypeConcordancePct": 50,
+  "overallPhenotypeConcordancePct": 60,
+  "noCallRatePct": 16.7,
+  "reducedConfidenceCalls": 2,
+  "perGene": [
+    {
+      "gene": "CYP2C19",
+      "total": 1,
+      "diplotypeConcordant": 1,
+      "phenotypeConcordant": 1,
+      "noCalls": 0,
+      "unknownCalls": 0,
+      "reducedConfidence": 0,
+      "discordant": []
+    },
+    {
+      "gene": "CYP2D6",
+      "total": 2,
+      "diplotypeConcordant": 1,
+      "phenotypeConcordant": 1,
+      "noCalls": 0,
+      "unknownCalls": 0,
+      "reducedConfidence": 2,
+      "discordant": [
+        {
+          "sample": "SYN-003",
+          "truth": "*1/*5 (intermediate)",
+          "called": "*1/*1 (normal)"
+        }
+      ]
+    },
+    {
+      "gene": "DPYD",
+      "total": 1,
+      "diplotypeConcordant": 0,
+      "phenotypeConcordant": 0,
+      "noCalls": 1,
+      "unknownCalls": 0,
+      "reducedConfidence": 0,
+      "discordant": []
+    },
+    {
+      "gene": "SLCO1B1",
+      "total": 1,
+      "diplotypeConcordant": 1,
+      "phenotypeConcordant": 1,
+      "noCalls": 0,
+      "unknownCalls": 0,
+      "reducedConfidence": 0,
+      "discordant": []
+    },
+    {
+      "gene": "TPMT",
+      "total": 1,
+      "diplotypeConcordant": 0,
+      "phenotypeConcordant": 0,
+      "noCalls": 0,
+      "unknownCalls": 0,
+      "reducedConfidence": 0,
+      "discordant": [
+        {
+          "sample": "SYN-004",
+          "truth": "*1/*3A (intermediate)",
+          "called": "*3A/*3C (poor)"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "sample": "SYN-001",
+      "gene": "CYP2C19",
+      "truthDiplotype": "*2/*2",
+      "calledDiplotype": "*2/*2",
+      "truthPhenotype": "poor",
+      "calledPhenotype": "poor",
+      "status": "concordant",
+      "note": "",
+      "reducedConfidence": false,
+      "qcFlags": null
+    },
+    {
+      "sample": "SYN-002",
+      "gene": "CYP2D6",
+      "truthDiplotype": "*1/*4",
+      "calledDiplotype": "*4/*1",
+      "truthPhenotype": "intermediate",
+      "calledPhenotype": "intermediate",
+      "status": "concordant",
+      "note": "",
+      "reducedConfidence": true,
+      "qcFlags": [
+        "structural_variants_not_assessed"
+      ]
+    },
+    {
+      "sample": "SYN-003",
+      "gene": "CYP2D6",
+      "truthDiplotype": "*1/*5",
+      "calledDiplotype": "*1/*1",
+      "truthPhenotype": "intermediate",
+      "calledPhenotype": "normal",
+      "status": "discordant",
+      "note": "Called *1/*1, truth *1/*5",
+      "reducedConfidence": true,
+      "qcFlags": [
+        "structural_variants_not_assessed"
+      ]
+    },
+    {
+      "sample": "SYN-004",
+      "gene": "TPMT",
+      "truthDiplotype": "*1/*3A",
+      "calledDiplotype": "*3A/*3C",
+      "truthPhenotype": "intermediate",
+      "calledPhenotype": "poor",
+      "status": "discordant",
+      "note": "Called *3A/*3C, truth *1/*3A",
+      "reducedConfidence": false,
+      "qcFlags": null
+    },
+    {
+      "sample": "SYN-005",
+      "gene": "SLCO1B1",
+      "truthDiplotype": "*1/*1",
+      "calledDiplotype": "*1/*1",
+      "truthPhenotype": "normal",
+      "calledPhenotype": "normal",
+      "status": "concordant",
+      "note": "",
+      "reducedConfidence": false,
+      "qcFlags": null
+    },
+    {
+      "sample": "SYN-006",
+      "gene": "DPYD",
+      "truthDiplotype": "*1/*1",
+      "calledDiplotype": null,
+      "truthPhenotype": "normal",
+      "calledPhenotype": null,
+      "status": "no-call",
+      "note": "No defining rsID present in sample — engine emitted no call",
+      "reducedConfidence": false,
+      "qcFlags": null
+    }
+  ]
+}

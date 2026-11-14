@@ -28,6 +28,17 @@ export interface GenotypeCall {
   diplotype:   string;     // e.g. "*1/*4"
   copyNumber?: number;     // For CYP2D6 CNV
   source:      string;     // rsID or CNV
+  /**
+   * Confidence of the call.
+   * - 'high' (default): based on defining SNPs that were actually present.
+   * - 'reduced': the call was made without a full typing method, so a
+   *   clinically relevant variant class could be missed. Example: CYP2D6
+   *   called from SNPs alone with no copy-number data cannot see whole-gene
+   *   deletions (*5) or duplications.
+   */
+  callConfidence?: 'high' | 'reduced';
+  /** QC caveats, e.g. ['structural_variants_not_assessed']. */
+  qcFlags?: string[];
 }
 
 export interface CpicRecommendation {

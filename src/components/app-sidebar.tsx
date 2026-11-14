@@ -25,6 +25,7 @@ import {
   BookOpenIcon,
   MoreHorizontalIcon,
   Dna,
+  Pill,
 } from "lucide-react"
 
 import { NavDocuments } from "@/components/nav-documents"
@@ -72,6 +73,11 @@ const data = {
       title: "RNA Analysis",
       url: "/dashboard/rna",
       icon: Dna,
+    },
+    {
+      title: "Pharmacogenomics",
+      url: "/dashboard/pharmacogenomics",
+      icon: Pill,
     },
     {
       title: "Analytics",

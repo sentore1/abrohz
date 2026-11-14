@@ -10,6 +10,8 @@
     "db:setup": "ts-node src/scripts/setup-db.ts",
     "load:clinvar": "ts-node src/scripts/load-clinvar.ts",
     "load:pharmgkb": "ts-node src/scripts/load-pharmgkb.ts",
+    "load:pharmgkb-haplotypes": "ts-node src/scripts/load-pharmgkb-haplotypes.ts",
+    "load:cpic": "ts-node src/scripts/load-cpic.ts",
     "test:query": "ts-node src/scripts/test-query.ts",
     "generate:testfile": "ts-node src/scripts/generate-test-file.ts",
     "test:pipeline": "ts-node src/scripts/test-pipeline.ts",

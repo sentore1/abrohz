@@ -874,9 +874,9 @@ export default function DnaResults() {
                 <Button onMouseEnter={() => setActiveTab("food-sensitivities")} size="sm" variant={activeTab === "food-sensitivities" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">Food</Button>
               </ButtonGroup>
               <ButtonGroup className="flex-wrap gap-1.5 sm:gap-2">
-                <Button onMouseEnter={() => setActiveTab("pgx")} size="sm" variant={activeTab === "pgx" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3 bg-purple-50 hover:bg-purple-100 border-purple-200 text-purple-800">💊 PGx</Button>
-                <Button onMouseEnter={() => setActiveTab("therapy")} size="sm" variant={activeTab === "therapy" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3 bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-800">🎯 Therapy</Button>
-                <Button onMouseEnter={() => setActiveTab("medications")} size="sm" variant={activeTab === "medications" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">💊 My Meds</Button>
+                <Button onMouseEnter={() => setActiveTab("pgx")} size="sm" variant={activeTab === "pgx" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3 bg-purple-50 hover:bg-purple-100 border-purple-200 text-purple-800">PGx</Button>
+                <Button onMouseEnter={() => setActiveTab("therapy")} size="sm" variant={activeTab === "therapy" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3 bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-800">Therapy</Button>
+                <Button onMouseEnter={() => setActiveTab("medications")} size="sm" variant={activeTab === "medications" ? "default" : "outline"} className="text-[10px] sm:text-xs px-2 sm:px-3">My Meds</Button>
               </ButtonGroup>
             </div>
 

@@ -34,7 +34,7 @@ export function OnboardingDialog() {
       media: (
         <div className="flex h-64 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-blue-800 relative overflow-hidden">
           <div className="absolute inset-0 bg-blue-500/20 animate-pulse" />
-          <Dna className="h-24 w-24 text-white animate-spin" style={{ animationDuration: '8s' }} />
+          <Dna className="h-24 w-24 text-white" />
         </div>
       ),
     },

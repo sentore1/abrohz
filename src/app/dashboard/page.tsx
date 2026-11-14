@@ -121,11 +121,22 @@ export default function Page() {
               </AlertDescription>
             </Alert>
           ) : (
-            <Alert className="border-green-200 bg-green-50">
-              <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
-              <AlertDescription className="text-xs sm:text-sm text-green-800">
+            <Alert className="border-green-500 bg-green-500 py-2 flex items-center">
+              <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-white shrink-0" />
+              <AlertDescription className="flex flex-wrap items-center gap-2 text-xs text-white ml-2">
                 Your DNA analysis is complete!
-                {dnaStats && <span className="ml-1">{dnaStats.totalInsights} insights found{dnaStats.dbCoverage > 0 && ` · ${dnaStats.dbCoverage}% verified from local DB`}</span>}
+                {dnaStats && (
+                  <>
+                    <Badge className="bg-white/20 text-white border-white/30 hover:bg-white/30 text-[10px] sm:text-xs">
+                      {dnaStats.totalInsights} insights found
+                    </Badge>
+                    {dnaStats.dbCoverage > 0 && (
+                      <Badge className="bg-white/20 text-white border-white/30 hover:bg-white/30 text-[10px] sm:text-xs">
+                        {dnaStats.dbCoverage}% verified from local DB
+                      </Badge>
+                    )}
+                  </>
+                )}
               </AlertDescription>
             </Alert>
           )}
@@ -156,7 +167,7 @@ export default function Page() {
             {activeTab === "overview" && (
               <div className="space-y-4 sm:space-y-6">
                 <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="cursor-pointer p-2.5 sm:p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors" onClick={() => router.push("/dashboard/results")}>
+                  <div className="cursor-pointer p-2.5 sm:p-3 rounded-lg bg-white shadow-md hover:bg-gray-50 transition-colors" onClick={() => router.push("/dashboard/results")}>
                     <div className="flex items-center gap-2 sm:gap-3">
                       <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       <div className="flex-1 min-w-0">
@@ -166,7 +177,7 @@ export default function Page() {
                       {hasDnaResults && <Badge variant="outline" className="text-[10px] sm:text-xs">Premium</Badge>}
                     </div>
                   </div>
-                  <div className="cursor-pointer p-2.5 sm:p-3 border rounded-lg bg-white hover:bg-gray-50 transition-colors" onClick={() => hasDnaResults && router.push("/dashboard/map")}>
+                  <div className="cursor-pointer p-2.5 sm:p-3 rounded-lg bg-white shadow-md hover:bg-gray-50 transition-colors" onClick={() => hasDnaResults && router.push("/dashboard/map")}>
                     <div className="flex items-center gap-2 sm:gap-3">
                       <Map className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       <div className="flex-1 min-w-0">
@@ -176,7 +187,7 @@ export default function Page() {
                       <Progress value={hasDnaResults ? 100 : 0} className="w-12 sm:w-16 h-1.5 sm:h-2" />
                     </div>
                   </div>
-                  <div className="p-2.5 sm:p-3 border rounded-lg bg-white">
+                  <div className="p-2.5 sm:p-3 rounded-lg bg-white shadow-md">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       <div className="flex-1 min-w-0">
@@ -186,7 +197,7 @@ export default function Page() {
                       <Badge variant="outline" className="text-[10px] sm:text-xs">Available</Badge>
                     </div>
                   </div>
-                  <div className="p-2.5 sm:p-3 border rounded-lg bg-white">
+                  <div className="p-2.5 sm:p-3 rounded-lg bg-white shadow-md">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       <div className="flex-1 min-w-0">
@@ -199,7 +210,7 @@ export default function Page() {
                     </div>
                   </div>
                   {/* RNA Analysis card */}
-                  <div className="cursor-pointer p-2.5 sm:p-3 border border-purple-200 rounded-lg bg-purple-50 hover:bg-purple-100 transition-colors" onClick={() => setActiveTab("rna")}>
+                  <div className="cursor-pointer p-2.5 sm:p-3 rounded-lg bg-purple-50 shadow-md hover:bg-purple-100 transition-colors" onClick={() => setActiveTab("rna")}>
                     <div className="flex items-center gap-2 sm:gap-3">
                       <FlaskConical className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-600" />
                       <div className="flex-1 min-w-0">

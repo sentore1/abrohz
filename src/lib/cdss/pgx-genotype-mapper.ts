@@ -177,17 +177,54 @@ export function buildGenotypeCalls(
     // Get copy number for CYP2D6
     const copyNumber = gene === 'CYP2D6' ? copyNumbers?.['CYP2D6'] : undefined;
 
+    // CYP2D6 structural variants (whole-gene deletion *5, duplications, CNV)
+    // cannot be detected from SNPs alone. When no copy-number data is supplied
+    // (the normal case in production), flag the call as reduced-confidence so
+    // downstream layers do not assert a "Normal Metabolizer" result that could
+    // hide a *5 deletion or a duplication.
+    const cyp2d6Reduced = gene === 'CYP2D6' && copyNumber === undefined;
+
     calls.push({
-      gene:      gene,
-      allele1:   allele1,
-      allele2:   allele2,
+      gene,
+      allele1,
+      allele2,
       diplotype: `${allele1}/${allele2}`,
-      copyNumber: copyNumber,
-      source:    sourceRsids.join(', '),
+      copyNumber,
+      source:         sourceRsids.join(', '),
+      callConfidence: cyp2d6Reduced ? 'reduced' : undefined,
+      qcFlags:        cyp2d6Reduced ? ['structural_variants_not_assessed'] : undefined,
     });
   }
 
   return calls;
+}
+
+// ─────────────────────────────────────────────────────────────
+// No-call surfacing
+// ─────────────────────────────────────────────────────────────
+
+/** All standard PGx genes covered by PGX_MAPPINGS (deduplicated, sorted). */
+export const PGX_STANDARD_GENES: string[] = Array.from(
+  new Set(PGX_MAPPINGS.map((m) => m.gene)),
+).sort();
+
+/**
+ * Returns the standard PGx genes that had NO defining rsID present in the
+ * sample — i.e. true no-calls. The gene was simply not assessed (as opposed
+ * to being covered and called *1/*1). Use this to surface no-calls honestly
+ * instead of silently dropping the gene from results.
+ */
+export function findUncoveredPgxGenes(
+  variants: Record<string, { genotype: string }>,
+): string[] {
+  const presentRsids = new Set(
+    Object.keys(variants).map((r) => r.toLowerCase()),
+  );
+  const covered = new Set<string>();
+  for (const m of PGX_MAPPINGS) {
+    if (presentRsids.has(m.rsid.toLowerCase())) covered.add(m.gene);
+  }
+  return PGX_STANDARD_GENES.filter((g) => !covered.has(g));
 }
 
 // ═══════════════════════════════════════════════════════════════

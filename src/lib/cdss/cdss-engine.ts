@@ -133,7 +133,7 @@ const SAFETY_RULES: SafetyRule[] = [
     drug: 'clopidogrel',
     gene: 'CYP2C19',
     phenotypes: ['poor'],
-    alertType: 'major_adjustment',
+    alertType: 'contraindication',
     severity: 'danger',
     title: 'Clopidogrel — Reduced Efficacy in Poor Metabolizers',
     description: 'CYP2C19 poor metabolizers cannot adequately activate clopidogrel, increasing risk of major adverse cardiovascular events (MACE) in ACS/PCI patients.',
