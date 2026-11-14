@@ -8,11 +8,12 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-import healthRouter   from './routes/health';
-import variantsRouter from './routes/variants';
-import analyzeRouter  from './routes/analyze';
-import analysesRouter from './routes/analyses';
-import rnaRouter      from './routes/rna';
+import healthRouter    from './routes/health';
+import variantsRouter  from './routes/variants';
+import analyzeRouter   from './routes/analyze';
+import analysesRouter  from './routes/analyses';
+import rnaRouter       from './routes/rna';
+import pharmcatRouter  from './routes/pharmcat';
 import { requireApiKey } from './middleware/auth';
 
 const app  = express();
@@ -45,10 +46,11 @@ app.use('/api', limiter);
 app.use('/api/health', healthRouter);
 
 // ── Protected routes (require API key) ────────────────────────
-app.use('/api/variants', requireApiKey, variantsRouter);
-app.use('/api/analyze',  requireApiKey, analyzeRouter);
-app.use('/api/analyses', requireApiKey, analysesRouter);
+app.use('/api/variants',     requireApiKey, variantsRouter);
+app.use('/api/analyze',      requireApiKey, analyzeRouter);
+app.use('/api/analyses',     requireApiKey, analysesRouter);
 app.use('/api/rna-analyses', requireApiKey, rnaRouter);
+app.use('/api/pharmcat',     requireApiKey, pharmcatRouter);
 
 // ── 404 handler ───────────────────────────────────────────────
 app.use((_req, res) => {

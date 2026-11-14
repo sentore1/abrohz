@@ -17,7 +17,7 @@ import type { CnvVariant } from '../cnv-parser';
 // ─────────────────────────────────────────────────────────────
 
 function makeVariant(rsid: string, ref: string, alt: string): ParsedVariant {
-  return { rsid, chromosome: '1', position: 100, genotype: `${ref}${alt}`, ref_allele: ref, alt_allele: alt, original_rsid: rsid, filter: 'PASS', qual: 99 };
+  return { rsid, chromosome: '1', position: 100, genotype: `${ref}${alt}`, ref_allele: ref, alt_allele: alt, original_rsid: rsid, filter: 'PASS', qual: 99, isPhased: false, allele1: ref, allele2: alt };
 }
 
 function makeCnv(type: CnvVariant['svType'], gene: string, length: number): CnvVariant {

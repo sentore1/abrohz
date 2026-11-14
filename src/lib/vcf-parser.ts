@@ -19,15 +19,19 @@
  */
 
 export interface ParsedVariant {
-  rsid:         string;
-  chromosome:   string;
-  position:     number;
-  genotype:     string;   // e.g. "AG", "AA", "TT"
-  ref_allele:   string;
-  alt_allele:   string;
-  original_rsid:string;
-  filter:       string;   // PASS / . / other
-  qual:         number | null;
+  rsid:          string;
+  chromosome:    string;
+  position:      number;
+  genotype:      string;    // e.g. "AG", "AA", "TT" — always populated
+  ref_allele:    string;
+  alt_allele:    string;
+  original_rsid: string;
+  filter:        string;    // PASS / . / other
+  qual:          number | null;
+  // ── Phase information (populated for phased VCF GT fields using "|") ──
+  isPhased:      boolean;   // true when GT used "|" separator
+  allele1:       string;    // first haplotype base (haplotype-aware if isPhased)
+  allele2:       string;    // second haplotype base
 }
 
 export interface VcfParseResult {
@@ -37,6 +41,8 @@ export interface VcfParseResult {
   vcfVersion:   string | null;
   totalLines:   number;
   skipped:      number;
+  hasPhasing:   boolean;   // true if at least one variant was phased
+  phasedCount:  number;    // how many variants carried "|" GT
 }
 
 export interface VcfParseError {
@@ -68,6 +74,7 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
   let sampleColIdx              = 9; // default: first sample at col 9
   let totalLines                = 0;
   let skipped                   = 0;
+  let phasedCount               = 0;
 
   for (const rawLine of lines) {
     const line = rawLine.trimEnd();
@@ -157,26 +164,48 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
       const sampleFields = sampleData.split(":");
       const gtRaw        = gtIdx >= 0 ? (sampleFields[gtIdx] || "") : (sampleFields[0] || "");
 
-      genotype = resolveGenotype(gtRaw, ref, altRaw);
+      const resolved = resolveGenotype(gtRaw, ref, altRaw);
+      genotype       = resolved.genotype;
+      if (resolved.isPhased) phasedCount++;
+
+      variants.push({
+        rsid,
+        chromosome:    chrom,
+        position,
+        genotype,
+        ref_allele:    ref.substring(0, 10),
+        alt_allele:    altRaw.split(",")[0].substring(0, 10),
+        original_rsid: originalRsid,
+        filter,
+        qual,
+        isPhased:  resolved.isPhased,
+        allele1:   resolved.allele1,
+        allele2:   resolved.allele2,
+      });
+      continue;
     }
 
-    // Fallback: if no FORMAT/SAMPLE cols, try to infer from REF/ALT
-    if (!genotype) {
-      genotype = ref + ref; // assume homozygous reference as last resort
-    }
+    // Fallback: no FORMAT/SAMPLE cols — assume homozygous reference
+    genotype = ref.length === 1 ? ref + ref : ref[0] + ref[0];
+
+    // Fallback: no FORMAT/SAMPLE cols — assume homozygous reference
+    genotype = ref.length === 1 ? ref + ref : ref[0] + ref[0];
 
     if (!genotype || genotype === "..") { skipped++; continue; }
 
     variants.push({
       rsid,
-      chromosome:   chrom,
+      chromosome:    chrom,
       position,
       genotype,
-      ref_allele:   ref.substring(0, 10),
-      alt_allele:   altRaw.split(",")[0].substring(0, 10),
-      original_rsid:originalRsid,
+      ref_allele:    ref.substring(0, 10),
+      alt_allele:    altRaw.split(",")[0].substring(0, 10),
+      original_rsid: originalRsid,
       filter,
       qual,
+      isPhased: false,
+      allele1:  genotype[0] || "",
+      allele2:  genotype[1] || genotype[0] || "",
     });
   }
 
@@ -188,57 +217,97 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
   }
 
   return {
-    success:    true,
+    success:     true,
     variants,
     sampleName,
     vcfVersion,
     totalLines,
     skipped,
+    hasPhasing:  phasedCount > 0,
+    phasedCount,
   };
 }
 
 /**
  * Resolve a VCF genotype string (e.g. "0/1", "1|1", "0/2") into
- * a pair of nucleotide bases (e.g. "AG", "AA", "AT").
+ * a pair of nucleotide bases (e.g. "AG", "AA", "AT") plus phase info.
  *
  * VCF allele encoding:
  *   0 = REF allele
  *   1 = first ALT allele
  *   2 = second ALT allele (multi-allelic)
  *   . = missing
+ *
+ * Returns:
+ *   genotype  — concatenated bases for backward-compat (e.g. "AG")
+ *   allele1   — first haplotype base
+ *   allele2   — second haplotype base
+ *   isPhased  — true when the GT separator was "|"
  */
-function resolveGenotype(gtRaw: string, ref: string, altRaw: string): string {
-  if (!gtRaw || gtRaw === "." || gtRaw === "./." || gtRaw === ".|.") return "";
+function resolveGenotype(
+  gtRaw: string,
+  ref:   string,
+  altRaw: string,
+): { genotype: string; allele1: string; allele2: string; isPhased: boolean } {
+  const empty = { genotype: "", allele1: "", allele2: "", isPhased: false };
+  if (!gtRaw || gtRaw === "." || gtRaw === "./." || gtRaw === ".|.") return empty;
+
+  // Detect phasing BEFORE normalising — "|" means the lab phased this call
+  const isPhased = gtRaw.includes("|");
 
   // Split on phased (|) or unphased (/) separator
   const alleleIndices = gtRaw.replace(/\|/g, "/").split("/");
 
   // Build allele lookup: 0→REF, 1→ALT[0], 2→ALT[1], etc.
-  const alts  = altRaw.split(",");
+  const alts    = altRaw.split(",");
   const alleles: string[] = [ref, ...alts];
 
   const resolved = alleleIndices.map(idx => {
     if (idx === ".") return "";
     const i = parseInt(idx);
     if (isNaN(i) || i >= alleles.length) return "";
-    // Only use single-nucleotide alleles for genotype string
     const allele = alleles[i];
-    return allele && allele.length === 1 ? allele.toUpperCase() : allele.substring(0, 1).toUpperCase();
+    // Keep only single-nucleotide alleles; take first base of indels
+    return allele && allele.length >= 1 ? allele[0].toUpperCase() : "";
   });
 
-  return resolved.join("");
+  const allele1  = resolved[0] || "";
+  const allele2  = resolved[1] || resolved[0] || ""; // hemizygous fallback
+  const genotype = allele1 + allele2;
+
+  return { genotype, allele1, allele2, isPhased };
 }
 
 /**
  * Convert a VcfParseResult into the same format parseDnaFile() returns,
  * so the rest of the pipeline is format-agnostic.
+ *
+ * When a variant is phased (GT used "|"), allele1 and allele2 are stored
+ * separately so buildGenotypeCalls can use true haplotype assignments
+ * rather than guessing from alt-allele counts.
  */
 export function vcfToGeneticData(result: VcfParseResult): {
-  originalGeneticData: Record<string, { chromosome: string; position: number; genotype: string; original_rsid: string }>;
-  validVariants:       number;
-  dataLinesCount:      number;
+  originalGeneticData: Record<string, {
+    chromosome:    string;
+    position:      number;
+    genotype:      string;
+    original_rsid: string;
+    isPhased?:     boolean;
+    allele1?:      string;
+    allele2?:      string;
+  }>;
+  validVariants:  number;
+  dataLinesCount: number;
 } {
-  const originalGeneticData: Record<string, { chromosome: string; position: number; genotype: string; original_rsid: string }> = {};
+  const originalGeneticData: Record<string, {
+    chromosome:    string;
+    position:      number;
+    genotype:      string;
+    original_rsid: string;
+    isPhased?:     boolean;
+    allele1?:      string;
+    allele2?:      string;
+  }> = {};
 
   for (const v of result.variants) {
     if (!v.genotype) continue;
@@ -247,6 +316,8 @@ export function vcfToGeneticData(result: VcfParseResult): {
       position:      v.position,
       genotype:      v.genotype,
       original_rsid: v.original_rsid,
+      // Carry phase info through — buildGenotypeCalls will use it when present
+      ...(v.isPhased && { isPhased: true, allele1: v.allele1, allele2: v.allele2 }),
     };
   }
 

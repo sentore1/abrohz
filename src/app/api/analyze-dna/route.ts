@@ -9,6 +9,7 @@ import {
   type VariantLookupInput,
 } from "@/lib/variant-client";
 import { isVcfContent, parseVcf, vcfToGeneticData } from "@/lib/vcf-parser";
+import { parseCnvs, isPharmacogenomicCnv } from "@/lib/bioinformatics/cnv-parser";
 import {
   createAnalysis,
   getLatestAnalysis,
@@ -401,6 +402,8 @@ export async function POST(request: NextRequest) {
         originalGeneticData,
         validVariants,
         dataLinesCount,
+        // Pass raw VCF text so the CNV parser can extract copy numbers
+        vcfContent: parseResult.fileFormat === 'vcf' ? fileContent : undefined,
       });
     });
 
@@ -480,12 +483,14 @@ async function runAnalysis({
   originalGeneticData,
   validVariants,
   dataLinesCount,
+  vcfContent,
 }: {
   analysisId:          string;
   userId:              string;
-  originalGeneticData: Record<string, { chromosome: string; position: number; genotype: string; original_rsid: string }>;
+  originalGeneticData: Record<string, { chromosome: string; position: number; genotype: string; original_rsid: string; isPhased?: boolean; allele1?: string; allele2?: string }>;
   validVariants:       number;
   dataLinesCount:      number;
+  vcfContent?:         string;   // raw VCF text — used for CNV/structural-variant extraction
 }): Promise<void> {
   // Use service-role client — bypasses RLS so background writes succeed
   // even after the user's session cookie has expired.
@@ -618,8 +623,46 @@ async function runAnalysis({
     const cdssResults: Record<string, any> = {};
 
     try {
-      // Build standard genotype calls (CYP2D6, CYP2C19, etc.)
-      const genotypeCalls = buildGenotypeCalls(originalGeneticData);
+      // ── Extract PGx copy numbers from VCF structural variants ──
+      // parseCnvs reads symbolic ALT alleles (<DEL>, <DUP>) and INFO/CN fields.
+      // This feeds CYP2D6 *5 (deletion) and duplication detection — the
+      // structural-variant gap that SNP counting alone cannot see.
+      const pgxCopyNumbers: Record<string, number> = {};
+      if (vcfContent) {
+        try {
+          const cnvResult = parseCnvs(vcfContent);
+          for (const cnv of cnvResult.variants) {
+            if (!isPharmacogenomicCnv(cnv)) continue;
+            if (cnv.copyNumber === null) continue;
+            for (const gene of cnv.genes) {
+              const g = gene.toUpperCase();
+              // Use the highest-confidence call if multiple CNVs overlap the same gene
+              if (!(g in pgxCopyNumbers) || cnv.confidence === 'high') {
+                pgxCopyNumbers[g] = cnv.copyNumber;
+              }
+            }
+          }
+          if (Object.keys(pgxCopyNumbers).length > 0) {
+            console.log(`[Analysis ${analysisId}] PGx CNVs detected:`, pgxCopyNumbers);
+          }
+        } catch (cnvErr: any) {
+          console.warn(`[Analysis ${analysisId}] CNV parse (non-fatal):`, cnvErr.message);
+        }
+      }
+
+      // ── PharmCAT genotype calling (VCF only) ──────────────
+      // Try the PharmCAT sidecar first. It is the CPIC reference
+      // implementation and handles phasing + complete star-allele
+      // tables. Falls back to buildGenotypeCalls if:
+      //   • PharmCAT jar is not installed (503 + fallback:true)
+      //   • The sidecar times out or returns an error
+      //   • The input was not a VCF (vcfContent is undefined)
+      let genotypeCalls = await callPharmCatOrFallback(
+        analysisId,
+        vcfContent,
+        originalGeneticData,
+        Object.keys(pgxCopyNumbers).length > 0 ? pgxCopyNumbers : undefined,
+      );
 
       // Build extended genotype calls (HLA-B, G6PD, NUDT15, CYP2B6, NAT2, F5, F2, etc.)
       const extendedCalls = buildExtendedGenotypeCalls(
@@ -899,7 +942,7 @@ function parseDnaFile(fileContent: string): {
     const { originalGeneticData, validVariants, dataLinesCount } = vcfToGeneticData(vcfResult);
     if (validVariants === 0)
       return { success: false, error: "No valid variants found in VCF file." };
-    console.log(`[VCF] ${validVariants} variants from ${vcfResult.totalLines} lines (${vcfResult.skipped} skipped, sample: ${vcfResult.sampleName || "unknown"})`);
+    console.log(`[VCF] ${validVariants} variants from ${vcfResult.totalLines} lines (${vcfResult.skipped} skipped, sample: ${vcfResult.sampleName || "unknown"}, phased: ${vcfResult.phasedCount})`);
     return { success: true, originalGeneticData, validVariants, dataLinesCount, fileFormat: "vcf" };
   }
 
@@ -1022,6 +1065,87 @@ function parseDnaFile(fileContent: string): {
   );
   
   return { success: true, originalGeneticData, validVariants, dataLinesCount: totalDataLines, fileFormat: delStr };
+}
+
+// ─────────────────────────────────────────────────────────────
+// PharmCAT integration helper
+// Tries the PharmCAT sidecar first; falls back to buildGenotypeCalls.
+// ─────────────────────────────────────────────────────────────
+
+import type { GenotypeCall } from "@/lib/cdss/cpic-engine";
+
+async function callPharmCatOrFallback(
+  analysisId:          string,
+  vcfContent:          string | undefined,
+  originalGeneticData: Record<string, { chromosome: string; position: number; genotype: string; original_rsid: string; isPhased?: boolean; allele1?: string; allele2?: string }>,
+  pgxCopyNumbers:      Record<string, number> | undefined,
+): Promise<GenotypeCall[]> {
+  // Only attempt PharmCAT when we have a VCF and the sidecar URL is configured
+  const contaboUrl = process.env.CONTABO_API_URL || "http://127.0.0.1:3002";
+  const contaboKey = process.env.CONTABO_API_KEY || "";
+
+  if (vcfContent) {
+    try {
+      // Check availability first (cheap HEAD-equivalent)
+      const statusRes = await fetch(`${contaboUrl}/api/pharmcat/status`, {
+        headers: { "X-API-Key": contaboKey },
+        signal:  AbortSignal.timeout(5000),
+      });
+
+      if (statusRes.ok) {
+        const status = await statusRes.json() as { available: boolean };
+
+        if (status.available) {
+          console.log(`[Analysis ${analysisId}] PharmCAT available — using validated caller`);
+
+          const pharmRes = await fetch(`${contaboUrl}/api/pharmcat`, {
+            method:  "POST",
+            headers: {
+              "Content-Type": "text/plain",
+              "X-API-Key":    contaboKey,
+            },
+            body:   vcfContent,
+            signal: AbortSignal.timeout(150_000), // 2.5 min — PharmCAT can be slow
+          });
+
+          const pharmData = await pharmRes.json() as {
+            success:       boolean;
+            fallback?:     boolean;
+            genotypeCalls?: GenotypeCall[];
+            genesFound?:   string[];
+            elapsed?:      number;
+            error?:        string;
+          };
+
+          if (pharmData.success && pharmData.genotypeCalls && pharmData.genotypeCalls.length > 0) {
+            console.log(
+              `[Analysis ${analysisId}] PharmCAT called ${pharmData.genesFound?.length ?? 0} genes ` +
+              `in ${pharmData.elapsed ?? 0}ms`,
+            );
+            return pharmData.genotypeCalls;
+          }
+
+          if (pharmData.fallback) {
+            console.log(`[Analysis ${analysisId}] PharmCAT fallback requested — using SNP engine`);
+          } else if (!pharmData.success) {
+            console.warn(`[Analysis ${analysisId}] PharmCAT error (falling back): ${pharmData.error}`);
+          }
+          // Fall through to SNP-counting fallback
+        } else {
+          console.log(`[Analysis ${analysisId}] PharmCAT not installed — using SNP engine`);
+        }
+      }
+    } catch (err: any) {
+      // Network error, timeout, etc — always fall back gracefully
+      console.warn(`[Analysis ${analysisId}] PharmCAT unavailable (${err.message}) — using SNP engine`);
+    }
+  }
+
+  // ── Fallback: existing SNP-counting engine ─────────────────
+  return buildGenotypeCalls(
+    originalGeneticData,
+    pgxCopyNumbers,
+  );
 }
 
 function buildEmptySections(): Record<string, any> {

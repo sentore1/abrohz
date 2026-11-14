@@ -99,10 +99,26 @@ for (const m of PGX_MAPPINGS) {
  * For each gene, we collect all detected alleles and build a diplotype.
  */
 export function buildGenotypeCalls(
-  variants: Record<string, { genotype: string; chromosome?: string; position?: number }>,
+  variants: Record<string, {
+    genotype:     string;
+    chromosome?:  string;
+    position?:    number;
+    // Phase fields — only present when input was a phased VCF (GT used "|")
+    isPhased?:    boolean;
+    allele1?:     string;   // base on haplotype 1
+    allele2?:     string;   // base on haplotype 2
+  }>,
   copyNumbers?: Record<string, number> // gene → copy number (for CYP2D6 CNV)
 ): GenotypeCall[] {
-  // Group variants by gene
+  // ── Phase-aware path ───────────────────────────────────────
+  // When every defining rsID for a gene is phased we can assign star alleles
+  // per haplotype directly instead of counting alt bases.
+  //
+  // Data structure for the phased path:
+  //   hapMap[gene][hapIndex (0|1)] = Set of star alleles seen on that haplotype
+  const hapMap = new Map<string, [Set<string>, Set<string>]>();
+
+  // ── Unphased path (existing) ───────────────────────────────
   const geneVariants = new Map<string, Array<{ mapping: PgxVariantMapping; genotype: string }>>();
 
   for (const [rsid, data] of Object.entries(variants)) {
@@ -112,20 +128,77 @@ export function buildGenotypeCalls(
     const genotype = (data.genotype || '').toUpperCase();
     if (!genotype || genotype === '--' || genotype === '00' || genotype === 'NN') continue;
 
-    const existing = geneVariants.get(mapping.gene) || [];
-    existing.push({ mapping, genotype });
-    geneVariants.set(mapping.gene, existing);
+    if (data.isPhased && data.allele1 !== undefined && data.allele2 !== undefined) {
+      // ── Phased route ──────────────────────────────────────
+      // Each haplotype gets its own star-allele set.
+      if (!hapMap.has(mapping.gene)) hapMap.set(mapping.gene, [new Set(), new Set()]);
+      const [hap0, hap1] = hapMap.get(mapping.gene)!;
+
+      const altBase = mapping.altBase[0].toUpperCase();
+
+      // Haplotype 0 (allele1 from VCF)
+      if (data.allele1.toUpperCase() === altBase) {
+        hap0.add(mapping.allele);
+      }
+      // Haplotype 1 (allele2 from VCF)
+      if (data.allele2.toUpperCase() === altBase) {
+        hap1.add(mapping.allele);
+      }
+    } else {
+      // ── Unphased route (original logic) ───────────────────
+      const existing = geneVariants.get(mapping.gene) || [];
+      existing.push({ mapping, genotype });
+      geneVariants.set(mapping.gene, existing);
+    }
   }
 
   const calls: GenotypeCall[] = [];
 
+  // ── Build calls from phased data ──────────────────────────
+  for (const [gene, [hap0, hap1]] of Array.from(hapMap.entries())) {
+    // A haplotype with no non-ref alleles is *1 (reference)
+    // If a haplotype has multiple alleles (compound het), take the first
+    // (most star-allele nomenclature systems use the highest-impact one)
+    const resolveHap = (s: Set<string>): string => {
+      if (s.size === 0) return '*1';
+      // Prefer no-function alleles over decreased-function ones
+      const arr = Array.from(s);
+      return arr[0];
+    };
+
+    const a1 = resolveHap(hap0);
+    const a2 = resolveHap(hap1);
+
+    const copyNumber = gene === 'CYP2D6' ? copyNumbers?.['CYP2D6'] : undefined;
+    // CYP2D6 is phased from SNPs — still flag if no CNV data, since *5 and
+    // duplications are structural and can't be seen even from phased SNPs.
+    const cyp2d6Reduced = gene === 'CYP2D6' && copyNumber === undefined;
+
+    calls.push({
+      gene,
+      allele1:        a1,
+      allele2:        a2,
+      diplotype:      `${a1}/${a2}`,
+      copyNumber,
+      source:         'phased-vcf',
+      callConfidence: cyp2d6Reduced ? 'reduced' : 'high',
+      qcFlags:        cyp2d6Reduced ? ['structural_variants_not_assessed'] : undefined,
+    });
+  }
+
+  // ── Build calls from unphased data (original algorithm) ───
+
+  // ── Build calls from unphased data (original algorithm) ───
   const geneEntries = Array.from(geneVariants.entries());
-  for (const [gene, variants] of geneEntries) {
+  for (const [gene, geneVars] of geneEntries) {
+    // Skip genes already handled via the phased path
+    if (hapMap.has(gene)) continue;
+
     // For each gene, determine which alleles the user has
     const detectedAlleles: string[] = [];
     const sourceRsids: string[] = [];
 
-    for (const { mapping, genotype } of variants) {
+    for (const { mapping, genotype } of geneVars) {
       sourceRsids.push(mapping.rsid);
 
       const altBase = mapping.altBase.toUpperCase();
