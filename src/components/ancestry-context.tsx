@@ -59,17 +59,17 @@ export default function AncestryContext() {
   if (loading || contexts.length === 0) {
     // Show informational card explaining the feature
     return (
-      <Card className="border-blue-100 bg-blue-50">
+      <Card className="border-0" style={{ backgroundColor: '#9381FF' }}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-2">
-            <Globe className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+            <Globe className="h-4 w-4 text-white mt-0.5 shrink-0" />
             <div>
-              <p className="text-xs font-medium text-blue-900">Ancestry-Aware PGx</p>
-              <p className="text-[11px] text-blue-700 mt-1">
+              <p className="text-xs font-medium text-white">Ancestry-Aware PGx</p>
+              <p className="text-[11px] text-white/80 mt-1">
                 Many pharmacogenomic variants have different frequencies and clinical significance depending on your ancestry.
                 For example, CYP2B6*6 affects 30-40% of Africans but only 15-20% of Europeans — and the efavirenz toxicity risk is much higher in African populations.
               </p>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="text-[11px] text-white/60 mt-1">
                 Ancestry-specific context will appear here once ancestry analysis is available.
               </p>
             </div>

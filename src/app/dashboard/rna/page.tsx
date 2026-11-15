@@ -59,8 +59,8 @@ export default function RnaPage() {
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-purple-100 flex items-center justify-center">
-            <FlaskConical className="h-4 w-4 text-purple-600" />
+          <div className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#9381FF' }}>
+            <FlaskConical className="h-4 w-4 text-white" />
           </div>
           <div>
             <h1 className="text-base sm:text-lg font-semibold">RNA Analysis</h1>
@@ -190,7 +190,7 @@ export default function RnaPage() {
                 },
               ].map(({ step, title, desc }) => (
                 <div key={step} className="flex gap-2.5">
-                  <div className="h-5 w-5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold flex items-center justify-center shrink-0">
+                  <div className="h-5 w-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0" style={{ backgroundColor: '#9381FF' }}>
                     {step}
                   </div>
                   <div>

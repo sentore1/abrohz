@@ -337,7 +337,7 @@ export default function RnaUpload({
       )}
 
       {/* Accepted formats info */}
-      <div className="border rounded-lg p-3 bg-gray-50">
+      <div className="rounded-lg p-3 bg-gray-50">
         <div className="flex items-center gap-1.5 mb-2">
           <Info className="h-3 w-3 text-muted-foreground" />
           <p className="text-[10px] sm:text-xs font-medium text-muted-foreground">

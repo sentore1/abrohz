@@ -222,9 +222,9 @@ export default function MedicationDdiPanel() {
           </CardHeader>
           <CardContent className="space-y-3">
             {ddiResult.interactions.length === 0 ? (
-              <div className="flex items-center gap-2 p-3 rounded bg-green-50 border border-green-200">
-                <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                <p className="text-sm text-green-800">No significant interactions detected between your current medications.</p>
+              <div className="flex items-center gap-2 p-3 rounded border-0" style={{ backgroundColor: '#D5B9B2' }}>
+                <CheckCircle2 className="h-4 w-4 text-gray-800 shrink-0" />
+                <p className="text-sm text-gray-800">No significant interactions detected between your current medications.</p>
               </div>
             ) : (
               ddiResult.interactions.map((ddi, i) => (

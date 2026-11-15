@@ -80,7 +80,7 @@ export async function getActiveAIProvider(): Promise<AIProvider | null> {
       id: "env-groq",
       provider_name: "groq",
       api_key: process.env.GROQ_API_KEY,
-      model_name: "llama-3.3-70b-versatile",
+      model_name: "openai/gpt-oss-20b",
       is_active: true,
       is_default: false,
       priority: 2,

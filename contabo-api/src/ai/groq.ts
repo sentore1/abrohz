@@ -12,8 +12,8 @@ const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 // Model selection — use cheap/fast for bulk, better for high-risk
 const MODELS = {
-  fast:    'llama-3.1-8b-instant',    // $0.05/1M tokens — bulk analysis
-  quality: 'llama-3.3-70b-versatile', // $0.59/1M tokens — high-risk variants
+  fast:    'openai/gpt-oss-20b',   // fast + cheap — bulk analysis
+  quality: 'openai/gpt-oss-120b',  // best quality — high-risk variants
 };
 
 export interface NovelVariantInput {

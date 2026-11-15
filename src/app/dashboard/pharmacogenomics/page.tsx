@@ -14,6 +14,8 @@ import {
   HeartPulse,
   FlaskConical,
   Dna,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,7 +46,8 @@ export default function PharmacogenomicsPage() {
   const [drugVariants, setDrugVariants] = useState<DrugVariant[]>([]);
   const [cyp2d6Reduced, setCyp2d6Reduced] = useState(false);
   const [uncoveredGenes, setUncoveredGenes] = useState<string[]>([]);
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
   // Fetch DNA results to surface the drug_response variants
   const fetchDrugResponse = useCallback(async () => {
     try {
@@ -98,8 +101,8 @@ export default function PharmacogenomicsPage() {
       {/* ── Page header ─────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-rose-100 flex items-center justify-center">
-            <Pill className="h-4 w-4 text-rose-600" />
+          <div className="h-8 w-8 rounded-2xl flex items-center justify-center" style={{ backgroundColor: '#9381FF' }}>
+            <Pill className="h-4 w-4 text-white" />
           </div>
           <div>
             <h1 className="text-base sm:text-lg font-semibold">
@@ -120,7 +123,7 @@ export default function PharmacogenomicsPage() {
             <FileText className="h-3 w-3 mr-1" />
             Full DNA Results
           </Button>
-          <Badge className="text-xs bg-rose-600 hover:bg-rose-700 cursor-default">
+          <Badge className="text-xs cursor-default text-white" style={{ backgroundColor: '#9381FF' }}>
             PGx
           </Badge>
         </div>
@@ -130,8 +133,8 @@ export default function PharmacogenomicsPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Card>
           <CardContent className="pt-4 pb-4 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-rose-50 flex items-center justify-center shrink-0">
-              <Dna className="h-4 w-4 text-rose-600" />
+            <div className="h-9 w-9 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: '#9381FF' }}>
+              <Dna className="h-4 w-4 text-white" />
             </div>
             <div>
               <p className="text-xl font-semibold leading-none">
@@ -145,8 +148,8 @@ export default function PharmacogenomicsPage() {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <div className="h-9 w-9 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: '#D97706' }}>
+              <AlertTriangle className="h-4 w-4 text-white" />
             </div>
             <div>
               <p className="text-sm font-medium leading-none">Safety Alerts</p>
@@ -158,8 +161,8 @@ export default function PharmacogenomicsPage() {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
-              <Target className="h-4 w-4 text-indigo-600" />
+            <div className="h-9 w-9 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: '#4338CA' }}>
+              <Target className="h-4 w-4 text-white" />
             </div>
             <div>
               <p className="text-sm font-medium leading-none">Therapy Matches</p>
@@ -225,7 +228,7 @@ export default function PharmacogenomicsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Dna className="h-4 w-4 text-rose-600" />
+                  <Dna className="h-4 w-4" style={{ color: '#9381FF' }} />
                   Drug Response Variants
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -271,10 +274,12 @@ export default function PharmacogenomicsPage() {
                       </p>
                     </div>
                     <div className="grid gap-3">
-                      {drugVariants.map((variant, index) => (
+                      {drugVariants
+                        .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+                        .map((variant, index) => (
                         <div
                           key={index}
-                          className="border rounded-lg p-4 hover:border-rose-200 transition-colors"
+                          className="rounded-lg p-4 bg-gray-50 transition-colors"
                         >
                           <div className="flex items-start justify-between mb-2">
                             <span className="font-mono text-sm font-medium text-blue-600">
@@ -290,6 +295,47 @@ export default function PharmacogenomicsPage() {
                         </div>
                       ))}
                     </div>
+
+                    {/* Pagination */}
+                    {drugVariants.length > ITEMS_PER_PAGE && (
+                      <div className="flex items-center justify-between pt-2 border-t">
+                        <p className="text-xs text-muted-foreground">
+                          Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, drugVariants.length)} of {drugVariants.length} variants
+                        </p>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 w-7 p-0"
+                            disabled={currentPage === 1}
+                            onClick={() => setCurrentPage(p => p - 1)}
+                          >
+                            <ChevronLeft className="h-3.5 w-3.5" />
+                          </Button>
+                          {Array.from({ length: Math.ceil(drugVariants.length / ITEMS_PER_PAGE) }, (_, i) => i + 1).map(page => (
+                            <Button
+                              key={page}
+                              size="sm"
+                              variant={page === currentPage ? "default" : "outline"}
+                              className="h-7 w-7 p-0 text-xs"
+                              style={page === currentPage ? { backgroundColor: '#0085FF', borderColor: '#0085FF', color: 'white' } : {}}
+                              onClick={() => setCurrentPage(page)}
+                            >
+                              {page}
+                            </Button>
+                          ))}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 w-7 p-0"
+                            disabled={currentPage === Math.ceil(drugVariants.length / ITEMS_PER_PAGE)}
+                            onClick={() => setCurrentPage(p => p + 1)}
+                          >
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </CardContent>
@@ -319,14 +365,14 @@ export default function PharmacogenomicsPage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
-                <Activity className="h-3.5 w-3.5 text-rose-600" />
+                <Activity className="h-3.5 w-3.5" style={{ color: '#9381FF' }} />
                 What you get
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {[
                 {
-                  icon: <Dna className="h-3.5 w-3.5 text-rose-500" />,
+                  icon: <Dna className="h-3.5 w-3.5" style={{ color: '#9381FF' }} />,
                   title: "Variant Profile",
                   desc: "Your drug-metabolism genotypes (CYP2D6, CYP2C19, etc.)",
                 },
@@ -361,7 +407,7 @@ export default function PharmacogenomicsPage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
-                <FlaskConical className="h-3.5 w-3.5 text-rose-600" />
+                <FlaskConical className="h-3.5 w-3.5" style={{ color: '#9381FF' }} />
                 How Pharmacogenomics works
               </CardTitle>
               <CardDescription className="text-xs">
@@ -387,7 +433,7 @@ export default function PharmacogenomicsPage() {
                 },
               ].map(({ step, title, desc }) => (
                 <div key={step} className="flex gap-2.5">
-                  <div className="h-5 w-5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold flex items-center justify-center shrink-0">
+                  <div className="h-5 w-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0" style={{ backgroundColor: '#9381FF' }}>
                     {step}
                   </div>
                   <div>
@@ -400,15 +446,15 @@ export default function PharmacogenomicsPage() {
           </Card>
 
           {/* Clinical disclaimer */}
-          <Card className="border-amber-100 bg-amber-50/40">
+          <Card className="border-0" style={{ backgroundColor: '#0083FF' }}>
             <CardContent className="pt-4">
               <div className="flex items-start gap-2.5">
-                <HeartPulse className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+                <HeartPulse className="h-4 w-4 text-white mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-medium text-amber-900">
+                  <p className="text-xs font-medium text-white">
                     Clinical use disclaimer
                   </p>
-                  <p className="text-[11px] text-amber-800 mt-1 leading-relaxed">
+                  <p className="text-[11px] text-white/80 mt-1 leading-relaxed">
                     Pharmacogenomic insights are decision-support, not a
                     prescription. Always consult your physician or pharmacist
                     before starting, stopping, or adjusting any medication.

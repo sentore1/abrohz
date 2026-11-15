@@ -323,7 +323,9 @@ export default function CdssAlerts() {
       {!hasAlerts && !hasCpic && (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground gap-2">
-            <CheckCircle2 className="h-8 w-8 text-green-500" />
+            <div className="h-14 w-14 rounded-2xl flex items-center justify-center" style={{ backgroundColor: '#0083FF' }}>
+              <CheckCircle2 className="h-7 w-7 text-white" />
+            </div>
             <p className="text-sm font-medium">No pharmacogenomic alerts found</p>
             <p className="text-xs">No known drug-gene interactions detected in your genetic profile.</p>
           </CardContent>

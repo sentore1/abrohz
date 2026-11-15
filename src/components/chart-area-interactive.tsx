@@ -228,6 +228,7 @@ export function ChartAreaInteractive() {
               onClick={() => setChartType("area")}
               size="sm"
               variant={chartType === "area" ? "default" : "outline"}
+              style={chartType === "area" ? { backgroundColor: '#0085FF', borderColor: '#0085FF', color: 'white' } : {}}
             >
               <LineChartIcon className="h-3 w-3" />
             </Button>
@@ -235,6 +236,7 @@ export function ChartAreaInteractive() {
               onClick={() => setChartType("bar")}
               size="sm"
               variant={chartType === "bar" ? "default" : "outline"}
+              style={chartType === "bar" ? { backgroundColor: '#0085FF', borderColor: '#0085FF', color: 'white' } : {}}
             >
               <BarChart3Icon className="h-3 w-3" />
             </Button>
@@ -242,6 +244,7 @@ export function ChartAreaInteractive() {
               onClick={() => setChartType("pie")}
               size="sm"
               variant={chartType === "pie" ? "default" : "outline"}
+              style={chartType === "pie" ? { backgroundColor: '#0085FF', borderColor: '#0085FF', color: 'white' } : {}}
             >
               <PieChartIcon className="h-3 w-3" />
             </Button>

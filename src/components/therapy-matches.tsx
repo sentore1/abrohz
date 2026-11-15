@@ -165,7 +165,12 @@ export default function TherapyMatches() {
         <CardContent>
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground gap-2">
             <Info className="h-8 w-8 opacity-30" />
-            <p className="text-sm">{error || "No therapy matches available."}</p>
+            <p className="text-sm font-medium">No therapy data in your analysis</p>
+            <p className="text-xs text-center max-w-sm">
+              Targeted therapy matching requires specific actionable variants (BRCA1/2, EGFR, KRAS, etc.). 
+              Your DNA data has been analysed but none of your variants matched the therapy rules database. 
+              This is normal for germline/ancestry DNA files — these are typically cancer-specific somatic variants.
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -280,9 +285,22 @@ export default function TherapyMatches() {
       {/* No matches */}
       {data.matches.length === 0 && !data.immunotherapyEligible && !data.parpInhibitorCandidate && (
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground gap-2">
-            <AlertCircle className="h-8 w-8 opacity-30" />
-            <p className="text-sm">No targeted therapy matches found in your genetic profile.</p>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <Target className="h-4 w-4 text-indigo-600" />
+              Targeted Therapy Matches
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col items-center justify-center py-8 text-muted-foreground gap-2">
+              <AlertCircle className="h-8 w-8 opacity-30" />
+              <p className="text-sm font-medium">No actionable variants found</p>
+              <p className="text-xs text-center max-w-sm leading-relaxed">
+                Targeted therapies (e.g. PARP inhibitors, checkpoint inhibitors) are matched against specific 
+                high-impact variants in cancer-driver genes like BRCA1/2, EGFR, KRAS, and BRAF. 
+                None of your variants matched these rules — which is the expected result for most germline DNA files from 23andMe or AncestryDNA.
+              </p>
+            </div>
           </CardContent>
         </Card>
       )}

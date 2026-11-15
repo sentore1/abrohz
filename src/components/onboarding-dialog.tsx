@@ -32,7 +32,7 @@ export function OnboardingDialog() {
       title: "Welcome to 4-DNA",
       description: "Unlock the secrets of your genetic code with personalized DNA analysis and insights.",
       media: (
-        <div className="flex h-64 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-blue-800 relative overflow-hidden">
+        <div className="flex h-64 items-center justify-center rounded-lg relative overflow-hidden" style={{ backgroundColor: '#0085FF' }}>
           <div className="absolute inset-0 bg-blue-500/20 animate-pulse" />
           <Dna className="h-24 w-24 text-white" />
         </div>
@@ -42,7 +42,7 @@ export function OnboardingDialog() {
       title: "Upload Your DNA Data",
       description: "Securely upload your raw DNA file from 23andMe, AncestryDNA, or other providers to get started.",
       media: (
-        <div className="flex h-64 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 relative">
+        <div className="flex h-64 items-center justify-center rounded-lg relative" style={{ backgroundColor: '#0085FF' }}>
           <div className="absolute inset-0 bg-white/10 rounded-full w-32 h-32 animate-ping" />
           <Upload className="h-24 w-24 text-white" />
         </div>
@@ -52,7 +52,7 @@ export function OnboardingDialog() {
       title: "Get Personalized Insights",
       description: "Receive detailed analysis on health, fitness, nutrition, and ancestry based on your unique genetic profile.",
       media: (
-        <div className="flex h-64 items-center justify-center rounded-lg bg-gradient-to-br from-blue-400 to-blue-600 relative">
+        <div className="flex h-64 items-center justify-center rounded-lg relative" style={{ backgroundColor: '#0085FF' }}>
           <div className="absolute top-4 left-4 w-2 h-2 bg-white/60 rounded-full animate-bounce" />
           <div className="absolute top-8 right-6 w-1 h-1 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '0.5s' }} />
           <BarChart className="h-24 w-24 text-white" />
@@ -63,7 +63,7 @@ export function OnboardingDialog() {
       title: "Your Data is Secure",
       description: "We use enterprise-grade encryption and never share your genetic information with third parties.",
       media: (
-        <div className="flex h-64 items-center justify-center rounded-lg bg-gradient-to-br from-blue-700 to-blue-900 relative">
+        <div className="flex h-64 items-center justify-center rounded-lg relative" style={{ backgroundColor: '#0085FF' }}>
           <div className="absolute inset-4 border-2 border-white/20 rounded-lg animate-pulse" />
           <Shield className="h-24 w-24 text-white" />
         </div>

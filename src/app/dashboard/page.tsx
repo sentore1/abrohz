@@ -155,7 +155,8 @@ export default function Page() {
               ].map(tab => (
                 <Button key={tab.id} size="sm" variant={activeTab === tab.id ? "default" : "outline"}
                   disabled={tab.disabled} onClick={() => setActiveTab(tab.id)}
-                  className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
+                  className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"
+                  style={activeTab === tab.id ? { backgroundColor: '#0085FF', borderColor: '#0085FF', color: 'white' } : {}}>
                   {tab.icon}<span className="hidden xs:inline">{tab.label}</span>
                 </Button>
               ))}
@@ -210,14 +211,14 @@ export default function Page() {
                     </div>
                   </div>
                   {/* RNA Analysis card */}
-                  <div className="cursor-pointer p-2.5 sm:p-3 rounded-lg bg-purple-50 shadow-md hover:bg-purple-100 transition-colors" onClick={() => setActiveTab("rna")}>
+                  <div className="cursor-pointer p-2.5 sm:p-3 rounded-lg shadow-md transition-colors" style={{ backgroundColor: '#0083FF' }} onClick={() => setActiveTab("rna")}>
                     <div className="flex items-center gap-2 sm:gap-3">
-                      <FlaskConical className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-600" />
+                      <FlaskConical className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-white" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs sm:text-sm font-medium truncate text-purple-900">RNA Analysis</p>
-                        <p className="text-[10px] sm:text-xs text-purple-600">Gene expression</p>
+                        <p className="text-xs sm:text-sm font-medium truncate text-white">RNA Analysis</p>
+                        <p className="text-[10px] sm:text-xs text-white/80">Gene expression</p>
                       </div>
-                      <Badge className="text-[10px] sm:text-xs bg-purple-600 hover:bg-purple-700">New</Badge>
+                      <Badge className="text-[10px] sm:text-xs bg-white text-[#0083FF] hover:bg-white/90">New</Badge>
                     </div>
                   </div>
                 </div>
@@ -322,17 +323,17 @@ export default function Page() {
             {activeTab === "rna" && (
               <div className="space-y-4 sm:space-y-6">
                 {/* RNA intro banner */}
-                <Alert className="border-purple-200 bg-purple-50">
-                  <FlaskConical className="h-3 w-3 sm:h-4 sm:w-4 text-purple-600" />
+                <Alert className="border-[#0085FF] bg-[#0085FF]">
+                  <FlaskConical className="h-6 w-6 sm:h-8 sm:w-8 !text-white !left-2" />
                   <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
                     <div>
-                      <span className="text-xs sm:text-sm font-medium text-purple-900">RNA Analysis — Gene Expression Profiling</span>
-                      <p className="text-[10px] sm:text-xs text-purple-700 mt-0.5">
+                      <span className="text-xs sm:text-sm font-medium text-white">RNA Analysis — Gene Expression Profiling</span>
+                      <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">
                         Upload an RNA-Seq count matrix to see which genes are active in your body right now.
                         {hasDnaResults && " Combined with your DNA data, this enables personalized medicine insights."}
                       </p>
                     </div>
-                    <Button size="sm" className="text-xs bg-purple-600 hover:bg-purple-700 shrink-0" onClick={() => router.push("/dashboard/rna")}>
+                    <Button size="sm" className="text-xs shrink-0 bg-white hover:bg-white/90" style={{ color: '#0085FF' }} onClick={() => router.push("/dashboard/rna")}>
                       <Upload className="h-3 w-3 mr-1" />Upload RNA Data
                     </Button>
                   </AlertDescription>
@@ -340,19 +341,19 @@ export default function Page() {
 
                 {/* What you get grid */}
                 <div className="grid gap-2 sm:gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                  <div className="p-3 border border-transparent rounded-lg bg-white">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className="h-6 w-6 rounded-full bg-purple-100 flex items-center justify-center">
-                        <Activity className="h-3 w-3 text-purple-600" />
+                      <div className="h-6 w-6 rounded-full flex items-center justify-center" style={{ backgroundColor: '#0085FF' }}>
+                        <Activity className="h-3 w-3 text-white" />
                       </div>
                       <p className="text-xs sm:text-sm font-medium">Gene Expression Profile</p>
                     </div>
                     <p className="text-[10px] sm:text-xs text-muted-foreground">See which genes are over or underexpressed in your sample across ~20,000 genes.</p>
                   </div>
-                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                  <div className="p-3 border border-transparent rounded-lg bg-white">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center">
-                        <Dna className="h-3 w-3 text-blue-600" />
+                      <div className="h-6 w-6 rounded-full flex items-center justify-center" style={{ backgroundColor: '#0085FF' }}>
+                        <Dna className="h-3 w-3 text-white" />
                       </div>
                       <p className="text-xs sm:text-sm font-medium">DNA + RNA Correlation</p>
                     </div>
@@ -362,37 +363,37 @@ export default function Page() {
                         : "Upload DNA data first to unlock DNA + RNA correlation analysis."}
                     </p>
                   </div>
-                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                  <div className="p-3 border border-transparent rounded-lg bg-white">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className="h-6 w-6 rounded-full bg-green-100 flex items-center justify-center">
-                        <TrendingUp className="h-3 w-3 text-green-600" />
+                      <div className="h-6 w-6 rounded-full flex items-center justify-center" style={{ backgroundColor: '#0085FF' }}>
+                        <TrendingUp className="h-3 w-3 text-white" />
                       </div>
                       <p className="text-xs sm:text-sm font-medium">Expression Timeline</p>
                     </div>
                     <p className="text-[10px] sm:text-xs text-muted-foreground">Track changes in gene expression over time by uploading multiple RNA snapshots.</p>
                   </div>
-                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                  <div className="p-3 border border-transparent rounded-lg bg-white">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className="h-6 w-6 rounded-full bg-amber-100 flex items-center justify-center">
-                        <Heart className="h-3 w-3 text-amber-600" />
+                      <div className="h-6 w-6 rounded-full flex items-center justify-center" style={{ backgroundColor: '#0085FF' }}>
+                        <Heart className="h-3 w-3 text-white" />
                       </div>
                       <p className="text-xs sm:text-sm font-medium">Transcriptomic Health Signals</p>
                     </div>
                     <p className="text-[10px] sm:text-xs text-muted-foreground">Detect inflammatory, immune, and stress response gene expression patterns.</p>
                   </div>
-                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                  <div className="p-3 border border-transparent rounded-lg bg-white">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className="h-6 w-6 rounded-full bg-red-100 flex items-center justify-center">
-                        <FlaskConical className="h-3 w-3 text-red-600" />
+                      <div className="h-6 w-6 rounded-full flex items-center justify-center" style={{ backgroundColor: '#0085FF' }}>
+                        <FlaskConical className="h-3 w-3 text-white" />
                       </div>
                       <p className="text-xs sm:text-sm font-medium">Pathway Enrichment</p>
                     </div>
                     <p className="text-[10px] sm:text-xs text-muted-foreground">Identify which biological pathways — metabolism, immunity, repair — are most active.</p>
                   </div>
-                  <div className="p-3 border border-purple-100 rounded-lg bg-white">
+                  <div className="p-3 border border-transparent rounded-lg bg-white">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center">
-                        <Salad className="h-3 w-3 text-indigo-600" />
+                      <div className="h-6 w-6 rounded-full flex items-center justify-center" style={{ backgroundColor: '#0085FF' }}>
+                        <Salad className="h-3 w-3 text-white" />
                       </div>
                       <p className="text-xs sm:text-sm font-medium">Personalized Medicine</p>
                     </div>
@@ -404,7 +405,7 @@ export default function Page() {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
-                      <FileText className="h-3 w-3 text-purple-600" />Accepted RNA File Formats
+                      <FileText className="h-3 w-3" style={{ color: '#0085FF' }} />Accepted RNA File Formats
                     </CardTitle>
                     <CardDescription className="text-xs">Upload any of the following from your RNA-Seq pipeline</CardDescription>
                   </CardHeader>
@@ -428,7 +429,7 @@ export default function Page() {
                       ))}
                     </div>
                     <div className="mt-3 flex gap-2">
-                      <Button size="sm" className="text-xs bg-purple-600 hover:bg-purple-700" onClick={() => router.push("/dashboard/rna")}>
+                      <Button size="sm" className="text-xs shrink-0 bg-purple-600 hover:bg-purple-700 text-white" onClick={() => router.push("/dashboard/rna")}>
                         <Upload className="h-3 w-3 mr-1" />Go to RNA Upload
                       </Button>
                       <Button size="sm" variant="outline" className="text-xs" onClick={() => router.push("/dashboard/rna-results")}>
