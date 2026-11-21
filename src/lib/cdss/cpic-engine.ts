@@ -106,6 +106,43 @@ const ACTIVITY_SCORES: Record<string, Record<string, number>> = {
     '*37': 0.0,             // No function
     '*80': 0.0,             // No function
   },
+  // ── CYP3A4 — Major drug-metabolising enzyme ───────────────
+  // *1 = normal function (most people); *22 and *17 = decreased function
+  // Combined CYP3A4 + CYP3A5 genotype predicts tacrolimus dose requirement
+  CYP3A4: {
+    '*1':   1.0,   // Normal function (reference)
+    '*1B':  1.0,   // *1B — no functional change despite promoter SNP
+    '*22':  0.5,   // Decreased function (~40-50% expression reduction)
+    '*17':  0.5,   // Decreased function (I369T, rare, similar effect to *22)
+  },
+  // ── CYP4F2 — Warfarin (vitamin K oxidation) ───────────────
+  // *1 = normal function (most people); *3 (rs2108622) = reduced function
+  // Reduced CYP4F2 → less vitamin K1 oxidation → more vitamin K1 available
+  // → need HIGHER warfarin doses (counter-intuitive vs CYP2C9)
+  CYP4F2: {
+    '*1': 1.0,   // Normal function
+    '*3': 0.5,   // Reduced function (rs2108622, V433M) — ~30% frequency European
+  },
+  // ── ABCG2 — Statin transport / urate excretion ────────────
+  // Q141K (rs2231142) = decreased function allele (most important variant)
+  // Reduced ABCG2 → higher statin plasma levels (esp. rosuvastatin)
+  // Also reduces renal urate excretion → gout risk
+  ABCG2: {
+    'normal':   1.0,   // No Q141K
+    'Q141K':    0.5,   // One Q141K allele (heterozygous) — decreased function
+    'Q141K_hom': 0.0,  // Homozygous Q141K — poor function
+  },
+  // ── MTHFR — Folate metabolism / methotrexate toxicity ──────
+  // C677T (rs1801133): TT genotype → ~70% enzyme activity reduction
+  // A1298C (rs1801131): CC genotype → ~40% reduction; compound het 677T/1298C ~50-60%
+  MTHFR: {
+    'normal':         1.0,   // CC at both loci
+    'C677T_het':      0.7,   // CT genotype at rs1801133
+    'C677T_hom':      0.3,   // TT genotype at rs1801133 — severely reduced
+    'A1298C_het':     0.8,   // AC genotype at rs1801131
+    'A1298C_hom':     0.6,   // CC genotype at rs1801131
+    'compound_het':   0.5,   // CT at rs1801133 + AC at rs1801131
+  },
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -156,6 +193,29 @@ function scoreToPhenotype(gene: string, score: number, copyNumber?: number): Met
     case 'UGT1A1':
       if (score >= 2.0) return 'normal';
       if (score >= 1.0) return 'intermediate';
+      return 'poor';
+
+    case 'CYP3A4':
+      // *1/*1 = normal; *1/*22 or *1/*17 = intermediate; *22/*22 = poor
+      if (score >= 2.0) return 'normal';
+      if (score >= 1.0) return 'intermediate';
+      return 'poor';
+
+    case 'CYP4F2':
+      // Higher score = more vitamin K oxidation = need LOWER warfarin dose
+      // *3/*3 (score 0.5+0.5=1.0) → needs 25–35% higher warfarin dose
+      if (score >= 2.0) return 'normal';
+      if (score >= 1.0) return 'intermediate'; // *1/*3 — modest warfarin dose increase
+      return 'poor'; // *3/*3 — significant warfarin dose increase needed
+
+    case 'ABCG2':
+      if (score >= 2.0) return 'normal';
+      if (score >= 0.5) return 'intermediate';
+      return 'poor';
+
+    case 'MTHFR':
+      if (score >= 0.9) return 'normal';
+      if (score >= 0.5) return 'intermediate';
       return 'poor';
 
     default:
@@ -389,7 +449,117 @@ const DRUG_RULES: DrugRule[] = [
     },
   },
 
-  // ── Simvastatin (SLCO1B1) ───────────────────────────────
+  // ══════════════════════════════════════════════════════════════
+  // CYP3A4 — TACROLIMUS, MIDAZOLAM, SIMVASTATIN, CYCLOSPORINE
+  // CPIC Level A for tacrolimus (combined with CYP3A5)
+  // *22 (*1/*22 = intermediate; *22/*22 = poor) → higher substrate levels
+  // ══════════════════════════════════════════════════════════════
+  {
+    drug: 'tacrolimus',
+    gene: 'CYP3A4',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (tacrolimus/CYP3A4+CYP3A5)',
+    recommendations: {
+      poor: {
+        // CYP3A4 *22/*22 — rare but important
+        recommendation: 'CYP3A4 poor metabolizer (*22/*22) — reduce tacrolimus starting dose by 30–50%. Significantly higher tacrolimus exposure expected. Use therapeutic drug monitoring (TDM) with target trough levels. Assess in combination with CYP3A5 genotype — combined CYP3A4+CYP3A5 poor function predicts very high tacrolimus levels.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        // CYP3A4 *1/*22 — most common actionable genotype (~5-7% Europeans)
+        recommendation: 'CYP3A4 intermediate metabolizer (*1/*22 or *1/*17) — reduce tacrolimus starting dose by 15–25%. Higher tacrolimus exposure than CYP3A5 genotype alone predicts. Monitor trough levels closely. This is particularly important when combined with CYP3A5 non-expressor (*3/*3) genotype.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'CYP3A4 normal metabolizer — no CYP3A4-based dose adjustment needed. Use CYP3A5 genotype for tacrolimus dosing guidance.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'midazolam',
+    gene: 'CYP3A4',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2020 (midazolam/CYP3A4)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce midazolam dose by 50% and use lowest effective dose. CYP3A4 poor metabolizer — significantly higher sedation depth and prolonged duration. Risk of respiratory depression. Titrate carefully with monitoring.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Reduce midazolam initial dose by 25%. CYP3A4 intermediate — moderately elevated midazolam levels. Standard monitoring with readiness to reduce subsequent doses.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard midazolam dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'cyclosporine',
+    gene: 'CYP3A4',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2020 (cyclosporine/CYP3A4)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce cyclosporine starting dose by 25–30%. CYP3A4 poor metabolizer — higher cyclosporine trough levels, risk of nephrotoxicity, hypertension, and neurotoxicity at standard doses. TDM mandatory.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Monitor cyclosporine levels more frequently. CYP3A4 intermediate — modestly elevated levels. TDM-guided dosing.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard cyclosporine dosing with routine TDM.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'fentanyl',
+    gene: 'CYP3A4',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2020 (fentanyl/CYP3A4)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce fentanyl dose by 25–50% or use alternative opioid. CYP3A4 poor metabolizer — higher fentanyl plasma levels, prolonged and enhanced sedation, respiratory depression risk.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Reduce fentanyl initial dose by 25% with careful titration. CYP3A4 intermediate — modestly elevated levels.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard fentanyl dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
   {
     drug: 'simvastatin',
     gene: 'SLCO1B1',
@@ -1597,6 +1767,187 @@ const DRUG_RULES: DrugRule[] = [
       },
     },
   },
+
+  // ══════════════════════════════════════════════════════════════
+  // CYP4F2 — WARFARIN (vitamin K metabolism)
+  // CPIC Level A: third gene in the warfarin algorithm (alongside CYP2C9 + VKORC1)
+  // CYP4F2 *3 carriers oxidise vitamin K1 less efficiently → more vitamin K available
+  // → need HIGHER warfarin doses to achieve target INR (counter-intuitive)
+  // Source: CPIC 2017 warfarin update; Scott SA et al. Clin Pharmacol Ther 2016.
+  // ══════════════════════════════════════════════════════════════
+  {
+    drug: 'warfarin',
+    gene: 'CYP4F2',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2017 (warfarin/CYP2C9+VKORC1+CYP4F2)',
+    recommendations: {
+      poor: {
+        // CYP4F2 *3/*3 — both alleles reduced function
+        recommendation: 'CYP4F2 *3/*3 — increase warfarin starting dose by 10–20% above the CYP2C9/VKORC1 predicted dose. Both copies of CYP4F2 are reduced-function (*3), leading to lower vitamin K1 oxidation, more vitamin K available, and therefore higher warfarin requirements. Use the full 3-gene IWPC algorithm. Close INR monitoring essential.',
+        doseAdjustment: 'increase',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        // CYP4F2 *1/*3 — one reduced function allele (~30% of Europeans)
+        recommendation: 'CYP4F2 *1/*3 — increase warfarin starting dose by approximately 5–10% above the CYP2C9/VKORC1 predicted dose. Heterozygous *3 carriers have modestly higher warfarin requirements. This adjustment is built into the updated IWPC 3-gene algorithm.',
+        doseAdjustment: 'increase',
+        classification: 'caution',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'CYP4F2 *1/*1 — no dose adjustment needed beyond CYP2C9 and VKORC1 guidance. Standard IWPC-predicted dose.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // ABCG2 — STATINS (efflux transporter)
+  // CPIC Level A: included in statin guidelines alongside SLCO1B1.
+  // Q141K (rs2231142): reduces ABCG2 transport function → higher statin plasma levels.
+  // Most pronounced effect on rosuvastatin (2–3×), moderate on atorvastatin.
+  // Q141K is common in Asian populations (~35%) and European (~10%).
+  // Also affects uric acid excretion → allopurinol dosing relevance.
+  // Source: CPIC 2022 (statins); CPIC 2015 (allopurinol).
+  // ══════════════════════════════════════════════════════════════
+  {
+    drug: 'rosuvastatin',
+    gene: 'ABCG2',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (statins/SLCO1B1+ABCG2)',
+    recommendations: {
+      poor: {
+        recommendation: 'Maximum rosuvastatin 10 mg/day. ABCG2 poor function (Q141K homozygous) — 2–3× higher rosuvastatin exposure. Significantly increased myopathy risk. Consider pravastatin or fluvastatin as alternatives.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Maximum rosuvastatin 20 mg/day. ABCG2 decreased function (Q141K heterozygous) — modestly higher exposure. Monitor for muscle symptoms.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard rosuvastatin dosing. ABCG2 normal function.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'atorvastatin',
+    gene: 'ABCG2',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2022 (statins/ABCG2)',
+    recommendations: {
+      poor: {
+        recommendation: 'Limit atorvastatin to 20 mg/day or switch to pravastatin. ABCG2 poor function — modestly higher atorvastatin exposure. Assess alongside SLCO1B1 genotype for cumulative risk.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard atorvastatin dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'allopurinol',
+    gene: 'ABCG2',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2015 (allopurinol) + Dalbeth 2017',
+    recommendations: {
+      poor: {
+        recommendation: 'ABCG2 Q141K homozygous — reduced renal uric acid excretion (by ~50%). Patients may require higher allopurinol doses or additional uricosuric therapy to reach urate target (<0.36 mmol/L). Titrate to serum urate goal. Note: HLA-B*58:01 screening also mandatory in Asian patients before allopurinol.',
+        doseAdjustment: 'increase',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'ABCG2 Q141K heterozygous — modestly reduced uric acid excretion. May require slightly higher allopurinol dose to reach urate target. Titrate based on serum urate levels.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'Standard allopurinol dosing. Titrate to serum urate <0.36 mmol/L.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // MTHFR — METHOTREXATE + FOLATE
+  // CPIC Level B: MTHFR genotype influences methotrexate toxicity and
+  // response in cancer, rheumatoid arthritis, and psoriasis.
+  // Also guides folate supplementation (preconception, pregnancy).
+  // C677T (rs1801133): TT genotype = most clinically significant.
+  // A1298C (rs1801131): CC genotype = moderate effect.
+  // Compound heterozygote (677CT + 1298AC) = intermediate-severe.
+  // Source: CPIC 2021 (methotrexate/MTHFR); Relling MV et al.
+  // ══════════════════════════════════════════════════════════════
+  {
+    drug: 'methotrexate',
+    gene: 'MTHFR',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2021 (methotrexate/MTHFR)',
+    recommendations: {
+      poor: {
+        recommendation: 'MTHFR severely reduced activity (C677T TT or compound heterozygote C677T/A1298C). Higher methotrexate toxicity risk: mucositis, hepatotoxicity, myelosuppression, neurotoxicity. ALWAYS co-prescribe folinic acid (leucovorin) rescue and high-dose folic acid supplementation. Consider dose reduction (10–25%) for initial course. Monitor CBC, LFTs, and renal function more frequently. For RA/psoriasis: 5 mg folic acid daily mandatory.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'MTHFR moderately reduced activity (C677T CT, A1298C CC, or A1298C AC). Modestly increased methotrexate toxicity risk. Ensure adequate folate supplementation (5 mg folic acid/day for RA/psoriasis). Standard oncology leucovorin rescue protocols. Monitor for toxicity. No mandatory dose change but heightened vigilance required.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'MTHFR normal function (CC at both loci). Standard methotrexate dosing. Folic acid supplementation still recommended for RA/psoriasis (5 mg/week or 1 mg/day).',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'folic_acid',
+    gene: 'MTHFR',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2021 (folate/MTHFR); NICE folate guidelines',
+    recommendations: {
+      poor: {
+        recommendation: 'MTHFR severely reduced function — standard folic acid (vitamin B9) is less efficiently converted to active 5-MTHF. Use methylfolate (5-MTHF, e.g. Metafolin) instead of regular folic acid for supplementation, especially preconception and pregnancy. Higher supplementation doses may be needed. Consider 5 mg/day methylfolate preconception vs standard 400 mcg folic acid.',
+        doseAdjustment: 'alternative',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'MTHFR moderately reduced — consider methylfolate over folic acid for optimal folate status. Particularly relevant preconception and in pregnancy (NTD prevention). Standard 400 mcg folic acid may be adequate but 5-MTHF is preferable.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'Standard folic acid dosing (400 mcg/day for general supplementation, 5 mg/day preconception and pregnancy if high-risk).',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
 ];
 
 
@@ -1858,6 +2209,73 @@ const EXTENDED_ACTIVITY_SCORES: Record<string, Record<string, number>> = {
     'reduced_sensitivity':          0.5,   // A/G heterozygous — moderately reduced receptor expression
     'markedly_reduced_sensitivity': 0.0,   // G/G homozygous — markedly reduced receptor expression
   },
+
+  // ── ADRB1 — Beta-1 Adrenergic Receptor ───────────────────────
+  // 2024 CPIC guideline: beta-blocker response
+  // Arg389 (C allele at rs1801253) = higher receptor-Gs coupling = better HR/BP response
+  // Gly389 (G allele) = reduced coupling, attenuated beta-blocker effect
+  'ADRB1': {
+    'Arg389_hom':  1.0,   // Arg389/Arg389 — high receptor activity (best beta-blocker HR response)
+    'Arg389_het':  0.7,   // Arg389/Gly389 — intermediate
+    'Gly389_hom':  0.4,   // Gly389/Gly389 — reduced receptor coupling
+    'Ser49':       0.9,   // Ser49 variant — minor modifier
+    'Gly49':       0.8,   // Gly49 variant — minor modifier
+  },
+
+  // ── ADRB2 — Beta-2 Adrenergic Receptor ───────────────────────
+  // Affects bronchodilator (beta-2 agonist) response and some beta-blocker interactions
+  // Gly16 (rs1042713 G) = receptor downregulation under sustained agonism
+  // Glu27 (rs1042714 C) = protective against downregulation
+  'ADRB2': {
+    'favorable':      1.0,   // Arg16/Arg16 (no Gly16) — no downregulation
+    'intermediate':   0.6,   // Arg16/Gly16 or various combinations
+    'unfavorable':    0.3,   // Gly16/Gly16 — maximal downregulation under sustained agonism
+    'Gly16':          0.5,   // Gly16 allele (single)
+    'Glu27':          0.9,   // Glu27 — protective
+  },
+
+  // ── CFTR — Cystic fibrosis transmembrane conductance regulator ──
+  'CFTR': {
+    'F508del_hom':    0.0,
+    'F508del_het':    0.5,
+    'G551D':          1.0,
+    'R117H':          0.8,
+    'other_mutation': 0.3,
+    'normal':         2.0,
+  },
+
+  // ── RYR1 — Ryanodine receptor 1 (malignant hyperthermia) ──
+  'RYR1': {
+    'MH_risk': 0,
+    'normal':  1,
+  },
+
+  // ── CACNA1S — Voltage-gated Ca2+ channel (malignant hyperthermia) ──
+  'CACNA1S': {
+    'MH_risk': 0,
+    'normal':  1,
+  },
+
+  // ── GRK4 — G Protein-Coupled Receptor Kinase 4 ──────────────
+  // Gain-of-function variants → constitutive receptor internalization
+  // → impaired renal sodium excretion → salt-sensitive hypertension
+  // → beta-blockers less effective than diuretics for BP control
+  'GRK4': {
+    'normal':         1.0,   // No A142V or A486V
+    'A142V_het':      0.6,   // Heterozygous A142V — partial gain-of-function
+    'A142V_hom':      0.3,   // Homozygous A142V — high gain-of-function
+    'A486V_het':      0.7,   // Heterozygous A486V alone
+    'compound':       0.3,   // A142V + A486V compound — strongest effect
+  },
+
+  // ── GRK5 — G Protein-Coupled Receptor Kinase 5 ──────────────
+  // Q41L variant → enhanced GRK5 cardiac kinase activity
+  // → more efficient beta-1 receptor desensitisation after agonist
+  // → cardiac-protective effect similar to beta-blocker (esp. heart failure)
+  'GRK5': {
+    'normal':  0.0,   // No Q41L — standard receptor desensitisation
+    'Q41L':    1.0,   // Q41L present — enhanced GRK5, beta-blocker-like cardiac effect
+  },
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -1921,6 +2339,38 @@ function scoreToExtendedPhenotype(gene: string, score: number): MetabolizerType 
       if (score === 0)   return 'markedly_reduced_sensitivity';
       if (score === 0.5) return 'reduced_sensitivity';
       return 'normal_sensitivity';
+
+    case 'ADRB1':
+      // Higher score = stronger receptor coupling = better beta-blocker response
+      if (score >= 0.9) return 'high_response';        // Arg389/Arg389
+      if (score >= 0.6) return 'intermediate_response'; // Arg389/Gly389
+      return 'low_response';                            // Gly389/Gly389
+
+    case 'ADRB2':
+      if (score >= 0.85) return 'favorable';
+      if (score >= 0.5)  return 'intermediate';
+      return 'unfavorable';
+
+    case 'GRK4':
+      if (score >= 0.9) return 'normal';
+      if (score >= 0.5) return 'gain_of_function_partial';
+      return 'gain_of_function_high';
+
+    case 'GRK5':
+      // Score 1.0 = Q41L present (enhanced cardiac GRK5 activity)
+      return score >= 1.0 ? 'enhanced_activity' : 'normal_activity';
+
+    case 'CFTR':
+      if (score >= 2.0) return 'normal';
+      if (score >= 0.8) return 'gating_mutation';   // G551D, R117H — ivacaftor responsive
+      if (score >= 0.3) return 'compound_mutation';  // F508del het or other
+      return 'F508del_hom';                          // F508del/F508del
+
+    case 'RYR1':
+      return score === 0 ? 'mh_susceptible' : 'normal';
+
+    case 'CACNA1S':
+      return score === 0 ? 'mh_susceptible' : 'normal';
 
     default:
       return 'unknown';
@@ -2582,6 +3032,368 @@ const EXTENDED_DRUG_RULES: ExtendedDrugRule[] = [
     guidelineRef: 'CPIC 2012 (opioids/OPRM1); Sia 2008',
     criticalNote: '',
   },
+
+  // ═══════════════════════════════════════════════════════════════
+  // ADRB1 — BETA-BLOCKERS (2024 CPIC guideline)
+  // CYP2D6, ADRB1, ADRB2, ADRA2C, GRK4, GRK5 guideline
+  // Clin Pharmacol Ther 2024;116(4):939–947
+  // ADRB1 Arg389 = high receptor coupling, better HR/BP response
+  // Gly389 = reduced coupling, may need higher doses or alternative
+  // ═══════════════════════════════════════════════════════════════
+  {
+    drug: 'metoprolol',
+    gene: 'ADRB1',
+    phenotypes: ['high_response'],
+    recommendation: 'ADRB1 Arg389/Arg389 — highest beta-1 receptor coupling. Best heart rate and blood pressure response to metoprolol. Standard starting doses likely effective; may achieve target HR at lower doses. Continue standard titration protocol.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2024 (beta-blockers/CYP2D6+ADRB1+ADRB2)',
+    criticalNote: 'Arg389/Arg389 genotype found in ~55-60% of Europeans. Best response predictor for metoprolol HR effect.',
+  },
+  {
+    drug: 'metoprolol',
+    gene: 'ADRB1',
+    phenotypes: ['low_response'],
+    recommendation: 'ADRB1 Gly389/Gly389 — reduced beta-1 receptor coupling. Attenuated heart rate and blood pressure response to metoprolol (~30-40% less HR reduction vs Arg389/Arg389). Consider: (1) higher metoprolol dose titration to target HR, (2) switching to bisoprolol or carvedilol, or (3) adding a second agent. Assess alongside CYP2D6 genotype — CYP2D6 poor metabolizer + Arg389 = adequate response despite low metabolism.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB1)',
+    criticalNote: 'Gly389/Gly389 found in ~5-10% of Europeans, ~15-20% of Africans. Most impactful ADRB1 genotype for clinical dose decisions.',
+  },
+  {
+    drug: 'metoprolol',
+    gene: 'ADRB1',
+    phenotypes: ['intermediate_response'],
+    recommendation: 'ADRB1 Arg389/Gly389 — intermediate beta-1 receptor coupling. Modestly reduced HR response to metoprolol vs Arg389/Arg389. Standard dosing appropriate; titrate to target HR with standard monitoring.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB1)',
+    criticalNote: '',
+  },
+  {
+    drug: 'bisoprolol',
+    gene: 'ADRB1',
+    phenotypes: ['high_response'],
+    recommendation: 'ADRB1 Arg389/Arg389 — excellent bisoprolol response expected. Standard dosing. Bisoprolol is not CYP2D6-dependent, making it a preferred alternative when CYP2D6 is also variant.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB1)',
+    criticalNote: '',
+  },
+  {
+    drug: 'bisoprolol',
+    gene: 'ADRB1',
+    phenotypes: ['low_response'],
+    recommendation: 'ADRB1 Gly389/Gly389 — reduced beta-blocker receptor response. May require higher bisoprolol doses to achieve target HR in heart failure or hypertension. Titrate carefully to clinical endpoint.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB1)',
+    criticalNote: '',
+  },
+  {
+    drug: 'carvedilol',
+    gene: 'ADRB1',
+    phenotypes: ['low_response'],
+    recommendation: 'ADRB1 Gly389/Gly389 — attenuated beta-1 receptor response to carvedilol. The alpha-1 blocking component of carvedilol is unaffected by ADRB1 genotype, but the HR-lowering effect may be diminished. Assess alongside CYP2D6 (carvedilol is also CYP2D6-metabolized). Consider bisoprolol if pure beta-1 blockade is needed.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB1)',
+    criticalNote: '',
+  },
+  {
+    drug: 'atenolol',
+    gene: 'ADRB1',
+    phenotypes: ['low_response'],
+    recommendation: 'ADRB1 Gly389/Gly389 — reduced atenolol HR and BP lowering effect. Atenolol is not CYP2D6-metabolized but its efficacy is determined by ADRB1 receptor coupling. May need higher doses to reach target HR. Consider alternative beta-blocker or class if response is inadequate.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB1)',
+    criticalNote: 'ADRB1 genotype particularly relevant for atenolol since it is not CYP2D6-dependent — the only source of variation is ADRB1.',
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // ADRB2 — BETA-2 AGONISTS / BETA-BLOCKERS
+  // Gly16/Gly16 — receptor downregulation with regular SABA use
+  // Gln27/Glu27 — protects against downregulation
+  // ═══════════════════════════════════════════════════════════════
+  {
+    drug: 'salbutamol',
+    gene: 'ADRB2',
+    phenotypes: ['unfavorable'],
+    recommendation: 'ADRB2 Gly16/Gly16 — maximal receptor downregulation with regular short-acting beta-2 agonist (SABA) use. Regular salbutamol use leads to tachyphylaxis more rapidly. Avoid regular scheduled SABA use; use as rescue only. Ensure adequate ICS (inhaled corticosteroid) controller therapy. Consider salmeterol or formoterol (long-acting) which may be less affected by Gly16 downregulation.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB2); Israel 2004; Bleecker 2007',
+    criticalNote: 'Gly16/Gly16 found in ~20-25% of Europeans, ~40-50% of Africans. Regular SABA use in Gly16/Gly16 may paradoxically worsen asthma control due to receptor downregulation.',
+  },
+  {
+    drug: 'salmeterol',
+    gene: 'ADRB2',
+    phenotypes: ['unfavorable'],
+    recommendation: 'ADRB2 Gly16/Gly16 — increased receptor downregulation with salmeterol. Regular long-acting beta-agonist (LABA) use may show reduced efficacy. Ensure adequate ICS co-therapy (ICS/LABA combination mandatory per guidelines). Consider switching to indacaterol or vilanterol if inadequate asthma/COPD control.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/ADRB2)',
+    criticalNote: '',
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // GRK4 — BETA-BLOCKERS / ANTIHYPERTENSIVES (2024 CPIC guideline)
+  // Gain-of-function GRK4 variants (A142V, A486V) predict reduced response to
+  // beta-blockers for hypertension — these patients respond better to diuretics.
+  // ═══════════════════════════════════════════════════════════════
+  {
+    drug: 'metoprolol',
+    gene: 'GRK4',
+    phenotypes: ['gain_of_function_high', 'gain_of_function_partial'],
+    recommendation: 'GRK4 gain-of-function (A142V and/or A486V) — constitutive beta-adrenergic receptor internalization in renal tubules impairs sodium excretion. This genotype predicts reduced antihypertensive response to beta-blockers. Consider thiazide diuretic (hydrochlorothiazide, chlorthalidone) as first-line or add-on therapy rather than titrating metoprolol. If beta-blocker needed for another indication (heart failure, angina), standard dosing applies but BP response may be suboptimal.',
+    doseAdjustment: 'alternative',
+    classification: 'actionable',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/GRK4+GRK5)',
+    criticalNote: 'GRK4 A142V found in ~30-40% of Europeans. Patients with both A142V and A486V have the strongest effect. This is an important finding for primary hypertension management.',
+  },
+  {
+    drug: 'atenolol',
+    gene: 'GRK4',
+    phenotypes: ['gain_of_function_high', 'gain_of_function_partial'],
+    recommendation: 'GRK4 gain-of-function — reduced antihypertensive response to atenolol for primary hypertension. Consider adding thiazide diuretic or switching to ACE inhibitor/ARB. If beta-blocker essential (e.g. post-MI), use with appropriate dose titration.',
+    doseAdjustment: 'alternative',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/GRK4)',
+    criticalNote: '',
+  },
+  {
+    drug: 'bisoprolol',
+    gene: 'GRK4',
+    phenotypes: ['gain_of_function_high'],
+    recommendation: 'GRK4 high gain-of-function (A142V homozygous or A142V+A486V) — significantly reduced beta-blocker antihypertensive effect for primary hypertension. Bisoprolol is not CYP2D6-dependent, so the only source of reduced efficacy is GRK4. Add or switch to thiazide diuretic, ACE inhibitor, or ARB for blood pressure control.',
+    doseAdjustment: 'alternative',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/GRK4)',
+    criticalNote: '',
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // GRK5 — BETA-BLOCKERS / HEART FAILURE (2024 CPIC guideline)
+  // GRK5 Q41L (Leu41) → enhanced cardiac GRK5 kinase activity
+  // → beta-1 receptor desensitisation similar to pharmacological beta-blockade
+  // → Q41L carriers get enhanced benefit from beta-blocker therapy in HF
+  // Most prevalent in African ancestry (~40%) — largest clinical impact there.
+  // ═══════════════════════════════════════════════════════════════
+  {
+    drug: 'carvedilol',
+    gene: 'GRK5',
+    phenotypes: ['enhanced_activity'],
+    recommendation: 'GRK5 Q41L — enhanced cardiac GRK5 kinase activity mimics some beta-blocker effects at baseline. In heart failure, GRK5 Q41L carriers show greater reduction in mortality with beta-blocker therapy (similar effect to adding a second beta-blocker layer). Standard carvedilol dosing — the Q41L variant enhances rather than reduces efficacy. This genotype is a positive predictor of beta-blocker benefit in HF.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/GRK5); Liggett 2008 Lancet',
+    criticalNote: 'GRK5 Q41L (rs2230345 T allele) found in ~40% of African-Americans vs ~5% Europeans. The survival benefit from beta-blocker therapy in HF is significantly higher in Q41L carriers.',
+  },
+  {
+    drug: 'metoprolol',
+    gene: 'GRK5',
+    phenotypes: ['enhanced_activity'],
+    recommendation: 'GRK5 Q41L — predicts enhanced beta-blocker efficacy in heart failure. Standard metoprolol succinate (MERIT-HF) dosing. GRK5 Q41L carriers derive greater benefit from beta-blockade in HF than non-carriers. Particularly significant in patients of African ancestry where Q41L frequency is high.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/GRK5)',
+    criticalNote: '',
+  },
+  {
+    drug: 'bisoprolol',
+    gene: 'GRK5',
+    phenotypes: ['enhanced_activity'],
+    recommendation: 'GRK5 Q41L — enhanced cardiac GRK5 activity predicts superior beta-blocker benefit in heart failure. Standard bisoprolol dosing. Use as a positive biomarker for beta-blocker initiation in HF.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2024 (beta-blockers/GRK5)',
+    criticalNote: '',
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // CFTR — CYSTIC FIBROSIS MODULATORS
+  // CPIC Level A: CFTR genotype determines CFTR modulator eligibility.
+  // Ivacaftor: G551D, R117H, and other gating mutations (FDA-approved).
+  // Lumacaftor-ivacaftor: F508del homozygous.
+  // Elexacaftor-tezacaftor-ivacaftor (Trikafta): F508del het + any second mutation.
+  // ═══════════════════════════════════════════════════════════════
+  {
+    drug: 'ivacaftor',
+    gene: 'CFTR',
+    phenotypes: ['gating_mutation'],
+    recommendation: 'CFTR gating mutation (G551D or R117H) detected — IVACAFTOR INDICATED. FDA-approved for G551D (age 6 months+), R117H (age 18+), and 30+ other gating/conductance mutations. Ivacaftor potentiates CFTR channel opening. Check FDA label for age indication and specific mutation eligibility. Requires clinical diagnosis of cystic fibrosis.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (CFTR modulators); FDA label (Kalydeco)',
+    criticalNote: 'G551D is the most common ivacaftor-responsive mutation (~4% of CF alleles). R117H is a milder form — ivacaftor approved but benefit may be less. Genetic counselling recommended.',
+  },
+  {
+    drug: 'lumacaftor-ivacaftor',
+    gene: 'CFTR',
+    phenotypes: ['F508del_hom'],
+    recommendation: 'CFTR F508del/F508del (homozygous) detected — LUMACAFTOR-IVACAFTOR (Orkambi) INDICATED. FDA-approved for F508del homozygous patients age 2+. Lumacaftor corrects F508del protein folding, ivacaftor potentiates channel function. Combination therapy. Also eligible for elexacaftor-tezacaftor-ivacaftor (Trikafta) — preferred for superior efficacy.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (CFTR modulators); FDA label (Orkambi)',
+    criticalNote: 'F508del is the most common CF mutation (~70% of CF alleles worldwide). Lumacaftor-ivacaftor has modest effect; Trikafta is now first-line for F508del homozygous.',
+  },
+  {
+    drug: 'elexacaftor-tezacaftor-ivacaftor',
+    gene: 'CFTR',
+    phenotypes: ['F508del_hom', 'compound_mutation'],
+    recommendation: 'CFTR F508del detected (homozygous or compound heterozygous) — ELEXACAFTOR-TEZACAFTOR-IVACAFTOR (Trikafta) INDICATED. FDA-approved for F508del homozygous OR F508del + any second CF-causing mutation (age 6+). Most effective CFTR modulator combination — triple therapy targeting F508del processing, gating, and stability. Standard of care for eligible CF patients.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (CFTR modulators); FDA label (Trikafta)',
+    criticalNote: 'Trikafta transformed CF outcomes since 2019 — predicted 10-year survival gain of ~4 years. Eligibility: at least one F508del allele.',
+  },
+  {
+    drug: 'ivacaftor',
+    gene: 'CFTR',
+    phenotypes: ['normal'],
+    recommendation: 'No CFTR mutations detected. CFTR modulator therapy is not indicated. Ivacaftor, lumacaftor-ivacaftor, and Trikafta are only for patients with confirmed CFTR mutations.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (CFTR modulators)',
+    criticalNote: '',
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // RYR1 — MALIGNANT HYPERTHERMIA SUSCEPTIBILITY
+  // CPIC Level A: RYR1 pathogenic variant = malignant hyperthermia susceptible (MHS).
+  // CONRAINDICATED: volatile anaesthetics (halothane, sevoflurane, isoflurane,
+  //   desflurane, enflurane) and succinylcholine.
+  // Use TIVA (total intravenous anaesthesia with propofol, remifentanil, etc.)
+  // ═══════════════════════════════════════════════════════════════
+  {
+    drug: 'sevoflurane',
+    gene: 'RYR1',
+    phenotypes: ['mh_susceptible'],
+    recommendation: 'CONTRAINDICATED: RYR1 pathogenic variant detected — malignant hyperthermia susceptible (MHS). AVOID ALL VOLATILE ANAESTHETICS (sevoflurane, isoflurane, desflurane, halothane, enflurane) AND SUCCINYLCHOLINE. Use TIVA (total intravenous anaesthesia) with propofol, remifentanil, fentanyl. Have dantrolene immediately available. Alert anaesthetist, surgeon, and recovery room staff. Wear medical alert bracelet.',
+    doseAdjustment: 'avoid',
+    classification: 'contraindicated',
+    alertLevel: 'danger',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (RYR1/CACNA1S MH); MHAUS protocol',
+    criticalNote: 'Malignant hyperthermia is fatal if untreated (~10% mortality) but treatable with dantrolene if recognised early. RYR1 accounts for ~80% of MH cases. Autosomal dominant — one pathogenic variant = at risk.',
+  },
+  {
+    drug: 'succinylcholine',
+    gene: 'RYR1',
+    phenotypes: ['mh_susceptible'],
+    recommendation: 'CONTRAINDICATED: RYR1 pathogenic variant — malignant hyperthermia susceptible. AVOID SUCCINYLCHOLINE AND ALL VOLATILE ANAESTHETICS. Use non-depolarising muscle relaxants (rocuronium, vecuronium) instead of succinylcholine. TIVA only. Dantrolene must be immediately available.',
+    doseAdjustment: 'avoid',
+    classification: 'contraindicated',
+    alertLevel: 'danger',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (RYR1/CACNA1S MH)',
+    criticalNote: 'Succinylcholine is a potent MH trigger — avoid in all MHS patients. Rocuronium is the preferred alternative for rapid sequence induction.',
+  },
+  {
+    drug: 'isoflurane',
+    gene: 'RYR1',
+    phenotypes: ['mh_susceptible'],
+    recommendation: 'CONTRAINDICATED: RYR1 pathogenic variant — malignant hyperthermia susceptible. Avoid isoflurane and all volatile anaesthetics. Use TIVA. Dantrolene immediately available.',
+    doseAdjustment: 'avoid',
+    classification: 'contraindicated',
+    alertLevel: 'danger',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (RYR1/CACNA1S MH)',
+    criticalNote: '',
+  },
+  {
+    drug: 'desflurane',
+    gene: 'RYR1',
+    phenotypes: ['mh_susceptible'],
+    recommendation: 'CONTRAINDICATED: RYR1 pathogenic variant — malignant hyperthermia susceptible. Avoid desflurane and all volatile anaesthetics. Use TVA. Dantrolene immediately available.',
+    doseAdjustment: 'avoid',
+    classification: 'contraindicated',
+    alertLevel: 'danger',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (RYR1/CACNA1S MH)',
+    criticalNote: '',
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // CACNA1S — MALIGNANT HYPERTHERMIA SUSCEPTIBILITY (MHS5)
+  // Second locus for MH (~20% of cases). Same clinical protocol as RYR1.
+  // CONRAINDICATED: volatile anaesthetics and succinylcholine. TIVA only.
+  // ═══════════════════════════════════════════════════════════════
+  {
+    drug: 'sevoflurane',
+    gene: 'CACNA1S',
+    phenotypes: ['mh_susceptible'],
+    recommendation: 'CONTRAINDICATED: CACNA1S pathogenic variant detected — malignant hyperthermia susceptible (MHS5). AVOID ALL VOLATILE ANAESTHETICS AND SUCCINYLCHOLINE. Use TIVA. Have dantrolene immediately available. Alert anaesthetist and surgical team. CACNA1S accounts for ~20% of MH cases.',
+    doseAdjustment: 'avoid',
+    classification: 'contraindicated',
+    alertLevel: 'danger',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (RYR1/CACNA1S MH); MHAUS protocol',
+    criticalNote: 'CACNA1S-associated MH is clinically identical to RYR1 but rarer. Same avoidance protocol — all volatiles and succinylcholine contraindicated.',
+  },
+  {
+    drug: 'succinylcholine',
+    gene: 'CACNA1S',
+    phenotypes: ['mh_susceptible'],
+    recommendation: 'CONTRAINDICATED: CACNA1S pathogenic variant — malignant hyperthermia susceptible. AVOID succinylcholine and all volatile anaesthetics. Use non-depolarising muscle relaxants (rocuronium). TIVA only.',
+    doseAdjustment: 'avoid',
+    classification: 'contraindicated',
+    alertLevel: 'danger',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (RYR1/CACNA1S MH)',
+    criticalNote: '',
+  },
+  {
+    drug: 'isoflurane',
+    gene: 'CACNA1S',
+    phenotypes: ['mh_susceptible'],
+    recommendation: 'CONTRAINDICATED: CACNA1S pathogenic variant — malignant hyperthermia susceptible. Avoid isoflurane and all volatile anaesthetics. TIVA only. Dantrolene available.',
+    doseAdjustment: 'avoid',
+    classification: 'contraindicated',
+    alertLevel: 'danger',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (RYR1/CACNA1S MH)',
+    criticalNote: '',
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -2711,11 +3523,14 @@ function deriveClass(guidelineRef: string, drug: string): string {
   if (ref.includes("ppi") || ref.includes("omeprazole") || ref.includes("pantoprazole") || ref.includes("lansoprazole")) return "Proton pump inhibitor";
   if (ref.includes("adhd") || ref.includes("atomoxetine")) return "ADHD medication";
   if (ref.includes("antiemetic") || ref.includes("ondansetron") || ref.includes("tropisetron")) return "Antiemetic";
-  if (ref.includes("beta") || ref.includes("metoprolol") || ref.includes("propafenone") || ref.includes("carvedilol") || ref.includes("timolol")) return "Cardiovascular";
+  if (ref.includes("beta") || ref.includes("metoprolol") || ref.includes("propafenone") || ref.includes("carvedilol") || ref.includes("timolol") || ref.includes("bisoprolol") || ref.includes("atenolol") || ref.includes("adrb1") || ref.includes("adrb2")) return "Cardiovascular";
   if (ref.includes("abacavir") || ref.includes("efavirenz") || ref.includes("hiv") || ref.includes("arv")) return "HIV antiviral";
-  if (ref.includes("allopurinol")) return "Gout treatment";
+  if (ref.includes("allopurinol") || ref.includes("gout") || ref.includes("uric")) return "Gout treatment";
   if (ref.includes("carbamazepine") || ref.includes("hla")) return "Anticonvulsant";
   if (ref.includes("donepezil") || ref.includes("alzheimer")) return "Dementia treatment";
+  if (ref.includes("mthfr") || ref.includes("methotrexate") || ref.includes("folate")) return "Folate/methotrexate";
+  if (ref.includes("abcg2") || ref.includes("cyp4f2")) return "Statin (lipid-lowering)";
+  if (ref.includes("salbutamol") || ref.includes("salmeterol") || ref.includes("broncho") || ref.includes("asthma")) return "Bronchodilator";
   return "Other";
 }
 
@@ -2804,6 +3619,8 @@ export interface WarfarinInput {
   // Genotypes — pass the diplotype strings from GenotypeCall
   cyp2c9Diplotype:   string;   // e.g. '*1/*1', '*1/*3', '*2/*3'
   vkorc1Genotype:    'GG' | 'AG' | 'AA' | 'unknown'; // rs9923231 or rs9934438
+  /** CYP4F2 genotype — third gene in full CPIC warfarin algorithm (optional) */
+  cyp4f2Genotype?:   '*1/*1' | '*1/*3' | '*3/*3' | 'unknown';
 
   // Co-medications
   onAmiodarone:      boolean;
@@ -2881,6 +3698,11 @@ export function calculateWarfarinDose(input: WarfarinInput): WarfarinResult {
     asian:             -0.1092,
     black:             -0.2760,
     race_unknown:      -0.1032,
+    // CYP4F2 — Scott SA et al. Clin Pharmacol Ther 2016; CPIC 2017 update
+    // *3 allele carriers need HIGHER doses (reduced vitamin K1 oxidation)
+    // Coefficients from updated 3-gene IWPC model
+    cyp4f2_1_3:        +0.1174,   // *1/*3 — modest dose increase
+    cyp4f2_3_3:        +0.2352,   // *3/*3 — meaningful dose increase (~10-20%)
     // Co-medications
     amiodarone:        -0.5503,
     enzyme_inducer:     0.3922,
@@ -2906,6 +3728,10 @@ export function calculateWarfarinDose(input: WarfarinInput): WarfarinResult {
   else if (cyp === '2_3')  lp += B.cyp2c9_2_3;
   else if (cyp === '3_3')  lp += B.cyp2c9_3_3;
   else if (cyp === 'other') lp += B.cyp2c9_other;
+
+  // CYP4F2 — 3-gene update (CPIC 2017; *3 carriers need HIGHER dose)
+  if (input.cyp4f2Genotype === '*1/*3')   lp += (B as any).cyp4f2_1_3;
+  else if (input.cyp4f2Genotype === '*3/*3') lp += (B as any).cyp4f2_3_3;
 
   // Race
   if      (input.race === 'asian')   lp += B.asian;

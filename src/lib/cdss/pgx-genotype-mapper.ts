@@ -77,6 +77,46 @@ const PGX_MAPPINGS: PgxVariantMapping[] = [
 
   // ── VKORC1 (warfarin sensitivity) ────────────────────────
   { rsid: 'rs9923231', gene: 'VKORC1',  allele: 'sensitive', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'G', altBase: 'A' },
+
+  // ── CYP4F2 (warfarin — vitamin K metabolism) ─────────────
+  // rs2108622 (*3): V433M — reduces vitamin K1 oxidation, so warfarin-resistant patients
+  // need HIGHER warfarin doses (opposite to CYP2C9 poor metabolizers).
+  // CPIC Level A: included in the full warfarin algorithm (IWPC 2009 update + CPIC 2017).
+  { rsid: 'rs2108622', gene: 'CYP4F2',  allele: '*3', isNoFunction: false, isDecreased: true, isIncreased: false, refBase: 'C', altBase: 'T' },
+
+  // ── ABCG2 (statin transport — efflux transporter) ────────
+  // rs2231142 (Q141K): reduced function — increases statin plasma levels.
+  // CPIC Level A: included in statin guidelines alongside SLCO1B1.
+  // Affects rosuvastatin most (2–3× exposure), also affects atorvastatin, fluvastatin.
+  // Also important for allopurinol excretion and urate transport (gout).
+  { rsid: 'rs2231142', gene: 'ABCG2',   allele: 'Q141K', isNoFunction: false, isDecreased: true,  isIncreased: false, refBase: 'G', altBase: 'T' },
+
+  // ── MTHFR (folate metabolism — methotrexate, folate) ──────
+  // rs1801133 (C677T): *677T variant — reduces MTHFR enzyme activity ~30-70%
+  // rs1801131 (A1298C): *1298C variant — milder reduction ~10-30%
+  // CPIC Level B: methotrexate toxicity, folate supplementation guidance
+  { rsid: 'rs1801133', gene: 'MTHFR',   allele: 'C677T', isNoFunction: false, isDecreased: true,  isIncreased: false, refBase: 'C', altBase: 'T' },
+  { rsid: 'rs1801131', gene: 'MTHFR',   allele: 'A1298C', isNoFunction: false, isDecreased: true,  isIncreased: false, refBase: 'A', altBase: 'C' },
+
+  // ── CYP3A4 — Major drug-metabolising enzyme ──────────────
+  { rsid: 'rs35599367', gene: 'CYP3A4', allele: '*22', isNoFunction: false, isDecreased: true,  isIncreased: false, refBase: 'C', altBase: 'T' },
+  { rsid: 'rs4986910',  gene: 'CYP3A4', allele: '*17', isNoFunction: false, isDecreased: true,  isIncreased: false, refBase: 'T', altBase: 'C' },
+  { rsid: 'rs2242480',  gene: 'CYP3A4', allele: '*1B', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'T', altBase: 'C' },
+
+  // ── CFTR — Cystic fibrosis / CFTR modulators ────────────
+  { rsid: 'rs75527207',  gene: 'CFTR', allele: 'G551D',   isNoFunction: true,  isDecreased: false, isIncreased: false, refBase: 'G',   altBase: 'A' },
+  { rsid: 'rs113993960', gene: 'CFTR', allele: 'F508del',  isNoFunction: true,  isDecreased: false, isIncreased: false, refBase: 'CTT', altBase: 'del' },
+  { rsid: 'rs121908769', gene: 'CFTR', allele: 'R117H',    isNoFunction: false, isDecreased: true,  isIncreased: false, refBase: 'G',   altBase: 'A' },
+
+  // ── RYR1 — Malignant hyperthermia susceptibility ─────────
+  { rsid: 'rs118192174', gene: 'RYR1', allele: 'MH_risk', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'C', altBase: 'T' },
+  { rsid: 'rs193922747', gene: 'RYR1', allele: 'MH_risk', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'C', altBase: 'T' },
+  { rsid: 'rs193922752', gene: 'RYR1', allele: 'MH_risk', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'G', altBase: 'A' },
+  { rsid: 'rs28933981',  gene: 'RYR1', allele: 'MH_risk', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'G', altBase: 'A' },
+
+  // ── CACNA1S — Malignant hyperthermia susceptibility (MHS5)
+  { rsid: 'rs772226819', gene: 'CACNA1S', allele: 'MH_risk', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'G', altBase: 'A' },
+  { rsid: 'rs199473828', gene: 'CACNA1S', allele: 'MH_risk', isNoFunction: false, isDecreased: false, isIncreased: false, refBase: 'C', altBase: 'T' },
 ];
 
 // Build a quick lookup map
@@ -634,6 +674,37 @@ export const EXTENDED_PGX_MAPPINGS: ExtendedPgxMapping[] = [
 
   // rs510769: secondary OPRM1 variant (3\'UTR)
   { rsid: 'rs510769',   gene: 'OPRM1',  allele: 'reduced_sensitivity', refBase: 'C', altBase: 'T', population: 'All', notes: 'OPRM1 secondary variant — reduced receptor expression.' },
+
+  // ─────────────────────────────────────────────────────────────
+  // ADRB1 — Beta-1 Adrenergic Receptor (2024 CPIC beta-blocker guideline)
+  // rs1801253 (Arg389Gly): Arg389 = higher receptor coupling, better HR/BP
+  //   response to metoprolol, carvedilol, bisoprolol.
+  // ─────────────────────────────────────────────────────────────
+  { rsid: 'rs1801253',  gene: 'ADRB1',  allele: 'Arg389',  refBase: 'C', altBase: 'G', population: 'All (~75% Arg389 European)', notes: 'ADRB1 Arg389Gly. Arg389 (C) = higher receptor activity, better beta-blocker HR response.' },
+  { rsid: 'rs1801252',  gene: 'ADRB1',  allele: 'Ser49',   refBase: 'A', altBase: 'G', population: 'All', notes: 'ADRB1 Ser49Gly. Minor contribution to beta-blocker response.' },
+
+  // ─────────────────────────────────────────────────────────────
+  // ADRB2 — Beta-2 Adrenergic Receptor (beta-blocker + bronchodilator response)
+  // rs1042713 (Arg16Gly): Gly16 = receptor downregulation with sustained agonism
+  // rs1042714 (Gln27Glu): Glu27 = protects against downregulation
+  // ─────────────────────────────────────────────────────────────
+  { rsid: 'rs1042713',  gene: 'ADRB2',  allele: 'Gly16',   refBase: 'A', altBase: 'G', population: 'All (~50% G European)', notes: 'ADRB2 Arg16Gly. Gly16 (G): receptor downregulation, reduced bronchodilator response.' },
+  { rsid: 'rs1042714',  gene: 'ADRB2',  allele: 'Glu27',   refBase: 'G', altBase: 'C', population: 'All (~40% C European)', notes: 'ADRB2 Gln27Glu. Glu27 (C): protects against downregulation.' },
+
+  // ─────────────────────────────────────────────────────────────
+  // GRK4 — G Protein-Coupled Receptor Kinase 4 (2024 CPIC beta-blocker guideline)
+  // A142V (rs2960306): constitutive receptor internalization → salt-sensitive HTN
+  // A486V (rs1024323): additional gain-of-function variant
+  // ─────────────────────────────────────────────────────────────
+  { rsid: 'rs2960306',  gene: 'GRK4',   allele: 'A142V',  refBase: 'G', altBase: 'A', population: 'All (~30-40% A European)', notes: 'GRK4 A142V. A allele: constitutive receptor desensitisation, salt-sensitive hypertension, prefer diuretics over beta-blockers.' },
+  { rsid: 'rs1024323',  gene: 'GRK4',   allele: 'A486V',  refBase: 'G', altBase: 'A', population: 'All', notes: 'GRK4 A486V. Additional gain-of-function; compound effects with A142V.' },
+
+  // ─────────────────────────────────────────────────────────────
+  // GRK5 — G Protein-Coupled Receptor Kinase 5 (2024 CPIC beta-blocker guideline)
+  // Q41L (rs2230345): enhanced GRK5 cardiac activity → better beta-blocker response
+  // Most prevalent in African ancestry (~40%)
+  // ─────────────────────────────────────────────────────────────
+  { rsid: 'rs2230345',  gene: 'GRK5',   allele: 'Q41L',   refBase: 'A', altBase: 'T', population: 'African-American (~40%), European (~5%)', notes: 'GRK5 Q41L. T allele: enhanced cardiac GRK5, better beta-blocker-like effect in heart failure.' },
 
 ];
 

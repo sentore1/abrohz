@@ -23,6 +23,8 @@ import {
   Users,
   Beaker,
   X,
+  Download,
+  Atom,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +50,10 @@ import AncestryContext from "@/components/ancestry-context";
 import AnimatedSpinner from "@/components/animated-spinner";
 import WarfarinDosing from "@/components/warfarin-dosing";
 import DrugSearch, { type UserGeneResult } from "@/components/drug-search";
+import PgxPharmacistCard, { type PharmacistCardGene } from "@/components/pgx-pharmacist-card";
+import PgxFhirExport from "@/components/pgx-fhir-export";
+import MolecularViewer from "@/components/molecular-viewer";
+import { GENES_WITH_STRUCTURES } from "@/data/pgx-structures";
 import { Brain } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────
@@ -350,6 +356,15 @@ function GeneCardDrawer({
             </section>
           )}
 
+          {/* 3D Molecular structure */}
+          <section>
+            <MolecularViewer
+              gene={card.gene}
+              userRsids={[]}
+              drugName={card.avoid?.[0] || card.useWithCaution?.[0] || undefined}
+            />
+          </section>
+
           {/* Evidence footer */}
           <div className="grid grid-cols-2 gap-3 pt-2 border-t">
             <div className="rounded-lg p-2.5 bg-gray-50 border">
@@ -421,6 +436,43 @@ function GenotypeChip({
 }
 
 // ─────────────────────────────────────────────────────────────
+// Standalone molecular explorer — no DNA data required
+// ─────────────────────────────────────────────────────────────
+
+function MolecularExplorer() {
+  const [selectedGene, setSelectedGene] = useState(GENES_WITH_STRUCTURES[0] || "CYP2D6");
+
+  return (
+    <div className="space-y-3">
+      {/* Gene picker */}
+      <div>
+        <p className="text-[10px] text-muted-foreground mb-1.5 font-medium uppercase tracking-wide">
+          Select a gene
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {GENES_WITH_STRUCTURES.map((gene) => (
+            <button
+              key={gene}
+              onClick={() => setSelectedGene(gene)}
+              className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-colors ${
+                selectedGene === gene
+                  ? "bg-purple-600 text-white border-purple-600"
+                  : "bg-white text-purple-700 border-purple-200 hover:bg-purple-50"
+              }`}
+            >
+              {gene}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Viewer */}
+      <MolecularViewer gene={selectedGene} userRsids={[]} />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────────────────────
 
@@ -437,6 +489,7 @@ export default function PharmacogenomicsPage() {
   >([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedGeneCard, setSelectedGeneCard] = useState<GeneCard | null>(null);
+  const [userId, setUserId] = useState<string>("");
   const ITEMS_PER_PAGE = 10;
 
   const fetchDrugResponse = useCallback(async () => {
@@ -474,6 +527,14 @@ export default function PharmacogenomicsPage() {
       if (d.status === "completed" && d.results?.cpic?.genotypeCalls) {
         setGenotypeCalls(d.results.cpic.genotypeCalls);
       }
+
+      // Capture userId for FHIR export
+      try {
+        const { createClient } = await import("@/lib/supabase/client");
+        const sb = createClient();
+        const { data: { user } } = await sb.auth.getUser();
+        if (user?.id) setUserId(user.id);
+      } catch { /* non-fatal */ }
     } catch {
       /* non-fatal */
     } finally {
@@ -664,6 +725,11 @@ export default function PharmacogenomicsPage() {
                   {geneCards.length > 0
                     ? "Click any gene to see affected drugs, clinical notes, and recommendations"
                     : "Your genotype calls across all PGx genes analysed"}
+                  {uncoveredGenes.length > 0 && (
+                    <span className="ml-1 text-amber-600">
+                      · {uncoveredGenes.length} gene{uncoveredGenes.length !== 1 ? "s" : ""} not in your data
+                    </span>
+                  )}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -676,7 +742,25 @@ export default function PharmacogenomicsPage() {
                       onClick={(card) => setSelectedGeneCard(card)}
                     />
                   ))}
+                  {/* Not-assessed genes — shown clearly rather than silently dropped */}
+                  {uncoveredGenes.map((gene) => (
+                    <div
+                      key={`uncovered-${gene}`}
+                      className="p-2 border rounded bg-gray-50 border-dashed border-gray-300 opacity-60"
+                      title={`${gene}: No defining rsID found in your data. Cannot call genotype — variant not assessed (not *1/*1).`}
+                    >
+                      <p className="text-xs font-mono font-semibold text-gray-500">{gene}</p>
+                      <p className="text-[10px] text-gray-400 mt-0.5 leading-tight">Not assessed</p>
+                    </div>
+                  ))}
                 </div>
+                {uncoveredGenes.length > 0 && (
+                  <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1">
+                    <Info className="h-2.5 w-2.5 shrink-0" />
+                    Dashed genes had no defining rsID in your file — result is <em>not assessed</em>, not &ldquo;normal&rdquo;.
+                    A clinical-grade test is needed to type these genes.
+                  </p>
+                )}
               </CardContent>
             </Card>
           )}
@@ -859,6 +943,57 @@ export default function PharmacogenomicsPage() {
 
           {/* My Medications — DDI Panel */}
           <MedicationDdiPanel />
+
+          {/* Quick export actions */}
+          {!loading && geneCards.length > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
+                  <Download className="h-3.5 w-3.5 text-purple-600" />
+                  Export Your PGx Report
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Pharmacist card for clinical use · FHIR R4 for EHR integration
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                <PgxPharmacistCard
+                  genes={geneCards.map((c): PharmacistCardGene => ({
+                    gene:           c.gene,
+                    diplotype:      c.diplotype,
+                    phenotype:      c.phenotype,
+                    actionLevel:    c.actionLevel,
+                    avoid:          c.avoid          || [],
+                    useWithCaution: c.useWithCaution  || [],
+                    safeToUse:      c.safeToUse       || [],
+                    callConfidence: c.callConfidence,
+                  }))}
+                  uncoveredGenes={uncoveredGenes}
+                />
+                <PgxFhirExport
+                  userId={userId}
+                  genotypeCalls={genotypeCalls}
+                  disabled={!userId}
+                />
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Molecular Explorer — always visible */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
+                <Atom className="h-3.5 w-3.5 text-purple-600" />
+                Molecular Structure Explorer
+              </CardTitle>
+              <CardDescription className="text-xs">
+                See how your gene variants alter enzyme shape and drug binding in 3D
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <MolecularExplorer />
+            </CardContent>
+          </Card>
 
           {/* Drug Safety Search */}
           <Card>
