@@ -1,21 +1,21 @@
 /**
  * GET /api/fhir/[analysisId]
- * Returns the user's DNA analysis as a FHIR R4 Bundle.
- * Requires Enterprise plan (fhir_export feature).
+ * Returns the user's PGx analysis as a FHIR R4 Bundle.
+ *
+ * Uses pgxReportToFhirJson() from pgx-report-generator — the structured
+ * per-gene PgxReport (with diplotypes, phenotypes, drug lists, alerts)
+ * rather than the flat AI section JSON used previously.
  *
  * Content-Type: application/fhir+json
+ * Feature gate: Enterprise plan (fhir_export) OR superadmin
  */
 
-import { createClient }  from "@/lib/supabase/server";
-import { NextResponse }   from "next/server";
-import { NextRequest }    from "next/server";
-import { getLatestAnalysis } from "@/lib/analyses-client";
-import { hasFeatureAccess } from "@/utils/feature-access";
-import {
-  buildFhirBundle,
-  fhirBundleToJson,
-  type FhirMappingInput,
-} from "@/lib/fhir/fhir-mapper";
+import { createClient }       from "@/lib/supabase/server";
+import { NextResponse }        from "next/server";
+import { NextRequest }         from "next/server";
+import { getLatestAnalysis }   from "@/lib/analyses-client";
+import { hasFeatureAccess }    from "@/utils/feature-access";
+import { pgxReportToFhirJson } from "@/lib/cdss/pgx-report-generator";
 
 export const runtime = "nodejs";
 
@@ -31,12 +31,12 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // ── Feature gate: FHIR export is Enterprise-only ─────────
+    // ── Feature gate: Enterprise plan or superadmin ───────────
     const { data: subRow } = await supabase
       .from("subscriptions")
       .select("plan_name")
       .eq("user_id", user.id)
-      .eq("status", "active")
+      .in("status", ["active", "trialing"])
       .order("created_at", { ascending: false })
       .limit(1)
       .single();
@@ -49,72 +49,132 @@ export async function GET(
 
     if (!hasFeatureAccess(subRow?.plan_name as any, "fhir_export" as any, userRow?.email)) {
       return NextResponse.json(
-        { error: "FHIR export requires an Enterprise plan." },
+        {
+          error:  "FHIR export requires an Enterprise plan.",
+          loinc:  "81247-9",
+          detail: "Upgrade at /pricing to export FHIR R4 pharmacogenomic bundles.",
+        },
         { status: 403 }
       );
     }
 
-    // ── Fetch analysis from contabo-api ───────────────────────
+    // ── Fetch completed analysis ──────────────────────────────
     const analysis = await getLatestAnalysis(user.id);
     if (!analysis || analysis.status !== "completed") {
       return NextResponse.json(
-        { error: "No completed analysis found" },
+        { error: "No completed analysis found for this user." },
         { status: 404 }
       );
     }
 
     const results = analysis.results || {};
-    const batchInfo = results.batch_info || {};
 
-    // ── Build variants list for FHIR ──────────────────────────
-    const dnaVariants: FhirMappingInput['results']['dnaVariants'] = [];
+    // ── Use pgx_report if available (preferred path) ──────────
+    if (results.pgx_report) {
+      const fhirJson = pgxReportToFhirJson(results.pgx_report, user.id);
+      const json     = JSON.stringify(fhirJson, null, 2);
+      const date     = new Date(analysis.updated_at || analysis.created_at).toISOString().split("T")[0];
 
-    const sections = [
-      "health_insights", "fitness_recommendations", "nutrition_advice",
-      "drug_response", "reproductive_health", "exercise_genomics",
-      "environmental_sensitivity", "longevity_aging", "food_sensitivities",
-    ];
-
-    for (const section of sections) {
-      const s = results[section];
-      if (!s || typeof s !== "object") continue;
-      for (const [rsid, variant] of Object.entries(s)) {
-        const v = variant as any;
-        dnaVariants.push({
-          rsid,
-          gene:                   v.gene || undefined,
-          genotype:               v.genotype || "",
-          clinical_significance:  v.clinical_significance || undefined,
-          risk_level:             v.risk_level || undefined,
-          insight:                v.insight || v.advice || undefined,
-        });
-      }
+      return new Response(json, {
+        status:  200,
+        headers: {
+          "Content-Type":        "application/fhir+json; charset=utf-8",
+          "Content-Disposition": `attachment; filename="4dna-pgx-fhir-${date}.json"`,
+          "X-FHIR-Version":      "R4",
+          "X-FHIR-Profile":      "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomics-report",
+          "X-Source":            "pgx_report",
+        },
+      });
     }
 
-    // ── Build FHIR input ──────────────────────────────────────
-    const fhirInput: FhirMappingInput = {
-      patientId:      user.id,
-      organizationId: "4dna-platform",
-      results: {
-        dnaVariants:  dnaVariants.slice(0, 500), // cap for FHIR bundle size
-        biomarkers:   results.cdss ? undefined : undefined, // attach if present
-        cpicRecommendations: results.cpic?.recommendations || undefined,
-        cdssAlerts:         results.cdss?.alerts || undefined,
-        therapyMatches:     results.therapy?.matches || undefined,
+    // ── Fallback: build a minimal FHIR Bundle from CPIC calls ──
+    // Used when pgx_report was not generated (older analyses).
+    const cpic   = results.cpic   || {};
+    const cdss   = results.cdss   || {};
+    const therapy = results.therapy || {};
+
+    const genotypeCalls: Array<{ gene: string; diplotype: string; phenotype: string }> =
+      cpic.genotypeCalls || [];
+
+    const bundle = {
+      resourceType: "Bundle",
+      type:         "collection",
+      id:           `fallback-${analysis.id}`,
+      timestamp:    new Date().toISOString(),
+      meta: {
+        profile: ["http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomics-report"],
+        tag: [{ code: "fallback", display: "pgx_report not available — built from cpic.genotypeCalls" }],
       },
-      reportDate: analysis.updated_at || analysis.created_at || new Date().toISOString(),
+      entry: [
+        // DiagnosticReport resource
+        {
+          resource: {
+            resourceType: "DiagnosticReport",
+            id:           analysis.id,
+            status:       "final",
+            code: {
+              coding: [{ system: "http://loinc.org", code: "81247-9", display: "Pharmacogenomics report" }],
+            },
+            subject:    { reference: `Patient/${user.id}` },
+            issued:     analysis.updated_at || analysis.created_at,
+            conclusion: `${genotypeCalls.length} pharmacogenomic gene(s) analysed.`,
+            result:     genotypeCalls.map((_: any, i: number) => ({
+              reference: `Observation/${analysis.id}-gene-${i}`,
+            })),
+          },
+        },
+        // One Observation per gene call
+        ...genotypeCalls.map((gc: any, i: number) => ({
+          resource: {
+            resourceType: "Observation",
+            id:           `${analysis.id}-gene-${i}`,
+            status:       "final",
+            category: [{
+              coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: "laboratory" }],
+            }],
+            code: {
+              coding: [{ system: "http://loinc.org", code: "79716-7", display: "Pharmacogenomics" }],
+              text: `${gc.gene} Pharmacogenomics`,
+            },
+            subject:     { reference: `Patient/${user.id}` },
+            valueString: gc.phenotype,
+            component: [
+              { code: { text: "Gene" },      valueString: gc.gene },
+              { code: { text: "Diplotype" }, valueString: gc.diplotype },
+              { code: { text: "Phenotype" }, valueString: gc.phenotype },
+            ],
+          },
+        })),
+        // Contraindicated drugs (from CDSS)
+        ...(cdss.contraindicatedDrugs?.length > 0 ? [{
+          resource: {
+            resourceType: "Observation",
+            id:           `${analysis.id}-contraindications`,
+            status:       "final",
+            code: {
+              coding: [{ system: "http://loinc.org", code: "51968-6", display: "Genetic disease analysis" }],
+              text: "Contraindicated medications",
+            },
+            subject: { reference: `Patient/${user.id}` },
+            valueString: cdss.contraindicatedDrugs.join(", "),
+            interpretation: [{
+              coding: [{ system: "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", code: "A", display: "Abnormal" }],
+            }],
+          },
+        }] : []),
+      ],
     };
 
-    // ── Generate FHIR Bundle ──────────────────────────────────
-    const bundle = buildFhirBundle(fhirInput);
-    const json   = fhirBundleToJson(bundle);
+    const json = JSON.stringify(bundle, null, 2);
+    const date = new Date(analysis.updated_at || analysis.created_at).toISOString().split("T")[0];
 
-    // ── Return with correct FHIR Content-Type ─────────────────
     return new Response(json, {
-      status: 200,
+      status:  200,
       headers: {
-        "Content-Type": "application/fhir+json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="4dna-fhir-report-${new Date().toISOString().split("T")[0]}.json"`,
+        "Content-Type":        "application/fhir+json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="4dna-pgx-fhir-${date}.json"`,
+        "X-FHIR-Version":      "R4",
+        "X-Source":            "cpic_fallback",
       },
     });
 

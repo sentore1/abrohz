@@ -283,8 +283,16 @@ export function classifyCnv(variant: CnvVariant): CnvClassification {
 }
 
 /**
- * Check if a CNV affects a pharmacogenomic gene
- * (CYP2D6 copy number is critical for drug dosing)
+ * Check if a CNV affects a pharmacogenomic gene.
+ * Uses TWO methods — either is sufficient:
+ *   1. Gene-name annotation in INFO (GENE=CYP2D6)
+ *   2. Genomic coordinate overlap with known PGx loci
+ *      (catches unannotated SVs that span the right region)
+ *
+ * CYP2D6 locus: chr22:42,522,500–42,562,400 (GRCh38)
+ *               chr22:42,477,972–42,529,972 (GRCh37/hg19)
+ * CYP2C19 locus: chr10:94,762,681–94,855,547 (GRCh38)
+ * CYP2C9  locus: chr10:94,938,657–95,004,580 (GRCh38)
  */
 export function isPharmacogenomicCnv(variant: CnvVariant): boolean {
   const pgxGenes = new Set([
@@ -292,5 +300,66 @@ export function isPharmacogenomicCnv(variant: CnvVariant): boolean {
     'CYP2B6', 'CYP2A6', 'DPYD', 'TPMT', 'UGT1A1',
     'SLC22A1', 'SLCO1B1', 'GSTT1', 'GSTM1', 'NAT2',
   ]);
-  return variant.genes.some(g => pgxGenes.has(g.toUpperCase()));
+
+  // Method 1: gene annotation present
+  if (variant.genes.some(g => pgxGenes.has(g.toUpperCase()))) return true;
+
+  // Method 2: coordinate overlap with known PGx loci (no annotation required)
+  const chrom = variant.chromosome.replace(/^chr/i, '');
+  const start = variant.start;
+  const end   = variant.end ?? variant.start;
+
+  const overlaps = (locusChrom: string, locusStart: number, locusEnd: number): boolean =>
+    chrom === locusChrom && start <= locusEnd && end >= locusStart;
+
+  // CYP2D6 — the most critical (deletion = *5, duplication = ultrarapid)
+  if (overlaps('22', 42_522_500, 42_562_400)) return true;  // GRCh38
+  if (overlaps('22', 42_477_972, 42_529_972)) return true;  // GRCh37/hg19
+
+  // CYP2C19
+  if (overlaps('10', 94_762_681, 94_855_547)) return true;  // GRCh38
+
+  // CYP2C9
+  if (overlaps('10', 94_938_657, 95_004_580)) return true;  // GRCh38
+
+  // CYP3A4 / CYP3A5 locus (share a locus on chr7)
+  if (overlaps('7', 99_245_714, 99_277_621))  return true;  // CYP3A4 GRCh38
+  if (overlaps('7', 99_652_770, 99_784_168))  return true;  // CYP3A5 GRCh38
+
+  // DPYD — fluoropyrimidine toxicity
+  if (overlaps('1', 97_541_298, 98_388_615))  return true;  // GRCh38
+
+  // TPMT — thiopurine toxicity
+  if (overlaps('6', 18_128_312, 18_155_762))  return true;  // GRCh38
+
+  // SLCO1B1 — statin myopathy
+  if (overlaps('12', 21_283_020, 21_395_730)) return true;  // GRCh38
+
+  // GSTT1 / GSTM1 — common null-allele deletions
+  if (overlaps('22', 24_373_193, 24_384_512)) return true;  // GSTT1 GRCh38
+  if (overlaps('1',  110_230_418, 110_247_679)) return true; // GSTM1 GRCh38
+
+  return false;
+}
+
+/**
+ * Infer CYP2D6 copy number from read-depth data when INFO.CN is absent.
+ * Requires the variant to have a 'depth' field (DP FORMAT subfield).
+ * Uses the assumption that the median autosomal depth ≈ diploid (CN=2).
+ *
+ * @param dpAtLocus  Average DP across the CYP2D6 locus positions
+ * @param medianDp   Median DP across the whole VCF (diploid reference)
+ * @returns Inferred copy number (0–6), or null if unreliable
+ */
+export function inferCyp2d6CopyNumber(dpAtLocus: number, medianDp: number): number | null {
+  if (!medianDp || medianDp < 10) return null; // Insufficient coverage
+  const ratio = dpAtLocus / medianDp;
+  // Map ratio to copy number with 20 % tolerance bands
+  if (ratio < 0.25) return 0;   // Homozygous deletion (*5/*5)
+  if (ratio < 0.75) return 1;   // Heterozygous deletion (*5/something)
+  if (ratio < 1.25) return 2;   // Normal diploid
+  if (ratio < 1.75) return 3;   // One extra copy (duplication heterozygous)
+  if (ratio < 2.25) return 4;   // Two extra copies
+  if (ratio < 2.75) return 5;
+  return 6;
 }

@@ -336,7 +336,7 @@ export async function POST(request: NextRequest) {
 
     console.log(`[Analyze] Received file content: ${(fileContent.length / 1024 / 1024).toFixed(2)} MB`);
 
-    // ── Parse the file (Try Rust first, fall back to Node.js) ───────────
+      // ── Parse file (Try Rust first, fall back to Node.js) ───────────
     let parseResult: any;
     
     // Try Rust parser for large files (>50K chars / ~10K variants)
@@ -642,6 +642,30 @@ async function runAnalysis({
               }
             }
           }
+
+          // ── Depth-based CYP2D6 CNV inference ──────────────────
+          // If no symbolic SV was found for CYP2D6, try inferring copy number
+          // from read depth. parseVcf() now exposes medianDepth and
+          // cyp2d6LocusDepth when the FORMAT:DP field is present.
+          if (!('CYP2D6' in pgxCopyNumbers) && vcfContent) {
+            try {
+              const { inferCyp2d6CopyNumber } = await import("@/lib/bioinformatics/cnv-parser");
+              const { parseVcf: parseVcfFn, isVcfContent: isVcfFn } = await import("@/lib/vcf-parser");
+              if (isVcfFn(vcfContent)) {
+                const vcfResult = parseVcfFn(vcfContent);
+                if (vcfResult.success && vcfResult.medianDepth && vcfResult.cyp2d6LocusDepth) {
+                  const inferred = inferCyp2d6CopyNumber(vcfResult.cyp2d6LocusDepth, vcfResult.medianDepth);
+                  if (inferred !== null && inferred !== 2) {
+                    pgxCopyNumbers['CYP2D6'] = inferred;
+                    console.log(`[Analysis ${analysisId}] CYP2D6 CNV inferred from depth: CN=${inferred} (locus DP=${vcfResult.cyp2d6LocusDepth.toFixed(1)}, median=${vcfResult.medianDepth.toFixed(1)})`);
+                  }
+                }
+              }
+            } catch (depthErr: any) {
+              console.warn(`[Analysis ${analysisId}] Depth-based CYP2D6 inference (non-fatal):`, depthErr.message);
+            }
+          }
+
           if (Object.keys(pgxCopyNumbers).length > 0) {
             console.log(`[Analysis ${analysisId}] PGx CNVs detected:`, pgxCopyNumbers);
           }
@@ -1084,7 +1108,30 @@ async function callPharmCatOrFallback(
   const contaboUrl = process.env.CONTABO_API_URL || "http://127.0.0.1:3002";
   const contaboKey = process.env.CONTABO_API_KEY || "";
 
-  if (vcfContent) {
+  // ── Determine VCF content to send to PharmCAT ─────────────
+  // Priority 1: real VCF uploaded by the user (best quality, may be phased)
+  // Priority 2: minimal VCF synthesised from 23andMe/flat file data
+  let vcfToSend: string | undefined = vcfContent;
+
+  if (!vcfToSend) {
+    try {
+      const { flatToMinimalVcf, hasPgxVariants } = await import("@/lib/vcf-converter");
+      if (hasPgxVariants(originalGeneticData)) {
+        const conversion = flatToMinimalVcf(originalGeneticData);
+        if (conversion.variantsWritten > 0) {
+          vcfToSend = conversion.vcf;
+          console.log(
+            `[Analysis ${analysisId}] Flat→VCF: ${conversion.variantsWritten} PGx variants converted` +
+            (conversion.warnings.length > 0 ? ` (${conversion.warnings[0]})` : "")
+          );
+        }
+      }
+    } catch (convErr: any) {
+      console.warn(`[Analysis ${analysisId}] Flat→VCF conversion failed (non-fatal): ${convErr.message}`);
+    }
+  }
+
+  if (vcfToSend) {
     try {
       // Check availability first (cheap HEAD-equivalent)
       const statusRes = await fetch(`${contaboUrl}/api/pharmcat/status`, {
@@ -1104,7 +1151,7 @@ async function callPharmCatOrFallback(
               "Content-Type": "text/plain",
               "X-API-Key":    contaboKey,
             },
-            body:   vcfContent,
+            body:   vcfToSend,
             signal: AbortSignal.timeout(150_000), // 2.5 min — PharmCAT can be slow
           });
 

@@ -462,11 +462,1143 @@ const DRUG_RULES: DrugRule[] = [
       },
     },
   },
+
+  // ══════════════════════════════════════════════════════════════
+  // PSYCHIATRIC DRUGS — CYP2D6, CYP2C19, CYP1A2
+  // Source: CPIC guidelines for antidepressants (2020) and
+  //         antipsychotics (2021); DPWG guidelines; FDA labels.
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Tricyclic antidepressants (TCAs) — CYP2D6 + CYP2C19 ────
+  // TCAs have narrow therapeutic windows; genotype-guided dosing
+  // is strongly recommended (CPIC Level A).
+  {
+    drug: 'amitriptyline',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2020 (TCAs)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid amitriptyline. Ultrarapid CYP2D6 metabolizer — markedly reduced drug levels, ineffective at standard doses. Use alternative antidepressant (SSRI, SNRI) with less CYP2D6 dependence.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Avoid amitriptyline or reduce dose by 50% with TDM. Poor CYP2D6 metabolizer — 2–5× higher drug levels, increased risk of anticholinergic toxicity, QTc prolongation, and cardiac arrhythmia.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Consider 25% dose reduction. CYP2D6 intermediate metabolizer — moderately elevated amitriptyline levels. Use therapeutic drug monitoring (TDM) if available.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard amitriptyline dosing. Monitor for therapeutic response and tolerability.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'amitriptyline',
+    gene: 'CYP2C19',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2020 (TCAs)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid amitriptyline. CYP2C19 ultrarapid metabolizer — reduced active metabolite nortriptyline, inadequate antidepressant effect.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce amitriptyline dose by 50% or switch to alternative. CYP2C19 poor metabolizer — elevated levels of amitriptyline and nortriptyline, increased toxicity risk.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Consider 25% starting dose reduction. Use TDM. CYP2C19 intermediate metabolizer.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+    },
+  },
+  {
+    drug: 'nortriptyline',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2020 (TCAs)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid nortriptyline. Ultrarapid CYP2D6 — sub-therapeutic plasma levels expected. Use alternative antidepressant.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce nortriptyline dose by 50% with TDM. Poor CYP2D6 — 2–5× higher levels, risk of cardiac toxicity (QTc prolongation, arrhythmia) and anticholinergic effects.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Consider 25% dose reduction with TDM. CYP2D6 intermediate metabolizer.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard nortriptyline dosing with routine monitoring.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'clomipramine',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2020 (TCAs)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid clomipramine. Ultrarapid CYP2D6 — sub-therapeutic levels, treatment failure likely.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce clomipramine dose by 50% with TDM. CYP2D6 poor metabolizer — high exposure, risk of seizures and cardiac toxicity.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Consider 25% dose reduction. Use TDM.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+    },
+  },
+
+  // ── SSRIs — CYP2C19 and CYP2D6 ──────────────────────────────
+  {
+    drug: 'citalopram',
+    gene: 'CYP2C19',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2015 (citalopram/escitalopram)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid citalopram. CYP2C19 ultrarapid metabolizer — markedly reduced plasma levels, inadequate antidepressant effect. Use sertraline or mirtazapine (not CYP2C19-dependent).',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce citalopram to max 20 mg/day (from standard 40 mg). CYP2C19 poor metabolizer — 2× higher exposure, increased QTc prolongation risk. FDA warns against >20 mg/day in poor metabolizers.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Initiate at standard dose but monitor QTc. CYP2C19 intermediate metabolizer — modestly elevated levels.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard citalopram dosing up to 40 mg/day.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'escitalopram',
+    gene: 'CYP2C19',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2015 (citalopram/escitalopram)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid escitalopram. CYP2C19 ultrarapid metabolizer — sub-therapeutic levels. Use sertraline or mirtazapine instead.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce escitalopram to max 10 mg/day. CYP2C19 poor metabolizer — elevated exposure, QTc risk. FDA label recommends dose reduction.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Initiate at standard dose. Monitor for side effects. CYP2C19 intermediate metabolizer.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard escitalopram dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'sertraline',
+    gene: 'CYP2C19',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2015 (sertraline/CYP2C19)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Consider higher sertraline starting dose or alternative. CYP2C19 ultrarapid — modestly reduced levels.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'info',
+      },
+      poor: {
+        recommendation: 'Initiate sertraline at 50% starting dose and titrate carefully. CYP2C19 poor metabolizer — elevated exposure. Generally considered a preferred SSRI in poor metabolizers when needed.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard sertraline dosing. Generally preferred SSRI for CYP2C19 poor metabolizers.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'paroxetine',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2020 (paroxetine/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid paroxetine. CYP2D6 ultrarapid metabolizer — sub-therapeutic levels. Also: paroxetine is a potent CYP2D6 inhibitor and causes phenoconversion in normal metabolizers.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce paroxetine dose by 50% or use alternative SSRI. CYP2D6 poor metabolizer — very high exposure. Note: paroxetine itself inhibits CYP2D6, creating a drug-gene-drug interaction risk.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Start at low dose and titrate. CYP2D6 intermediate metabolizer — increased exposure expected.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard paroxetine dosing. Note: paroxetine inhibits CYP2D6 and can convert normal metabolizers to functional poor metabolizers for CYP2D6-dependent co-medications.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'fluoxetine',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2020 (fluoxetine/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid fluoxetine. CYP2D6 ultrarapid — sub-therapeutic levels. Use escitalopram or sertraline.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce fluoxetine dose by 50% or use alternative. CYP2D6 poor metabolizer — 2–4× higher exposure. Also: fluoxetine inhibits CYP2D6 (like paroxetine), increasing co-medication risks.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Initiate at lower dose. CYP2D6 intermediate — moderately elevated levels.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard fluoxetine dosing. Note: fluoxetine and its active metabolite norfluoxetine are potent CYP2D6 inhibitors — monitor co-medications metabolized by CYP2D6.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'venlafaxine',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2020 (venlafaxine/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid venlafaxine or increase dose with monitoring. CYP2D6 ultrarapid — reduced conversion to active metabolite O-desmethylvenlafaxine; consider desvenlafaxine directly.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Reduce venlafaxine starting dose by 50% or switch to desvenlafaxine (not CYP2D6-dependent). CYP2D6 poor metabolizer — 4× higher parent drug levels, cardiovascular toxicity risk (QTc, hypertension).',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Initiate at lower dose and titrate. CYP2D6 intermediate — modestly elevated levels.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard venlafaxine dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Antipsychotics — CYP2D6 ──────────────────────────────────
+  {
+    drug: 'risperidone',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (risperidone/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid risperidone or use with TDM. CYP2D6 ultrarapid — sub-therapeutic risperidone + 9-hydroxyrisperidone levels, risk of treatment failure. Consider aripiprazole or quetiapine.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Reduce risperidone starting dose by 50% and titrate slowly. CYP2D6 poor metabolizer — 2× higher risperidone exposure, increased risk of EPS (extrapyramidal symptoms), tardive dyskinesia, and QTc prolongation.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Initiate at 50–75% of standard dose. CYP2D6 intermediate metabolizer — moderately elevated risperidone levels.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard risperidone dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'haloperidol',
+    gene: 'CYP2D6',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (haloperidol/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Consider higher starting dose with TDM. CYP2D6 ultrarapid — sub-therapeutic haloperidol levels and risk of psychotic relapse.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Reduce haloperidol dose by 50% or use TDM guidance. CYP2D6 poor metabolizer — 2–3× higher levels, increased EPS, tardive dyskinesia, and QTc risk.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Reduce haloperidol dose by 25%. Monitor for EPS. CYP2D6 intermediate metabolizer.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard haloperidol dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+  {
+    drug: 'aripiprazole',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (aripiprazole/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce aripiprazole dose by 50% (FDA label). CYP2D6 poor metabolizer — 2× higher aripiprazole AUC. FDA recommends half the usual dose.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Consider dose reduction of 25%. CYP2D6 intermediate — modestly elevated aripiprazole levels.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard aripiprazole dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Clozapine — CYP1A2 ───────────────────────────────────────
+  // CYP1A2 is already mapped via rs762551 (*1F allele)
+  {
+    drug: 'clozapine',
+    gene: 'CYP1A2',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (clozapine/CYP1A2)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Increase clozapine dose under TDM guidance. CYP1A2 ultrarapid (*1F) — reduced plasma levels, risk of treatment failure for refractory schizophrenia.',
+        doseAdjustment: 'increase',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Reduce clozapine starting dose by 50% with mandatory TDM. CYP1A2 poor metabolizer — 2–4× higher clozapine levels, seizure risk, agranulocytosis risk, and sedation.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard clozapine dosing with mandatory clozapine TDM and WBC monitoring per protocol.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // PAIN / ANAESTHESIA — CYP2D6
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Hydrocodone (CYP2D6) ─────────────────────────────────────
+  {
+    drug: 'hydrocodone',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (opioids/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid hydrocodone. CYP2D6 ultrarapid metabolizer — rapid conversion to hydromorphone (active), risk of respiratory depression and opioid toxicity. Use non-opioid or non-CYP2D6-metabolized opioid (e.g., morphine, oxymorphone).',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Avoid hydrocodone. CYP2D6 poor metabolizer — minimal conversion to active hydromorphone, inadequate analgesia. Use morphine or oxymorphone instead.',
+        doseAdjustment: 'avoid',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Use with caution. CYP2D6 intermediate — reduced hydromorphone formation, potentially less efficacy. Monitor analgesic response.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard hydrocodone dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // ANTIEMETICS — CYP2D6
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Ondansetron (CYP2D6) ─────────────────────────────────────
+  {
+    drug: 'ondansetron',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (ondansetron/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid ondansetron. CYP2D6 ultrarapid metabolizer — markedly reduced plasma levels, inadequate antiemetic effect. Use alternative 5-HT3 antagonist not metabolized by CYP2D6 (e.g., granisetron, palonosetron).',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Use with caution or avoid ondansetron. CYP2D6 poor metabolizer — higher ondansetron exposure, increased QTc prolongation risk. Consider granisetron or palonosetron as alternatives.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Standard ondansetron dosing with ECG monitoring if other QTc risk factors present. CYP2D6 intermediate — modestly elevated levels.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard ondansetron dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Tropisetron (CYP2D6) ──────────────────────────────────────
+  {
+    drug: 'tropisetron',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'DPWG 2019 (tropisetron/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid tropisetron. CYP2D6 ultrarapid — sub-therapeutic levels, inadequate antiemesis. Use granisetron or palonosetron.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Use granisetron or palonosetron instead. CYP2D6 poor — elevated tropisetron exposure, QTc risk.',
+        doseAdjustment: 'avoid',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard tropisetron dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // ADHD — CYP2D6
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Atomoxetine (CYP2D6) ─────────────────────────────────────
+  {
+    drug: 'atomoxetine',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2019 (atomoxetine/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid atomoxetine or use with TDM. CYP2D6 ultrarapid metabolizer — markedly reduced plasma levels (10–20× lower), inadequate therapeutic effect for ADHD. Consider methylphenidate or amphetamine (not CYP2D6-dependent).',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce atomoxetine starting dose by 50%. CYP2D6 poor metabolizer — 10–20× higher plasma exposure. High risk of cardiovascular effects (tachycardia, hypertension), appetite suppression, and mood changes. Titrate very slowly.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Initiate atomoxetine at 50–75% of standard dose. CYP2D6 intermediate metabolizer — moderately elevated levels. Monitor BP, HR, and mood.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard atomoxetine dosing. Titrate every 3 days as per label.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // CARDIOLOGY — CYP2D6
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Metoprolol (CYP2D6) ─────────────────────────────────────
+  {
+    drug: 'metoprolol',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'DPWG 2019 (metoprolol/CYP2D6)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Consider higher metoprolol dose or switch to bisoprolol/atenolol (not CYP2D6-dependent). CYP2D6 ultrarapid metabolizer — metoprolol plasma levels 25–75% lower, inadequate heart rate and BP control.',
+        doseAdjustment: 'increase',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Reduce metoprolol dose by 50–75% or switch to bisoprolol or atenolol. CYP2D6 poor metabolizer — 5× higher metoprolol exposure, risk of bradycardia, hypotension, and fatigue.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Reduce metoprolol starting dose by 25–50%. Monitor HR and BP. CYP2D6 intermediate metabolizer — moderately elevated levels.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard metoprolol dosing. Titrate to target HR/BP.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Propafenone (CYP2D6) ────────────────────────────────────
+  {
+    drug: 'propafenone',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'DPWG 2019 (propafenone/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce propafenone dose by 50% or avoid. CYP2D6 poor metabolizer — 2–3× higher propafenone exposure. Risk of serious ventricular arrhythmias (proarrhythmic effect), CNS toxicity (dizziness, blurred vision). Use flecainide with caution or amiodarone instead.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Reduce propafenone starting dose by 25% and use ECG monitoring. CYP2D6 intermediate metabolizer — elevated levels.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard propafenone dosing with ECG monitoring.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Carvedilol (CYP2D6) ─────────────────────────────────────
+  {
+    drug: 'carvedilol',
+    gene: 'CYP2D6',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (carvedilol/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce carvedilol dose by 50%. CYP2D6 poor metabolizer — 2–3× higher plasma levels. Increased risk of hypotension, bradycardia, and dizziness. Monitor closely.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard carvedilol dosing. Titrate to target heart rate.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Timolol (CYP2D6) ────────────────────────────────────────
+  {
+    drug: 'timolol',
+    gene: 'CYP2D6',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (timolol/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Use lowest timolol dose (topical or systemic). CYP2D6 poor metabolizer — higher systemic exposure from eye drops, risk of bradycardia. Consider betaxolol eye drops (not CYP2D6 metabolized).',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard timolol dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // ONCOLOGY — CYP2D6
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Tamoxifen (CYP2D6) ──────────────────────────────────────
+  {
+    drug: 'tamoxifen',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2018 (tamoxifen/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Avoid tamoxifen in poor CYP2D6 metabolizers if feasible. CYP2D6 poor — markedly reduced conversion to endoxifen (active metabolite), 4–5× lower endoxifen levels, significantly impaired efficacy for breast cancer prevention/treatment. Consider an aromatase inhibitor (anastrozole, letrozole) in postmenopausal women.',
+        doseAdjustment: 'avoid',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Consider increasing tamoxifen dose to 40 mg/day (from 20 mg/day) or switch to aromatase inhibitor. CYP2D6 intermediate — endoxifen levels ~50% of normal metabolizers.',
+        doseAdjustment: 'increase',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      ultrarapid: {
+        recommendation: 'Standard tamoxifen dosing or consider increased dose with TDM. CYP2D6 ultrarapid — endoxifen levels similar to or slightly above normal. Some benefit from higher dose but evidence limited.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'Standard tamoxifen 20 mg/day dosing. Avoid concomitant CYP2D6 inhibitors (paroxetine, fluoxetine) which reduce endoxifen levels.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // ANTIFUNGALS — CYP2C19
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Voriconazole (CYP2C19) ───────────────────────────────────
+  {
+    drug: 'voriconazole',
+    gene: 'CYP2C19',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2016 (voriconazole/CYP2C19)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Avoid voriconazole. CYP2C19 ultrarapid metabolizer — plasma levels 50–70% lower than normal, high risk of treatment failure for invasive fungal infection. Use alternative: isavuconazole or liposomal amphotericin B. If no alternative, use IV route and monitor levels.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      poor: {
+        recommendation: 'Reduce voriconazole dose by 50% and monitor plasma levels (target 1–5.5 mg/L). CYP2C19 poor metabolizer — 4× higher voriconazole exposure. Risk of hepatotoxicity, visual disturbances, and neurotoxicity at standard doses.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Reduce voriconazole dose by 25% or monitor plasma levels. CYP2C19 intermediate — moderately elevated exposure.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard voriconazole loading and maintenance doses. TDM recommended for all patients.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // PROTON PUMP INHIBITORS — CYP2C19
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Omeprazole (CYP2C19) ─────────────────────────────────────
+  {
+    drug: 'omeprazole',
+    gene: 'CYP2C19',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (PPIs/CYP2C19)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Double the omeprazole dose (40 mg → 80 mg) or switch to rabeprazole/esomeprazole (less CYP2C19-dependent). CYP2C19 ultrarapid metabolizer — markedly reduced acid suppression, high H. pylori eradication failure rate.',
+        doseAdjustment: 'increase',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      rapid: {
+        recommendation: 'Increase omeprazole dose by 50% (20 mg → 30 mg). CYP2C19 rapid metabolizer — reduced acid suppression at standard doses.',
+        doseAdjustment: 'increase',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Standard or reduced omeprazole dose (10–20 mg). CYP2C19 poor metabolizer — 3–5× higher exposure, superior acid suppression. Reduce dose for maintenance therapy to avoid side effects.',
+        doseAdjustment: 'decrease',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'Standard omeprazole dosing (20–40 mg). CYP2C19 normal metabolizer.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Pantoprazole (CYP2C19) ────────────────────────────────────
+  {
+    drug: 'pantoprazole',
+    gene: 'CYP2C19',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (PPIs/CYP2C19)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Double pantoprazole dose (40 mg → 80 mg twice daily) or switch to rabeprazole. CYP2C19 ultrarapid — inadequate acid suppression, high H. pylori failure rate.',
+        doseAdjustment: 'increase',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Reduce pantoprazole to 20 mg for maintenance therapy. CYP2C19 poor metabolizer — markedly higher exposure. Standard dose adequate for acute healing; reduce for long-term use.',
+        doseAdjustment: 'decrease',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'Standard pantoprazole dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Lansoprazole (CYP2C19) ────────────────────────────────────
+  {
+    drug: 'lansoprazole',
+    gene: 'CYP2C19',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2021 (PPIs/CYP2C19)',
+    recommendations: {
+      ultrarapid: {
+        recommendation: 'Double lansoprazole dose (30 mg → 60 mg) or switch to rabeprazole. CYP2C19 ultrarapid — reduced acid suppression, H. pylori treatment failure risk.',
+        doseAdjustment: 'increase',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      poor: {
+        recommendation: 'Reduce lansoprazole for maintenance (15 mg). CYP2C19 poor metabolizer — higher than expected exposure. Standard dose for acute conditions, reduce for maintenance.',
+        doseAdjustment: 'decrease',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'Standard lansoprazole dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // STATINS — SLCO1B1
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Rosuvastatin (SLCO1B1) ───────────────────────────────────
+  {
+    drug: 'rosuvastatin',
+    gene: 'SLCO1B1',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (statins/SLCO1B1)',
+    recommendations: {
+      poor: {
+        recommendation: 'Maximum rosuvastatin dose 20 mg/day (reduce from 40 mg). SLCO1B1 decreased function — 1.6× higher rosuvastatin exposure, increased myopathy risk. Consider pravastatin or fluvastatin instead.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Maximum rosuvastatin dose 20 mg/day. SLCO1B1 intermediate — modestly increased exposure. Monitor for muscle symptoms (CK if needed).',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard rosuvastatin dosing up to 40 mg/day.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Atorvastatin (SLCO1B1) ───────────────────────────────────
+  {
+    drug: 'atorvastatin',
+    gene: 'SLCO1B1',
+    evidenceLevel: 'A',
+    guidelineRef: 'CPIC 2022 (statins/SLCO1B1)',
+    recommendations: {
+      poor: {
+        recommendation: 'Maximum atorvastatin dose 20 mg/day or switch to pravastatin/fluvastatin. SLCO1B1 decreased function — higher atorvastatin exposure, increased myopathy risk.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      intermediate: {
+        recommendation: 'Limit atorvastatin to 40 mg/day. SLCO1B1 intermediate — modestly elevated exposure. Monitor for muscle pain.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard atorvastatin dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Pravastatin (SLCO1B1) ────────────────────────────────────
+  {
+    drug: 'pravastatin',
+    gene: 'SLCO1B1',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2022 (statins/SLCO1B1)',
+    recommendations: {
+      poor: {
+        recommendation: 'Limit pravastatin to 40 mg/day. SLCO1B1 decreased function — higher exposure. Pravastatin is a preferred statin for SLCO1B1 poor metabolizers (lower myopathy risk than simvastatin).',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard pravastatin dosing. Pravastatin has lower SLCO1B1-dependence than simvastatin, making it a good alternative.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Fluvastatin (SLCO1B1) ────────────────────────────────────
+  {
+    drug: 'fluvastatin',
+    gene: 'SLCO1B1',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2022 (statins/SLCO1B1)',
+    recommendations: {
+      poor: {
+        recommendation: 'Standard fluvastatin dosing acceptable. SLCO1B1 poor metabolizers have modest increase in fluvastatin exposure; fluvastatin is preferred over simvastatin/atorvastatin for high-risk SLCO1B1 patients.',
+        doseAdjustment: 'monitor',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+      normal: {
+        recommendation: 'Standard fluvastatin dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // ANTIPSYCHOTICS (QTc risk) — CYP2D6
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Pimozide (CYP2D6) ────────────────────────────────────────
+  {
+    drug: 'pimozide',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'FDA label (pimozide) + CPIC 2021 (antipsychotics/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'CONTRAINDICATED in CYP2D6 poor metabolizers at doses >4 mg/day. FDA label: poor metabolizers have 2–3× higher pimozide levels, serious QTc prolongation, and risk of sudden cardiac death (Torsades de Pointes). Use alternative antipsychotic.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      intermediate: {
+        recommendation: 'Maximum pimozide dose 4 mg/day. CYP2D6 intermediate — elevated levels, QTc risk. Mandatory baseline and follow-up ECG.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      ultrarapid: {
+        recommendation: 'May require higher pimozide dose with TDM. CYP2D6 ultrarapid — sub-therapeutic levels. ECG required.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard pimozide dosing (max 10 mg/day) with baseline ECG. FDA requires CYP2D6 genotyping before doses >4 mg/day.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Thioridazine (CYP2D6) ────────────────────────────────────
+  {
+    drug: 'thioridazine',
+    gene: 'CYP2D6',
+    evidenceLevel: 'A',
+    guidelineRef: 'FDA label (thioridazine) + DPWG 2019',
+    recommendations: {
+      poor: {
+        recommendation: 'CONTRAINDICATED. FDA label: thioridazine is contraindicated in CYP2D6 poor metabolizers. 2–3× higher thioridazine levels cause potentially fatal QTc prolongation and Torsades de Pointes. Use alternative antipsychotic.',
+        doseAdjustment: 'avoid',
+        classification: 'contraindicated',
+        alertLevel: 'danger',
+      },
+      intermediate: {
+        recommendation: 'Avoid thioridazine if possible. Use lower doses with mandatory ECG monitoring. CYP2D6 intermediate — elevated exposure, QTc risk.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard thioridazine dosing with baseline ECG. Note: thioridazine is last-resort antipsychotic due to retinal toxicity and cardiac risk in all patients.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Perphenazine (CYP2D6) ────────────────────────────────────
+  {
+    drug: 'perphenazine',
+    gene: 'CYP2D6',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (perphenazine/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce perphenazine dose by 50%. CYP2D6 poor metabolizer — 2–3× higher perphenazine exposure, increased EPS (extrapyramidal symptoms), tardive dyskinesia risk, and sedation.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      ultrarapid: {
+        recommendation: 'Consider higher perphenazine dose with TDM or use alternative. CYP2D6 ultrarapid — sub-therapeutic levels, risk of treatment failure.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard perphenazine dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ── Zuclopenthixol (CYP2D6) ──────────────────────────────────
+  {
+    drug: 'zuclopenthixol',
+    gene: 'CYP2D6',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (zuclopenthixol/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce zuclopenthixol dose by 50%. CYP2D6 poor metabolizer — higher exposure, sedation, and EPS risk.',
+        doseAdjustment: 'decrease',
+        classification: 'actionable',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard zuclopenthixol dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // PAIN — CYP2D6 (opioid receptor modulation)
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Dextromethorphan (CYP2D6) ────────────────────────────────
+  {
+    drug: 'dextromethorphan',
+    gene: 'CYP2D6',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (dextromethorphan/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Use with caution. CYP2D6 poor metabolizer — higher dextromethorphan exposure. Increased risk of CNS effects (hallucinations, dizziness) at standard doses. Use lowest effective dose.',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      ultrarapid: {
+        recommendation: 'Reduced dextromethorphan antitussive effect. CYP2D6 ultrarapid — rapid clearance. Consider alternative cough suppressant.',
+        doseAdjustment: 'monitor',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard dextromethorphan dosing.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // NEUROLOGY — CYP2D6
+  // ══════════════════════════════════════════════════════════════
+
+  // ── Donepezil (CYP2D6) ───────────────────────────────────────
+  {
+    drug: 'donepezil',
+    gene: 'CYP2D6',
+    evidenceLevel: 'B',
+    guidelineRef: 'DPWG 2019 (donepezil/CYP2D6)',
+    recommendations: {
+      poor: {
+        recommendation: 'Reduce donepezil dose by 25–50% or use lowest effective dose. CYP2D6 poor metabolizer — higher donepezil exposure, increased cholinergic side effects (nausea, bradycardia, diarrhoea).',
+        doseAdjustment: 'decrease',
+        classification: 'caution',
+        alertLevel: 'warning',
+      },
+      normal: {
+        recommendation: 'Standard donepezil dosing. Titrate from 5 mg to 10 mg as tolerated.',
+        doseAdjustment: 'none',
+        classification: 'normal',
+        alertLevel: 'info',
+      },
+    },
+  },
 ];
 
-// ─────────────────────────────────────────────────────────────
-// Engine — the main entry point
-// ─────────────────────────────────────────────────────────────
 
 /**
  * Map a genotype call (allele1 + allele2) to an activity score
@@ -703,6 +1835,29 @@ const EXTENDED_ACTIVITY_SCORES: Record<string, Record<string, number>> = {
     'm.1555A>G_present': 0,   // Fatal ototoxicity risk with aminoglycosides
     'wild_type':          1.0,
   },
+
+  // ── SLC6A4 — Serotonin Transporter (5-HTTLPR proxy) ─────────
+  // Score maps expression level: 1.0 = high (L/L), 0.5 = intermediate (L/S), 0 = low (S/S)
+  'SLC6A4': {
+    'high_expression':          1.0,   // L/L (La/La) — highest transcription, best SSRI response
+    'intermediate_expression':  0.5,   // L/S — moderate transcription
+    'low_expression':           0.0,   // S/S or S+Lg — lowest transcription, reduced SSRI response
+  },
+
+  // ── HTR2A — Serotonin Receptor 2A ───────────────────────────
+  // Score maps receptor expression / response prediction
+  'HTR2A': {
+    'favorable_response':  1.0,   // rs7997012 A — modest better SSRI response
+    'reduced_response':    0.0,   // rs6311 G / rs6313 C — reduced expression, poorer response
+  },
+
+  // ── OPRM1 — Mu-Opioid Receptor A118G ─────────────────────────
+  // Score maps receptor sensitivity
+  'OPRM1': {
+    'normal_sensitivity':           1.0,   // A/A wild-type — normal opioid sensitivity
+    'reduced_sensitivity':          0.5,   // A/G heterozygous — moderately reduced receptor expression
+    'markedly_reduced_sensitivity': 0.0,   // G/G homozygous — markedly reduced receptor expression
+  },
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -753,6 +1908,19 @@ function scoreToExtendedPhenotype(gene: string, score: number): MetabolizerType 
 
     case 'MT-RNR1':
       return score === 0 ? 'at_risk' : 'normal';
+
+    case 'SLC6A4':
+      if (score === 0)   return 'low_expression';
+      if (score === 0.5) return 'intermediate_expression';
+      return 'high_expression';
+
+    case 'HTR2A':
+      return score === 0 ? 'reduced_response' : 'favorable_response';
+
+    case 'OPRM1':
+      if (score === 0)   return 'markedly_reduced_sensitivity';
+      if (score === 0.5) return 'reduced_sensitivity';
+      return 'normal_sensitivity';
 
     default:
       return 'unknown';
@@ -1286,6 +2454,134 @@ const EXTENDED_DRUG_RULES: ExtendedDrugRule[] = [
     guidelineRef: 'CPIC (smoking cessation/CYP2A6)',
     criticalNote: '',
   },
+
+  // ══════════════════════════════════════════════════════════════
+  // SLC6A4 — Serotonin Transporter (5-HTTLPR)
+  // Predicts SSRI response and tolerability.
+  // Evidence level B–C (pharmacogenomics association, not yet CPIC A).
+  // Source: CPIC 2015 (sertraline/SLC6A4), STAR*D trial, multiple meta-analyses.
+  // ══════════════════════════════════════════════════════════════
+  {
+    drug: 'ssri_general',
+    gene: 'SLC6A4',
+    phenotypes: ['low_expression'],
+    recommendation: 'SLC6A4 S/S genotype (low serotonin transporter expression). Meta-analyses suggest reduced SSRI response and higher rates of side effects in S/S carriers. Consider: (1) starting at lower dose and titrating slowly, (2) augmentation strategy if inadequate response after 4–6 weeks, (3) alternative: mirtazapine or bupropion (not dependent on serotonin reuptake). Note: S allele carriers also have higher risk of treatment-emergent anxiety with SSRIs.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2015 (SLC6A4/SSRIs); STAR*D; Fabbri et al. 2013 meta-analysis',
+    criticalNote: 'S/S genotype in ~25-30% of Europeans. Association is well-replicated but effect size is moderate — do not withhold SSRIs solely on this basis. Use as one factor in treatment selection.',
+  },
+  {
+    drug: 'ssri_general',
+    gene: 'SLC6A4',
+    phenotypes: ['intermediate_expression'],
+    recommendation: 'SLC6A4 L/S genotype (intermediate serotonin transporter expression). Modest reduction in SSRI response likelihood compared to L/L. Standard SSRI dosing is appropriate; monitor response at 4-week mark and adjust if needed.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'info',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2015 (SLC6A4/SSRIs)',
+    criticalNote: '',
+  },
+  {
+    drug: 'ssri_general',
+    gene: 'SLC6A4',
+    phenotypes: ['high_expression'],
+    recommendation: 'SLC6A4 L/L genotype (high serotonin transporter expression). Associated with best SSRI response rates in multiple studies. Standard SSRI dosing is appropriate.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2015 (SLC6A4/SSRIs)',
+    criticalNote: '',
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // HTR2A — Serotonin Receptor 2A
+  // Influences antidepressant response and antipsychotic side effects.
+  // Evidence level B–C.
+  // Source: STAR*D trial, GWAS studies; DPWG (antipsychotics).
+  // ══════════════════════════════════════════════════════════════
+  {
+    drug: 'antidepressant_general',
+    gene: 'HTR2A',
+    phenotypes: ['reduced_response'],
+    recommendation: 'HTR2A reduced-expression genotype (rs6311 G or rs6313 C). Associated with poorer antidepressant response in STAR*D and multiple GWAS studies. Consider: (1) extended trial period (8–12 weeks before switching), (2) augmentation with lithium, aripiprazole, or quetiapine, (3) alternative: mirtazapine (NaSSA — does not rely on 5-HT2A for primary mechanism). For antipsychotics: associated with increased weight gain and metabolic side effects with olanzapine and clozapine.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'STAR*D trial (McMahon 2006); DPWG (HTR2A/antipsychotics)',
+    criticalNote: 'rs6311 G allele frequency ~40-50% in Europeans. Effect is polygenic — HTR2A is one of many factors influencing antidepressant response.',
+  },
+  {
+    drug: 'antidepressant_general',
+    gene: 'HTR2A',
+    phenotypes: ['favorable_response'],
+    recommendation: 'HTR2A rs7997012 A allele — modest association with better SSRI response (citalopram) in the STAR*D trial. Standard antidepressant dosing appropriate.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'C',
+    guidelineRef: 'McMahon et al. 2006 (STAR*D HTR2A)',
+    criticalNote: 'Evidence level C — single large trial, requires replication across different SSRIs.',
+  },
+
+  // ══════════════════════════════════════════════════════════════
+  // OPRM1 — Mu-Opioid Receptor A118G (rs1799971)
+  // Affects opioid dose requirements, side effects, and naltrexone response.
+  // Source: CPIC 2012 (opioids); FDA label (naltrexone); multiple RCTs.
+  // ══════════════════════════════════════════════════════════════
+  {
+    drug: 'morphine',
+    gene: 'OPRM1',
+    phenotypes: ['reduced_sensitivity', 'markedly_reduced_sensitivity'],
+    recommendation: 'OPRM1 A118G variant — reduced mu-opioid receptor expression. G allele carriers typically require 15-30% higher opioid doses for equivalent analgesia. Start at standard dose but titrate more aggressively if pain control is inadequate. Monitor pain scores closely in the first 24-48 hours post-surgery or initiation.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'warning',
+    evidenceLevel: 'B',
+    guidelineRef: 'CPIC 2012 (opioids/OPRM1); Campa 2008; Walter 2013 meta-analysis',
+    criticalNote: 'G allele frequency ~10-20% European, ~40% East Asian. Effect is consistent across studies but magnitude varies by opioid type (larger effect for morphine than fentanyl).',
+  },
+  {
+    drug: 'oxycodone',
+    gene: 'OPRM1',
+    phenotypes: ['reduced_sensitivity', 'markedly_reduced_sensitivity'],
+    recommendation: 'OPRM1 A118G variant — reduced opioid receptor expression. G allele carriers may require higher oxycodone doses. Titrate to effect. Oxycodone effect is less OPRM1-dependent than morphine but still clinically relevant.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'info',
+    evidenceLevel: 'C',
+    guidelineRef: 'CPIC 2012 (opioids/OPRM1)',
+    criticalNote: '',
+  },
+  {
+    drug: 'naltrexone',
+    gene: 'OPRM1',
+    phenotypes: ['reduced_sensitivity', 'markedly_reduced_sensitivity'],
+    recommendation: 'OPRM1 A118G G allele — BETTER response to naltrexone for alcohol use disorder (AUD) and opioid use disorder (OUD). G allele carriers have significantly higher rates of alcohol abstinence and reduced craving with naltrexone compared to A/A carriers. This is a positive pharmacogenomic finding — prioritise naltrexone over other AUD treatments in G allele carriers.',
+    doseAdjustment: 'none',
+    classification: 'normal',
+    alertLevel: 'info',
+    evidenceLevel: 'B',
+    guidelineRef: 'Oslin et al. 2003 (OPRM1/naltrexone AUD); Anton et al. 2008 COMBINE study',
+    criticalNote: 'This is one of the best-replicated pharmacogenomic findings for addiction medicine. OPRM1 G carriers show 2-3× better response to naltrexone — consider this genotype when selecting AUD pharmacotherapy.',
+  },
+  {
+    drug: 'fentanyl',
+    gene: 'OPRM1',
+    phenotypes: ['reduced_sensitivity', 'markedly_reduced_sensitivity'],
+    recommendation: 'OPRM1 A118G — modest effect on fentanyl requirements. G allele carriers may need slightly higher fentanyl doses for procedural sedation or post-operative analgesia. Effect is smaller than for morphine. Standard dosing with careful titration.',
+    doseAdjustment: 'monitor',
+    classification: 'caution',
+    alertLevel: 'info',
+    evidenceLevel: 'C',
+    guidelineRef: 'CPIC 2012 (opioids/OPRM1); Sia 2008',
+    criticalNote: '',
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -1376,3 +2672,358 @@ export function getAllPgxRecommendations(
 
 export const EXTENDED_ACTIVITY_SCORES_EXPORT = EXTENDED_ACTIVITY_SCORES;
 export const EXTENDED_DRUG_RULES_EXPORT       = EXTENDED_DRUG_RULES;
+export const DRUG_RULES_EXPORT                = DRUG_RULES;
+
+// ─────────────────────────────────────────────────────────────
+// DRUG_CATALOG — flat searchable list of every drug-gene rule
+// Used by the drug search UI.
+// ─────────────────────────────────────────────────────────────
+
+export interface DrugCatalogEntry {
+  drug:         string;
+  gene:         string;
+  evidenceLevel: string;
+  guidelineRef: string;
+  source:       "cpic" | "extended";
+  /** Most severe action level across any phenotype */
+  maxSeverity:  "contraindicated" | "actionable" | "caution" | "normal";
+  phenotypesAffected: string[];
+  /** One-line summary of the most critical recommendation */
+  criticalSummary?: string;
+  /** Drug class / therapeutic area (derived from guidelineRef) */
+  drugClass?:   string;
+}
+
+function deriveClass(guidelineRef: string, drug: string): string {
+  const ref = guidelineRef.toLowerCase() + " " + drug.toLowerCase();
+  if (ref.includes("opioid") || ref.includes("codeine") || ref.includes("tramadol") || ref.includes("oxycodone") || ref.includes("hydrocodone") || ref.includes("morphine") || ref.includes("fentanyl") || ref.includes("methadone")) return "Opioid analgesic";
+  if (ref.includes("ssri") || ref.includes("sertraline") || ref.includes("citalopram") || ref.includes("escitalopram") || ref.includes("fluoxetine") || ref.includes("paroxetine")) return "SSRI antidepressant";
+  if (ref.includes("tca") || ref.includes("amitriptyline") || ref.includes("nortriptyline") || ref.includes("clomipramine") || ref.includes("imipramine") || ref.includes("desipramine") || ref.includes("doxepin")) return "TCA antidepressant";
+  if (ref.includes("snri") || ref.includes("venlafaxine") || ref.includes("duloxetine")) return "SNRI antidepressant";
+  if (ref.includes("antipsychotic") || ref.includes("risperidone") || ref.includes("haloperidol") || ref.includes("aripiprazole") || ref.includes("clozapine") || ref.includes("pimozide") || ref.includes("thioridazine") || ref.includes("perphenazine") || ref.includes("zuclopenthixol")) return "Antipsychotic";
+  if (ref.includes("statin") || ref.includes("simvastatin") || ref.includes("rosuvastatin") || ref.includes("atorvastatin") || ref.includes("pravastatin") || ref.includes("fluvastatin")) return "Statin (lipid-lowering)";
+  if (ref.includes("antiplatelet") || ref.includes("clopidogrel")) return "Antiplatelet";
+  if (ref.includes("anticoagul") || ref.includes("warfarin")) return "Anticoagulant";
+  if (ref.includes("thiopurine") || ref.includes("azathioprine") || ref.includes("mercaptopurine") || ref.includes("thioguanine")) return "Thiopurine immunosuppressant";
+  if (ref.includes("fluorouracil") || ref.includes("capecitabine") || ref.includes("irinotecan") || ref.includes("tamoxifen")) return "Oncology";
+  if (ref.includes("tacrolimus") || ref.includes("transplant")) return "Transplant immunosuppressant";
+  if (ref.includes("antifungal") || ref.includes("voriconazole")) return "Antifungal";
+  if (ref.includes("ppi") || ref.includes("omeprazole") || ref.includes("pantoprazole") || ref.includes("lansoprazole")) return "Proton pump inhibitor";
+  if (ref.includes("adhd") || ref.includes("atomoxetine")) return "ADHD medication";
+  if (ref.includes("antiemetic") || ref.includes("ondansetron") || ref.includes("tropisetron")) return "Antiemetic";
+  if (ref.includes("beta") || ref.includes("metoprolol") || ref.includes("propafenone") || ref.includes("carvedilol") || ref.includes("timolol")) return "Cardiovascular";
+  if (ref.includes("abacavir") || ref.includes("efavirenz") || ref.includes("hiv") || ref.includes("arv")) return "HIV antiviral";
+  if (ref.includes("allopurinol")) return "Gout treatment";
+  if (ref.includes("carbamazepine") || ref.includes("hla")) return "Anticonvulsant";
+  if (ref.includes("donepezil") || ref.includes("alzheimer")) return "Dementia treatment";
+  return "Other";
+}
+
+function buildCatalog(): DrugCatalogEntry[] {
+  const entries: DrugCatalogEntry[] = [];
+  const severityOrder = ["contraindicated", "actionable", "caution", "normal"];
+
+  // Core DRUG_RULES
+  for (const rule of DRUG_RULES) {
+    const recs = Object.entries(rule.recommendations);
+    const phenotypes = recs.map(([phenotype]) => phenotype);
+    let maxSeverity: DrugCatalogEntry["maxSeverity"] = "normal";
+    let criticalSummary = "";
+
+    for (const [, rec] of recs) {
+      const idx = severityOrder.indexOf(rec.classification);
+      if (idx < severityOrder.indexOf(maxSeverity)) {
+        maxSeverity = rec.classification as DrugCatalogEntry["maxSeverity"];
+        criticalSummary = rec.recommendation.slice(0, 120) + (rec.recommendation.length > 120 ? "…" : "");
+      }
+    }
+
+    entries.push({
+      drug:               rule.drug,
+      gene:               rule.gene,
+      evidenceLevel:      rule.evidenceLevel,
+      guidelineRef:       rule.guidelineRef,
+      source:             "cpic",
+      maxSeverity,
+      phenotypesAffected: phenotypes,
+      criticalSummary,
+      drugClass:          deriveClass(rule.guidelineRef, rule.drug),
+    });
+  }
+
+  // Extended DRUG_RULES
+  for (const rule of EXTENDED_DRUG_RULES) {
+    const severity: DrugCatalogEntry["maxSeverity"] =
+      rule.classification === "contraindicated" ? "contraindicated" :
+      rule.classification === "actionable"       ? "actionable" :
+      rule.classification === "caution"          ? "caution" : "normal";
+
+    entries.push({
+      drug:               rule.drug,
+      gene:               rule.gene,
+      evidenceLevel:      rule.evidenceLevel,
+      guidelineRef:       rule.guidelineRef,
+      source:             "extended",
+      maxSeverity:        severity,
+      phenotypesAffected: rule.phenotypes,
+      criticalSummary:    (rule.criticalNote || rule.recommendation).slice(0, 120) + "…",
+      drugClass:          deriveClass(rule.guidelineRef + " " + rule.drug, rule.drug),
+    });
+  }
+
+  return entries;
+}
+
+export const DRUG_CATALOG: DrugCatalogEntry[] = buildCatalog();
+
+// ═════════════════════════════════════════════════════════════
+// WARFARIN DOSING CALCULATOR — IWPC Algorithm
+// ═════════════════════════════════════════════════════════════
+//
+// Source: International Warfarin Pharmacogenetics Consortium (IWPC)
+// Published: NEJM 2009; 360:753-764 (doi: 10.1056/NEJMoa0809329)
+// FDA-recognised pharmacogenomic dosing algorithm for warfarin.
+//
+// Formula: √(weekly_dose_mg) = β₀ + β_age + β_height + β_weight
+//          + β_VKORC1_AG + β_VKORC1_AA + β_VKORC1_unknown
+//          + β_CYP2C9_12 + β_CYP2C9_13 + β_CYP2C9_22 + β_CYP2C9_23
+//          + β_CYP2C9_33 + β_CYP2C9_other
+//          + β_asian + β_black + β_missing_race
+//          + β_amiodarone + β_enzyme_inducer + β_smoker
+//
+// Coefficients from Table 1, IWPC 2009.
+// ═════════════════════════════════════════════════════════════
+
+export interface WarfarinInput {
+  // Patient demographics
+  ageDecades:        number;   // age in decades, e.g. 65 → 6.5
+  heightCm:          number;
+  weightKg:          number;
+  race:              'white' | 'asian' | 'black' | 'other' | 'unknown';
+
+  // Genotypes — pass the diplotype strings from GenotypeCall
+  cyp2c9Diplotype:   string;   // e.g. '*1/*1', '*1/*3', '*2/*3'
+  vkorc1Genotype:    'GG' | 'AG' | 'AA' | 'unknown'; // rs9923231 or rs9934438
+
+  // Co-medications
+  onAmiodarone:      boolean;
+  onEnzymeInducer:   boolean;  // rifampin, carbamazepine, phenytoin
+  smoker:            boolean;
+}
+
+export interface WarfarinResult {
+  // Primary output
+  predictedWeeklyDoseMg:  number;    // e.g. 35
+  predictedDailyDoseMg:   number;    // weekly / 7, rounded to nearest 0.5
+  doseRangeLow:           number;    // −15 % of weekly dose
+  doseRangeHigh:          number;    // +15 % of weekly dose
+
+  // Classification
+  doseCategory:  'very_low' | 'low' | 'standard' | 'high' | 'very_high';
+
+  // Drivers — which factors pushed the dose up or down
+  drivers: Array<{
+    factor:    string;
+    direction: 'lower' | 'higher' | 'neutral';
+    detail:    string;
+  }>;
+
+  // Clinical flags
+  flags: string[];
+
+  // Source
+  algorithm: 'IWPC_2009';
+  disclaimer: string;
+}
+
+/**
+ * Map CYP2C9 diplotype string to IWPC coefficient group.
+ * Groups: *1/*2, *1/*3, *2/*2, *2/*3, *3/*3, other_reduced
+ */
+function cyp2c9Group(diplotype: string): string {
+  const d = diplotype.toLowerCase().replace(/\s/g, '');
+  if (d === '*1/*1') return 'normal';
+  if (d === '*1/*2' || d === '*2/*1') return '1_2';
+  if (d === '*1/*3' || d === '*3/*1') return '1_3';
+  if (d === '*2/*2') return '2_2';
+  if (d === '*2/*3' || d === '*3/*2') return '2_3';
+  if (d === '*3/*3') return '3_3';
+  // Any other reduced-function diplotype (*1/*8, *1/*11, etc.)
+  if (!d.includes('*1/*1')) return 'other';
+  return 'normal';
+}
+
+/**
+ * Calculate predicted stable warfarin dose using the IWPC algorithm.
+ *
+ * Returns weekly dose in mg (most useful for clinical communication)
+ * plus a rounded daily dose and ±15 % uncertainty range.
+ */
+export function calculateWarfarinDose(input: WarfarinInput): WarfarinResult {
+  // ── IWPC coefficients (Table 1, NEJM 2009) ────────────────
+  const B = {
+    intercept:          5.6044,
+    ageDecades:        -0.2614,
+    heightCm:           0.0087,
+    weightKg:           0.0128,
+    // VKORC1 (rs9923231 genotype vs GG reference)
+    vkorc1_AG:         -0.8677,
+    vkorc1_AA:         -1.6974,
+    vkorc1_unknown:    -0.4854,
+    // CYP2C9 (vs *1/*1 reference)
+    cyp2c9_1_2:        -0.5211,
+    cyp2c9_1_3:        -0.9357,
+    cyp2c9_2_2:        -1.0616,
+    cyp2c9_2_3:        -1.9206,
+    cyp2c9_3_3:        -2.3312,
+    cyp2c9_other:      -0.2188,
+    // Race
+    asian:             -0.1092,
+    black:             -0.2760,
+    race_unknown:      -0.1032,
+    // Co-medications
+    amiodarone:        -0.5503,
+    enzyme_inducer:     0.3922,
+    smoker:             0.0000,   // Not in core IWPC but set to 0
+  };
+
+  // ── Build linear predictor ─────────────────────────────────
+  let lp = B.intercept;
+  lp += B.ageDecades   * input.ageDecades;
+  lp += B.heightCm     * input.heightCm;
+  lp += B.weightKg     * input.weightKg;
+
+  // VKORC1
+  if      (input.vkorc1Genotype === 'AG')      lp += B.vkorc1_AG;
+  else if (input.vkorc1Genotype === 'AA')      lp += B.vkorc1_AA;
+  else if (input.vkorc1Genotype === 'unknown') lp += B.vkorc1_unknown;
+
+  // CYP2C9
+  const cyp = cyp2c9Group(input.cyp2c9Diplotype);
+  if      (cyp === '1_2')  lp += B.cyp2c9_1_2;
+  else if (cyp === '1_3')  lp += B.cyp2c9_1_3;
+  else if (cyp === '2_2')  lp += B.cyp2c9_2_2;
+  else if (cyp === '2_3')  lp += B.cyp2c9_2_3;
+  else if (cyp === '3_3')  lp += B.cyp2c9_3_3;
+  else if (cyp === 'other') lp += B.cyp2c9_other;
+
+  // Race
+  if      (input.race === 'asian')   lp += B.asian;
+  else if (input.race === 'black')   lp += B.black;
+  else if (input.race === 'unknown') lp += B.race_unknown;
+
+  // Co-medications
+  if (input.onAmiodarone)    lp += B.amiodarone;
+  if (input.onEnzymeInducer) lp += B.enzyme_inducer;
+
+  // ── Back-transform: weekly dose = lp² ─────────────────────
+  const weeklyRaw = Math.pow(Math.max(lp, 0), 2);
+  const weekly    = Math.round(weeklyRaw);        // round to nearest 1 mg
+  const daily     = Math.round((weeklyRaw / 7) * 2) / 2;  // round to 0.5 mg
+  const rangeLow  = Math.round(weeklyRaw * 0.85);
+  const rangeHigh = Math.round(weeklyRaw * 1.15);
+
+  // ── Dose category ─────────────────────────────────────────
+  let doseCategory: WarfarinResult['doseCategory'];
+  if      (weekly < 21) doseCategory = 'very_low';
+  else if (weekly < 28) doseCategory = 'low';
+  else if (weekly < 49) doseCategory = 'standard';
+  else if (weekly < 70) doseCategory = 'high';
+  else                  doseCategory = 'very_high';
+
+  // ── Drivers ───────────────────────────────────────────────
+  const drivers: WarfarinResult['drivers'] = [];
+
+  // VKORC1
+  if (input.vkorc1Genotype === 'AA') {
+    drivers.push({ factor: 'VKORC1 AA', direction: 'lower',
+      detail: 'Homozygous VKORC1 variant: enzyme very sensitive to warfarin, dose markedly reduced (−1.70 coefficient).' });
+  } else if (input.vkorc1Genotype === 'AG') {
+    drivers.push({ factor: 'VKORC1 AG', direction: 'lower',
+      detail: 'Heterozygous VKORC1 variant: moderate warfarin sensitivity, dose moderately reduced (−0.87 coefficient).' });
+  } else if (input.vkorc1Genotype === 'GG') {
+    drivers.push({ factor: 'VKORC1 GG', direction: 'neutral',
+      detail: 'Wild-type VKORC1: normal warfarin sensitivity, no VKORC1 dose adjustment.' });
+  }
+
+  // CYP2C9
+  const cyp2c9DriverMap: Record<string, { direction: WarfarinResult['drivers'][0]['direction']; detail: string }> = {
+    '1_2':  { direction: 'lower',  detail: 'CYP2C9 *1/*2: 20–25 % reduced clearance, modest dose reduction needed.' },
+    '1_3':  { direction: 'lower',  detail: 'CYP2C9 *1/*3: ~35 % reduced clearance, significant dose reduction needed.' },
+    '2_2':  { direction: 'lower',  detail: 'CYP2C9 *2/*2: ~40 % reduced clearance, significant dose reduction needed.' },
+    '2_3':  { direction: 'lower',  detail: 'CYP2C9 *2/*3: ~65 % reduced clearance, major dose reduction needed.' },
+    '3_3':  { direction: 'lower',  detail: 'CYP2C9 *3/*3: ~90 % reduced clearance — extremely low dose required. High bleeding risk.' },
+    'other': { direction: 'lower', detail: 'Reduced-function CYP2C9 allele detected: some reduction in warfarin clearance.' },
+    'normal': { direction: 'neutral', detail: 'CYP2C9 *1/*1: normal warfarin metabolism, no CYP2C9 dose adjustment.' },
+  };
+  const cypDriver = cyp2c9DriverMap[cyp] || cyp2c9DriverMap['normal'];
+  drivers.push({ factor: `CYP2C9 ${input.cyp2c9Diplotype}`, ...cypDriver });
+
+  // Age
+  if (input.ageDecades >= 7) {
+    drivers.push({ factor: 'Age ≥70', direction: 'lower',
+      detail: 'Older patients require lower warfarin doses (reduced clearance and increased sensitivity).' });
+  }
+
+  // Weight
+  if (input.weightKg < 50) {
+    drivers.push({ factor: 'Low body weight', direction: 'lower',
+      detail: 'Lower body weight reduces warfarin volume of distribution — lower dose needed.' });
+  } else if (input.weightKg > 100) {
+    drivers.push({ factor: 'High body weight', direction: 'higher',
+      detail: 'Higher body weight increases warfarin distribution volume — higher dose may be needed.' });
+  }
+
+  // Amiodarone
+  if (input.onAmiodarone) {
+    drivers.push({ factor: 'Amiodarone', direction: 'lower',
+      detail: 'Amiodarone inhibits CYP2C9, significantly increasing warfarin exposure. Dose reduction of 30–50 % typically required.' });
+  }
+
+  // Enzyme inducer
+  if (input.onEnzymeInducer) {
+    drivers.push({ factor: 'Enzyme inducer', direction: 'higher',
+      detail: 'CYP2C9 inducers (rifampin, carbamazepine, phenytoin) increase warfarin clearance — higher dose needed.' });
+  }
+
+  // Race
+  if (input.race === 'asian') {
+    drivers.push({ factor: 'Asian ancestry', direction: 'lower',
+      detail: 'Asian patients typically require lower warfarin doses (higher VKORC1 AA frequency, different baseline sensitivity).' });
+  }
+
+  // ── Clinical flags ────────────────────────────────────────
+  const flags: string[] = [];
+  if (doseCategory === 'very_low') {
+    flags.push('Very low predicted dose (<3 mg/day) — confirm genotype quality and monitor INR closely at initiation.');
+  }
+  if (doseCategory === 'very_high') {
+    flags.push('High predicted dose (>10 mg/day) — verify no enzyme-inducing comedications are missing from the input.');
+  }
+  if (cyp === '3_3') {
+    flags.push('CYP2C9 *3/*3: extremely low dose predicted. Start at 1–2 mg/day and titrate slowly with daily INR for 7–14 days.');
+  }
+  if (input.vkorc1Genotype === 'AA' && (cyp === '1_3' || cyp === '2_3' || cyp === '3_3')) {
+    flags.push('Combined high-sensitivity genotype (VKORC1 AA + reduced CYP2C9): extreme bleeding risk at standard doses.');
+  }
+  if (input.onAmiodarone) {
+    flags.push('Amiodarone co-administration: effect on warfarin persists for weeks to months after amiodarone discontinuation.');
+  }
+  if (input.ageDecades >= 8) {
+    flags.push('Age ≥80: increased fall and bleeding risk. Consider time-in-therapeutic-range (TTR) targets and direct oral anticoagulant (DOAC) alternatives.');
+  }
+
+  return {
+    predictedWeeklyDoseMg: weekly,
+    predictedDailyDoseMg:  daily,
+    doseRangeLow:          rangeLow,
+    doseRangeHigh:         rangeHigh,
+    doseCategory,
+    drivers,
+    flags,
+    algorithm:   'IWPC_2009',
+    disclaimer:  'Predicted dose is a starting estimate only. INR monitoring and clinical titration are mandatory. ' +
+                 'This calculator implements the IWPC 2009 algorithm (NEJM 360:753-764). ' +
+                 'Not a substitute for clinical judgement or therapeutic drug monitoring.',
+  };
+}

@@ -101,3 +101,19 @@ export async function updateAnalysis(
     return false;
   }
 }
+
+// ── Get all analyses for user (for longitudinal diff) ─────────
+export async function getAllAnalyses(userId: string, limit = 20): Promise<DnaAnalysis[]> {
+  try {
+    const res = await fetch(
+      `${CONTABO_API_URL}/api/analyses/${userId}?limit=${limit}&all=true`,
+      { headers }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    // API may return array or single object — normalise to array
+    return Array.isArray(data) ? data : [data];
+  } catch {
+    return [];
+  }
+}

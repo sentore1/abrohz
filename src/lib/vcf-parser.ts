@@ -22,16 +22,18 @@ export interface ParsedVariant {
   rsid:          string;
   chromosome:    string;
   position:      number;
-  genotype:      string;    // e.g. "AG", "AA", "TT" — always populated
+  genotype:      string;
   ref_allele:    string;
   alt_allele:    string;
   original_rsid: string;
-  filter:        string;    // PASS / . / other
+  filter:        string;
   qual:          number | null;
-  // ── Phase information (populated for phased VCF GT fields using "|") ──
-  isPhased:      boolean;   // true when GT used "|" separator
-  allele1:       string;    // first haplotype base (haplotype-aware if isPhased)
-  allele2:       string;    // second haplotype base
+  depth?:        number;        // DP FORMAT field — read depth at this position
+  gq?:           number;        // GQ FORMAT field — genotype quality
+  // ── Phase information ────────────────────────────────────────
+  isPhased:      boolean;
+  allele1:       string;
+  allele2:       string;
 }
 
 export interface VcfParseResult {
@@ -41,8 +43,11 @@ export interface VcfParseResult {
   vcfVersion:   string | null;
   totalLines:   number;
   skipped:      number;
-  hasPhasing:   boolean;   // true if at least one variant was phased
-  phasedCount:  number;    // how many variants carried "|" GT
+  hasPhasing:   boolean;
+  phasedCount:  number;
+  // Depth statistics (populated when DP FORMAT field is present)
+  medianDepth?:      number;    // median DP across all variants
+  cyp2d6LocusDepth?: number;    // mean DP across CYP2D6 locus positions
 }
 
 export interface VcfParseError {
@@ -160,9 +165,17 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
       // FORMAT field: GT:DP:GQ:... — GT is almost always first
       const formatFields = cols[8].split(":");
       const gtIdx        = formatFields.indexOf("GT");
+      const dpIdx        = formatFields.indexOf("DP");
+      const gqIdx        = formatFields.indexOf("GQ");
       const sampleData   = cols[sampleColIdx] || cols[9] || "";
       const sampleFields = sampleData.split(":");
       const gtRaw        = gtIdx >= 0 ? (sampleFields[gtIdx] || "") : (sampleFields[0] || "");
+
+      // Parse depth and genotype quality
+      const dp = dpIdx >= 0 && sampleFields[dpIdx] && sampleFields[dpIdx] !== "."
+        ? parseInt(sampleFields[dpIdx]) : undefined;
+      const gq = gqIdx >= 0 && sampleFields[gqIdx] && sampleFields[gqIdx] !== "."
+        ? parseFloat(sampleFields[gqIdx]) : undefined;
 
       const resolved = resolveGenotype(gtRaw, ref, altRaw);
       genotype       = resolved.genotype;
@@ -178,6 +191,8 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
         original_rsid: originalRsid,
         filter,
         qual,
+        depth:     dp,
+        gq,
         isPhased:  resolved.isPhased,
         allele1:   resolved.allele1,
         allele2:   resolved.allele2,
@@ -225,7 +240,47 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
     skipped,
     hasPhasing:  phasedCount > 0,
     phasedCount,
+    // Compute depth statistics when DP is available
+    ...computeDepthStats(variants),
   };
+}
+
+/**
+ * Compute median DP across all variants and mean DP specifically
+ * over the CYP2D6 locus (chr22:42,522,500–42,562,400 GRCh38 or
+ * chr22:42,477,972–42,529,972 GRCh37/hg19).
+ * Returns empty object if no variants have depth info.
+ */
+function computeDepthStats(variants: ParsedVariant[]): {
+  medianDepth?:      number;
+  cyp2d6LocusDepth?: number;
+} {
+  const allDepths = variants.map(v => v.depth).filter((d): d is number => d !== undefined && d > 0);
+  if (allDepths.length === 0) return {};
+
+  // Median
+  const sorted = [...allDepths].sort((a, b) => a - b);
+  const mid    = Math.floor(sorted.length / 2);
+  const medianDepth = sorted.length % 2 === 0
+    ? (sorted[mid - 1] + sorted[mid]) / 2
+    : sorted[mid];
+
+  // CYP2D6 locus depths — both GRCh38 and GRCh37 windows
+  const cyp2d6Depths = variants
+    .filter(v => {
+      const c = v.chromosome.replace(/^chr/i, '');
+      if (c !== '22') return false;
+      return (v.position >= 42_522_500 && v.position <= 42_562_400) || // GRCh38
+             (v.position >= 42_477_972 && v.position <= 42_529_972);   // GRCh37
+    })
+    .map(v => v.depth)
+    .filter((d): d is number => d !== undefined && d > 0);
+
+  const cyp2d6LocusDepth = cyp2d6Depths.length > 0
+    ? cyp2d6Depths.reduce((a, b) => a + b, 0) / cyp2d6Depths.length
+    : undefined;
+
+  return { medianDepth, cyp2d6LocusDepth };
 }
 
 /**

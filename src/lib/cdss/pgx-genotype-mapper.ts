@@ -7,6 +7,8 @@
  */
 
 import type { GenotypeCall } from './cpic-engine';
+// Re-export so consumers can import GenotypeCall from this module
+export type { GenotypeCall } from './cpic-engine';
 
 // ─────────────────────────────────────────────────────────────
 // rsID → Gene + Star allele mapping
@@ -569,6 +571,70 @@ export const EXTENDED_PGX_MAPPINGS: ExtendedPgxMapping[] = [
   { rsid: 'rs3064744',  gene: 'UGT1A1', allele: '*28', refBase: 'C', altBase: 'T', population: 'All (30-40% heterozygous)', notes: 'UGT1A1*28 (TA)7 repeat — Gilbert syndrome, irinotecan toxicity' },
   { rsid: 'rs4148323',  gene: 'UGT1A1', allele: '*6',  refBase: 'G', altBase: 'A', population: 'Asian (20%)', notes: 'UGT1A1*6 G71R — common no-function allele in Asians' },
 
+  // ─────────────────────────────────────────────────────────────
+  // SLC6A4 — Serotonin Transporter (5-HTTLPR)
+  // Predicts SSRI response and tolerability.
+  //
+  // The 5-HTTLPR is an insertion/deletion polymorphism (L=long/S=short)
+  // in the promoter region. It is NOT a standard SNP and is not directly
+  // genotyped on most arrays. The two best proxy SNPs are:
+  //   rs25531  (A>G within the L allele — creates La vs Lg)
+  //   rs4795541 (ins/del proxy; A allele tags the L insertion)
+  //
+  // Functional classification:
+  //   L-allele (rs4795541 A, rs25531 A) → high transcription → better SSRI response
+  //   S-allele (rs4795541 del proxy)   → low transcription → reduced SSRI response,
+  //                                        higher anxiety side effects
+  //   La/La genotype = highest expression = best SSRI response
+  //   S carrier (S/L or S/S) = reduced expression
+  // ─────────────────────────────────────────────────────────────
+
+  // rs25531: A>G SNP within the L allele — La (A) vs Lg (G)
+  // La allele has HIGHER transcription than Lg (G converts L to functional S)
+  { rsid: 'rs25531',    gene: 'SLC6A4', allele: 'L_allele',  refBase: 'A', altBase: 'G', population: 'All ancestries', notes: 'rs25531 A=La (high expr), G=Lg (reduced expr, functionally like S). La/La = best SSRI response.' },
+
+  // rs4795541: best available proxy for the 5-HTTLPR L/S length polymorphism
+  // A allele tags the L (long/insertion) haplotype; G tags the S (short/deletion)
+  { rsid: 'rs4795541',  gene: 'SLC6A4', allele: 'S_allele',  refBase: 'A', altBase: 'G', population: 'All ancestries (~50% European carry S allele)', notes: 'rs4795541 proxy for 5-HTTLPR. G allele = S (short/low-expression) allele.' },
+
+  // rs2066713: secondary SLC6A4 SNP (intron 2 VNTR proxy)
+  { rsid: 'rs2066713',  gene: 'SLC6A4', allele: 'S_allele',  refBase: 'C', altBase: 'T', population: 'All', notes: 'Secondary proxy for low-expression SLC6A4 haplotype.' },
+
+  // ─────────────────────────────────────────────────────────────
+  // HTR2A — Serotonin Receptor 2A
+  // Influences antidepressant and antipsychotic response, tolerability,
+  // and metabolic side effects (weight gain, sedation).
+  // ─────────────────────────────────────────────────────────────
+
+  // rs6311 (-1438A>G): most studied HTR2A promoter variant
+  // A allele → higher receptor expression → better antidepressant response
+  // G allele → lower expression → associated with reduced response, more side effects
+  { rsid: 'rs6311',     gene: 'HTR2A',  allele: 'reduced_response', refBase: 'A', altBase: 'G', population: 'All (~40-50% G allele frequency)', notes: 'HTR2A -1438G: reduced receptor expression, associated with poorer antidepressant response and increased antipsychotic metabolic side effects.' },
+
+  // rs6313 (102T>C): in complete LD with rs6311 on most haplotypes
+  { rsid: 'rs6313',     gene: 'HTR2A',  allele: 'reduced_response', refBase: 'T', altBase: 'C', population: 'All', notes: 'HTR2A 102C: in LD with rs6311 G. Reduced receptor expression.' },
+
+  // rs7997012 (G>A): associated with antidepressant response in STAR*D trial
+  // A allele → modestly better response to citalopram (evidence level C)
+  { rsid: 'rs7997012',  gene: 'HTR2A',  allele: 'favorable_response', refBase: 'G', altBase: 'A', population: 'European (studied in STAR*D)', notes: 'rs7997012 A allele: modest association with better SSRI response in STAR*D trial (citalopram).' },
+
+  // ─────────────────────────────────────────────────────────────
+  // OPRM1 — Mu-Opioid Receptor (ORPM1 A118G)
+  // The A118G variant (rs1799971) reduces receptor expression and
+  // binding affinity. G allele carriers need higher opioid doses for
+  // equivalent analgesia but paradoxically respond better to naltrexone
+  // (alcohol/opioid use disorder treatment).
+  // ─────────────────────────────────────────────────────────────
+
+  // rs1799971: A118G — the defining OPRM1 clinical variant
+  // G allele (Asp40) → reduced receptor expression (~3× less beta-endorphin binding)
+  //   → need higher opioid doses, reduced opioid side effects
+  //   → better response to naltrexone for AUD/OUD
+  { rsid: 'rs1799971',  gene: 'OPRM1',  allele: 'reduced_sensitivity', refBase: 'A', altBase: 'G', population: 'All (~10-20% G allele; higher in Asian populations ~40%)', notes: 'OPRM1 A118G (Asn40Asp). G allele: reduced receptor expression, requires higher opioid doses, better naltrexone response.' },
+
+  // rs510769: secondary OPRM1 variant (3\'UTR)
+  { rsid: 'rs510769',   gene: 'OPRM1',  allele: 'reduced_sensitivity', refBase: 'C', altBase: 'T', population: 'All', notes: 'OPRM1 secondary variant — reduced receptor expression.' },
+
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -699,6 +765,59 @@ export function buildExtendedGenotypeCalls(
       Array.from(geneAlleles.keys())
         .filter(k => k.startsWith('NAT2:'))
         .forEach(k => geneAlleles.delete(k));    }
+  }
+
+  // ── SLC6A4 — 5-HTTLPR phenotype from proxy SNPs ───────────────
+  // rs4795541 G allele counts as one S allele copy.
+  // rs25531   G allele converts an L allele to Lg (functionally like S).
+  // rs2066713 T allele is an additional S-proxy.
+  // Classify:
+  //   0 S signals → L/L   = high_expression (best SSRI response)
+  //   1 S signal  → L/S   = intermediate_expression
+  //   2+ S signals → S/S  = low_expression  (reduced SSRI response)
+  {
+    const slc6a4Entries = Array.from(geneAlleles.entries()).filter(([k]) => k.startsWith('SLC6A4:'));
+    if (slc6a4Entries.length > 0) {
+      const sSignalCount = slc6a4Entries.reduce((sum, [, v]) => sum + v.count, 0);
+      const slc6a4Source = slc6a4Entries.map(([, v]) => v.source).join(', ');
+
+      let slc6a4Allele: string;
+      if      (sSignalCount === 0) slc6a4Allele = 'high_expression';    // L/L
+      else if (sSignalCount === 1) slc6a4Allele = 'intermediate_expression'; // L/S
+      else                         slc6a4Allele = 'low_expression';      // S/S or S+Lg
+
+      calls.push({ gene: 'SLC6A4', allele: slc6a4Allele, source: slc6a4Source });
+      slc6a4Entries.forEach(([k]) => geneAlleles.delete(k));
+    }
+  }
+
+  // ── HTR2A — aggregate reduced vs favorable signals ─────────────
+  // Any reduced_response signal → classify as reduced_response.
+  // favorable_response only if rs7997012 A present and no reduced signals.
+  {
+    const htr2aReduced    = Array.from(geneAlleles.entries()).filter(([k]) => k === 'HTR2A:reduced_response');
+    const htr2aFavorable  = Array.from(geneAlleles.entries()).filter(([k]) => k === 'HTR2A:favorable_response');
+    if (htr2aReduced.length > 0 || htr2aFavorable.length > 0) {
+      const allHtr2a = [...htr2aReduced, ...htr2aFavorable];
+      const source   = allHtr2a.map(([, v]) => v.source).join(', ');
+      const allele   = htr2aReduced.length > 0 ? 'reduced_response' : 'favorable_response';
+      calls.push({ gene: 'HTR2A', allele, source });
+      allHtr2a.forEach(([k]) => geneAlleles.delete(k));
+    }
+  }
+
+  // ── OPRM1 — reduced_sensitivity from A118G ─────────────────────
+  // Any alt allele count ≥ 1 → reduced_sensitivity.
+  // Homozygous (count 2) → markedly_reduced_sensitivity.
+  {
+    const oprm1Entries = Array.from(geneAlleles.entries()).filter(([k]) => k.startsWith('OPRM1:'));
+    if (oprm1Entries.length > 0) {
+      const totalAlt  = oprm1Entries.reduce((sum, [, v]) => sum + v.count, 0);
+      const source    = oprm1Entries.map(([, v]) => v.source).join(', ');
+      const allele    = totalAlt >= 2 ? 'markedly_reduced_sensitivity' : 'reduced_sensitivity';
+      calls.push({ gene: 'OPRM1', allele, source });
+      oprm1Entries.forEach(([k]) => geneAlleles.delete(k));
+    }
   }
 
   // Convert remaining entries to ExtendedGenotypeCalls

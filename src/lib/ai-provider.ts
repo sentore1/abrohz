@@ -80,7 +80,7 @@ export async function getActiveAIProvider(): Promise<AIProvider | null> {
       id: "env-groq",
       provider_name: "groq",
       api_key: process.env.GROQ_API_KEY,
-      model_name: "openai/gpt-oss-20b",
+      model_name: "llama-3.3-70b-specdec",
       is_active: true,
       is_default: false,
       priority: 2,
@@ -284,6 +284,20 @@ async function callGroq(
   maxTokens: number,
   temperature: number
 ): Promise<AIResponse> {
+  // ── Remap deprecated Groq model names to their current replacements ──
+  // Groq periodically retires model deployments; this prevents hard failures
+  // when an old model name is stored in the database.
+  const GROQ_MODEL_ALIASES: Record<string, string> = {
+    "llama-3.3-70b-versatile":               "llama-3.3-70b-specdec",
+    "llama-3.1-70b-versatile":               "llama-3.3-70b-specdec",
+    "llama-3.1-8b-instant":                  "llama3-8b-8192",
+    "llama2-70b-4096":                        "llama3-70b-8192",
+    "mixtral-8x7b-32768":                    "llama-3.3-70b-specdec",
+    "openai/gpt-oss-20b":                    "llama-3.3-70b-specdec",
+  };
+
+  const resolvedModel = GROQ_MODEL_ALIASES[provider.model_name] || provider.model_name;
+
   const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -291,7 +305,7 @@ async function callGroq(
       Authorization: `Bearer ${provider.api_key}`,
     },
     body: JSON.stringify({
-      model: provider.model_name,
+      model: resolvedModel,
       messages,
       max_tokens: maxTokens,
       temperature,
@@ -308,7 +322,7 @@ async function callGroq(
   return {
     content: data.choices[0].message.content,
     provider: "groq",
-    model: provider.model_name,
+    model: resolvedModel,
     usage: data.usage,
   };
 }

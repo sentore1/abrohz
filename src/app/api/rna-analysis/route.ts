@@ -26,6 +26,10 @@ import {
   parseRnaAIResponse,
 } from "@/lib/rna-ai-helper";
 import {
+  runPathwayEnrichment,
+  enrichedToRnaPathway,
+} from "@/lib/pathway-enrichment";
+import {
   createRnaAnalysis,
   getLatestRnaAnalysis,
   updateRnaAnalysis,
@@ -49,13 +53,19 @@ async function pushExpressionToClickHouse(
 
     // Map to the format ClickHouse expects
     const expressionRows = genes.map(g => ({
-      gene_id:         g.gene_id,
-      gene_name:       g.gene_name || g.gene_id,
-      tpm:             g.tpm ?? null,
-      fpkm:            g.fpkm ?? null,
-      raw_count:       g.raw_count ?? null,
-      fold_change:      g.fold_change ?? null,
+      gene_id:          g.gene_id,
+      gene_name:        g.gene_name || g.gene_id,
+      tpm:              g.tpm          ?? null,
+      fpkm:             g.fpkm         ?? null,
+      raw_count:        g.raw_count    ?? null,
+      fold_change:      g.fold_change  ?? null,
+      log2fc:           g.log2fc       ?? null,
+      pvalue:           g.pvalue       ?? null,
+      padj:             g.padj         ?? null,
       expression_level: classifyExpression(g),
+      significance_tier: g.padj !== undefined
+        ? (g.padj < 0.001 ? "***" : g.padj < 0.01 ? "**" : g.padj < 0.05 ? "*" : "NS")
+        : null,
     }));
 
     const res = await fetch(`${contaboUrl}/api/rna-analyses/${analysisId}/expression`, {
@@ -92,12 +102,14 @@ async function runRnaAnalysis({
   userId,
   fileContent,
   fileName,
+  tissue = "whole_blood",
   dnaVariantGenes,
 }: {
   analysisId:       string;
   userId:           string;
   fileContent:      string;
   fileName:         string;
+  tissue?:          string;
   dnaVariantGenes?: string[];
 }) {
   try {
@@ -134,7 +146,7 @@ async function runRnaAnalysis({
       progress: { phase: "selecting", pct: 35, message: "Selecting top genes for AI analysis..." },
     });
 
-    const topGenes = selectTopGenesForAI(parseResult.genes, 150);
+    const topGenes = selectTopGenesForAI(parseResult.genes);
     console.log(`[RNA ${analysisId}] Selected ${topGenes.length} top genes for AI`);
 
     // ── Step 4: Call AI ──────────────────────────────────────
@@ -183,7 +195,52 @@ async function runRnaAnalysis({
       }
     }
 
-    // ── Step 7: Enrich top expressed genes with GTEx tissue context ──
+    // ── Step 6b: Merge padj / log2fc from parser into expression profile ──
+    // The AI only received topGenes — back-fill statistical fields for ALL genes
+    for (const gene of parseResult.genes) {
+      const entry = fullExpressionProfile[gene.gene_id];
+      if (entry) {
+        if (gene.log2fc   !== undefined) entry.log2fc   = gene.log2fc;
+        if (gene.padj     !== undefined) entry.padj     = gene.padj;
+        if (gene.pvalue   !== undefined) entry.pvalue   = gene.pvalue;
+        if (gene.fold_change !== undefined && entry.fold_change == null) {
+          entry.fold_change = gene.fold_change;
+        }
+        // significance_tier from padj
+        if (gene.padj !== undefined) {
+          entry.significance_tier =
+            gene.padj < 0.001 ? "***" :
+            gene.padj < 0.01  ? "**"  :
+            gene.padj < 0.05  ? "*"   : "NS";
+        }
+      }
+    }
+
+    // ── Step 6c: Fisher's exact pathway enrichment ───────────
+    // Runs fully server-side against bundled gene-set DB (no AI needed).
+    // Uses padj-significant genes as query; falls back to top-expressed.
+    const hasPadj = parseResult.genes.some(g => g.padj !== undefined);
+    const enrichmentInputs = parseResult.genes.map(g => ({
+      gene_id:        g.gene_id,
+      gene_name:      g.gene_name,
+      is_significant: hasPadj
+        ? (g.padj !== undefined && g.padj < 0.05)
+        : (classifyExpression(g) === "high" || classifyExpression(g) === "low"),
+    }));
+
+    let statisticalPathways: ReturnType<typeof enrichedToRnaPathway>[] = [];
+    try {
+      const enriched = runPathwayEnrichment(enrichmentInputs, {
+        minOverlap:     2,
+        minPathwaySize: 10,
+        maxPathwaySize: 500,
+        padjCutoff:     0.05,
+      });
+      statisticalPathways = enriched.map(enrichedToRnaPathway);
+      console.log(`[RNA ${analysisId}] Fisher's enrichment: ${statisticalPathways.length} enriched pathways (${hasPadj ? "DE mode" : "expression mode"})`);
+    } catch (enrichErr: any) {
+      console.warn(`[RNA ${analysisId}] Pathway enrichment failed (non-fatal):`, enrichErr.message);
+    }
     // Non-fatal — analysis completes without GTEx if API unavailable
     try {
       await updateRnaAnalysis(analysisId, {
@@ -211,8 +268,8 @@ async function runRnaAnalysis({
       if (topForGtex.length > 0) {
         const gtexContexts = await contextualiseExpressionBatch(
           topForGtex.map(g => ({ gene_id: g.gene_id, gene_name: g.gene_name, tpm: g.tpm || 0 })),
-          'whole_blood',
-          100,  // Now enriching up to 100 genes (was 30)
+          tissue,   // ← user-selected tissue instead of hardcoded whole_blood
+          100,
         );
 
         // Merge GTEx context back into expression profile
@@ -248,20 +305,38 @@ async function runRnaAnalysis({
     await updateRnaAnalysis(analysisId, {
       progress: { phase: "saving", pct: 95, message: "Saving results..." },
     });
+
+    // ── Merge pathway results ────────────────────────────────
+    // Statistical pathways (Fisher's exact) take precedence.
+    // AI-inferred pathways fill in any extras not covered by the gene-set DB.
+    const statPathwayIds = new Set(statisticalPathways.map(p => p.pathway_id));
+    const aiOnlyPathways = (aiResults.pathway_enrichment || []).filter(
+      (p: any) => !statPathwayIds.has(p.pathway_id) && !statPathwayIds.has(p.pathway_name)
+    ).map((p: any) => ({ ...p, source: "ai" }));
+
+    // Statistical pathways first (sorted by padj), then AI supplements
+    const mergedPathways = [
+      ...statisticalPathways.map(p => ({ ...p, source: "fisher" })),
+      ...aiOnlyPathways,
+    ];
+
     const finalResults = {
       summary,
       expression_profile:  fullExpressionProfile,
       health_signals:      aiResults.health_signals,
-      pathway_enrichment:  aiResults.pathway_enrichment,
+      pathway_enrichment:  mergedPathways,
       dna_rna_correlation: aiResults.dna_rna_correlation,
       ai_insights:         aiResults.ai_insights,
       meta: {
-        total_parsed:    parseResult.genes.length,
-        format_detected: parseResult.format_detected,
-        sample_name:     parseResult.sample_name || null,
-        warnings:        parseResult.warnings,
-        ai_provider:     provider.provider_name,
-        ai_model:        provider.model_name,
+        total_parsed:          parseResult.genes.length,
+        format_detected:       parseResult.format_detected,
+        sample_name:           parseResult.sample_name || null,
+        warnings:              parseResult.warnings,
+        ai_provider:           provider.provider_name,
+        ai_model:              provider.model_name,
+        enrichment_mode:       hasPadj ? "fisher_de" : "fisher_expression",
+        fisher_pathway_count:  statisticalPathways.length,
+        tissue:                tissue,
       },
     };
 
@@ -277,7 +352,7 @@ async function runRnaAnalysis({
       console.warn(`[RNA ${analysisId}] ClickHouse push error (non-fatal):`, err.message);
     });
 
-    console.log(`[RNA ${analysisId}] Analysis complete — ${parseResult.genes.length} genes, ${aiResults.pathway_enrichment.length} pathways`);
+    console.log(`[RNA ${analysisId}] Analysis complete — ${parseResult.genes.length} genes, ${mergedPathways.length} pathways (${statisticalPathways.length} statistical, ${aiOnlyPathways.length} AI-inferred)`);
 
   } catch (err: any) {
     console.error(`[RNA ${analysisId}] Error:`, err.message);
@@ -327,7 +402,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { fileContent, fileName, fileSize } = body;
+    const { fileContent, fileName, fileSize, tissue } = body;
 
     if (!fileContent || typeof fileContent !== "string") {
       return NextResponse.json({ error: "fileContent is required" }, { status: 400 });
@@ -385,6 +460,7 @@ export async function POST(request: NextRequest) {
       userId: user.id,
       fileContent,
       fileName: fileName || "rna_data",
+      tissue:   tissue   || "whole_blood",
       dnaVariantGenes,
     }).catch(err => {
       console.error(`[RNA] Background analysis error:`, err.message);
