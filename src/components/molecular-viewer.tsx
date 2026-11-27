@@ -118,27 +118,53 @@ export default function MolecularViewer({ gene, userRsids = [], drugName }: Prop
         if (!pdbRes.ok) throw new Error(`Failed to fetch PDB ${structure.pdbId}`);
         const pdbData = await pdbRes.text();
         viewer.addModel(pdbData, "pdb");
-      } else if (structure.alphafoldId) {
-        // Fetch predicted structure from AlphaFold EBI
-        // Correct URL format: https://alphafold.ebi.ac.uk/files/AF-{UNIPROT}-F1-model_v4.pdb
-        const afUrl = `https://alphafold.ebi.ac.uk/files/${structure.alphafoldId}-model_v4.pdb`;
+      } else if (structure.alphafoldId || structure.uniprotId) {
+        // ── Fetch from AlphaFold API (free, no key, 260M proteins) ──
+        // Always call the prediction API first to get the real versioned URL.
+        // The API returns the latest model version — hardcoding v4/v6 breaks when
+        // the database updates.
+        const uniprotId = structure.uniprotId;
+        let pdbUrl: string | null = null;
+
         try {
-          const afRes = await fetch(afUrl);
-          if (afRes.ok) {
-            const afData = await afRes.text();
-            viewer.addModel(afData, "pdb");
-          } else {
-            // Try v3 as fallback
-            const afUrlV3 = `https://alphafold.ebi.ac.uk/files/${structure.alphafoldId}-model_v3.pdb`;
-            const afResV3 = await fetch(afUrlV3);
-            if (afResV3.ok) {
-              viewer.addModel(await afResV3.text(), "pdb");
-            } else {
-              throw new Error(`AlphaFold structure not found for ${structure.gene}`);
-            }
+          const apiRes = await fetch(
+            `https://alphafold.ebi.ac.uk/api/prediction/${uniprotId}`
+          );
+          if (apiRes.ok) {
+            const apiData: any[] = await apiRes.json();
+            // Use the first entry (canonical isoform) and read pdbUrl directly
+            pdbUrl = apiData?.[0]?.pdbUrl || null;
           }
         } catch {
-          throw new Error(`No 3D structure available for ${structure.gene}`);
+          // API fetch failed — fall back to constructing URL with known ID
+        }
+
+        // Fallback: construct URL from alphafoldId if API didn't return a URL
+        if (!pdbUrl && structure.alphafoldId) {
+          // Try v6 first (current as of 2025), then v4 as fallback
+          pdbUrl = `https://alphafold.ebi.ac.uk/files/${structure.alphafoldId}-model_v6.pdb`;
+        }
+
+        if (!pdbUrl) {
+          throw new Error(`No AlphaFold structure available for ${structure.gene}`);
+        }
+
+        try {
+          const afRes = await fetch(pdbUrl);
+          if (afRes.ok) {
+            viewer.addModel(await afRes.text(), "pdb");
+          } else {
+            // Try v4 as final fallback
+            const fallbackUrl = pdbUrl.replace('model_v6', 'model_v4');
+            const afResV4 = await fetch(fallbackUrl);
+            if (afResV4.ok) {
+              viewer.addModel(await afResV4.text(), "pdb");
+            } else {
+              throw new Error(`AlphaFold structure file not found for ${structure.gene}`);
+            }
+          }
+        } catch (fetchErr: any) {
+          throw new Error(`Failed to fetch AlphaFold structure for ${structure.gene}: ${fetchErr.message}`);
         }
       } else {
         throw new Error(`No structure available for ${structure.gene}`);
