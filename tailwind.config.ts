@@ -32,6 +32,12 @@ const config = {
   		'2xl': '1536px',
   	},
   	extend: {
+  		fontFamily: {
+  			display: ['var(--font-instrument-serif)', 'Georgia', 'serif'],
+  			intore:  ['var(--font-intore)', 'sans-serif'],
+  			poppins: ['var(--font-poppins)', 'sans-serif'],
+  			mono:    ['var(--font-jetbrains)', 'JetBrains Mono', 'monospace'],
+  		},
   		colors: {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',

@@ -111,3 +111,115 @@
     }
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   LANDING PAGE — warm palette & utilities
+   These override base vars only on the landing page root.
+   ═══════════════════════════════════════════════════════════ */
+
+.landing-page {
+  --background: #FFFFFF;
+  --foreground: #1A1A1A;
+  --card: #FFFFFF;
+  --card-foreground: #1A1A1A;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1A1A;
+  --primary: #2A2218;
+  --primary-foreground: #FFFFFF;
+  --secondary: #0083FF;
+  --secondary-foreground: #FFFFFF;
+  --muted: #F5F5F5;
+  --muted-foreground: #9CA3AF;
+  --accent: #0083FF;
+  --accent-foreground: #FFFFFF;
+  --destructive: #FF6B6B;
+  --destructive-foreground: #FFFFFF;
+  --border: #E5E7EB;
+  --input: #FFFFFF;
+  --ring: #2A2218;
+  --radius: 0.25rem;
+  background-color: #FFFFFF;
+  color: #1A1A1A;
+}
+
+/* Landing page font utilities */
+.font-display {
+  font-family: var(--font-instrument-serif, Georgia, serif);
+}
+
+.font-intore {
+  font-family: var(--font-intore, sans-serif);
+}
+
+.font-poppins {
+  font-family: var(--font-poppins, sans-serif);
+}
+
+/* Landing page marquee animations */
+.marquee {
+  animation: marquee 30s linear infinite;
+}
+
+.marquee-reverse {
+  animation: marquee-reverse 25s linear infinite;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+/* Landing page noise overlay */
+.noise-overlay {
+  position: relative;
+}
+
+.noise-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Landing smooth scroll */
+html:has(.landing-page) {
+  scroll-behavior: smooth;
+}
+
+/* Landing animate-in helpers */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slide-in-from-bottom-1 {
+  from { transform: translateY(4px); }
+  to   { transform: translateY(0); }
+}
+@keyframes slide-in-from-bottom-4 {
+  from { transform: translateY(16px); }
+  to   { transform: translateY(0); }
+}
+.animate-in {
+  animation-fill-mode: both;
+  animation-duration: 0.3s;
+}
+.fade-in {
+  animation-name: fade-in;
+}
+.slide-in-from-bottom-1 {
+  animation-name: slide-in-from-bottom-1;
+}
+.slide-in-from-bottom-4 {
+  animation-name: slide-in-from-bottom-4;
+}
+.duration-500 {
+  animation-duration: 0.5s;
+}
