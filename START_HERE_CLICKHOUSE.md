@@ -119,7 +119,7 @@ npm run dev
 **Expected output:**
 ```
 ╔════════════════════════════════════════╗
-║   4DNA Variant API — Running           ║
+║   4DNA Variant API   Running           ║
 ║   http://localhost:3002                ║
 ║   Environment: development             ║
 ╚════════════════════════════════════════╝

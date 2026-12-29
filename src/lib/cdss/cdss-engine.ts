@@ -1,6 +1,6 @@
 /**
  * CDSS (Clinical Decision Support System) Rules Engine
- * Deterministic drug safety rules — not LLM-based.
+ * Deterministic drug safety rules   not LLM-based.
  *
  * Rules are coded from FDA black box warnings, clinical guidelines,
  * and known drug-gene interactions. Each rule fires deterministically
@@ -72,14 +72,14 @@ interface SafetyRule {
 }
 
 const SAFETY_RULES: SafetyRule[] = [
-  // ── Codeine in CYP2D6 ultrarapid — FDA boxed warning ─────
+  // ── Codeine in CYP2D6 ultrarapid   FDA boxed warning ─────
   {
     drug: 'codeine',
     gene: 'CYP2D6',
     phenotypes: ['ultrarapid'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Codeine — FDA Boxed Warning: Risk of Fatal Overdose',
+    title: 'Codeine   FDA Boxed Warning: Risk of Fatal Overdose',
     description: 'CYP2D6 ultrarapid metabolizers convert codeine to morphine too rapidly, causing potentially fatal respiratory depression. FDA reports deaths in ultrarapid metabolizers, including in children.',
     recommendation: 'CONTRAINDICATED: Do not prescribe codeine to CYP2D6 ultrarapid metabolizers. Use non-opioid analgesics (acetaminophen, NSAIDs) or morphine/oxycodone at standard doses.',
     evidenceLevel: 'A',
@@ -92,7 +92,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['poor'],
     alertType: 'major_adjustment',
     severity: 'warning',
-    title: 'Codeine — Ineffective in Poor Metabolizers',
+    title: 'Codeine   Ineffective in Poor Metabolizers',
     description: 'CYP2D6 poor metabolizers cannot convert codeine to morphine, resulting in inadequate pain relief.',
     recommendation: 'Avoid codeine. Use non-opioid analgesics or morphine/oxycodone at standard doses.',
     evidenceLevel: 'A',
@@ -100,14 +100,14 @@ const SAFETY_RULES: SafetyRule[] = [
     fdaLabel: 'warning',
   },
 
-  // ── Fluorouracil/capecitabine in DPYD poor — FDA boxed warning
+  // ── Fluorouracil/capecitabine in DPYD poor   FDA boxed warning
   {
     drug: 'fluorouracil',
     gene: 'DPYD',
     phenotypes: ['poor'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: '5-Fluorouracil — FDA Warning: Severe Toxicity Risk',
+    title: '5-Fluorouracil   FDA Warning: Severe Toxicity Risk',
     description: 'DPYD poor metabolizers have severely reduced DPD enzyme activity, leading to life-threatening fluoropyrimidine toxicity (neutropenia, neurotoxicity, mucositis).',
     recommendation: 'CONTRAINDICATED: Avoid 5-FU and capecitabine. If treatment is necessary, reduce dose by 75-100% with intensive monitoring.',
     evidenceLevel: 'A',
@@ -120,7 +120,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['poor'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Capecitabine — FDA Warning: Severe Toxicity Risk',
+    title: 'Capecitabine   FDA Warning: Severe Toxicity Risk',
     description: 'DPYD poor metabolizers have severely reduced DPD activity. Capecitabine converts to 5-FU in vivo.',
     recommendation: 'CONTRAINDICATED: Avoid capecitabine. If treatment necessary, reduce dose by 75-100%.',
     evidenceLevel: 'A',
@@ -128,14 +128,14 @@ const SAFETY_RULES: SafetyRule[] = [
     fdaLabel: 'boxed_warning',
   },
 
-  // ── Clopidogrel in CYP2C19 poor — FDA warning ────────────
+  // ── Clopidogrel in CYP2C19 poor   FDA warning ────────────
   {
     drug: 'clopidogrel',
     gene: 'CYP2C19',
     phenotypes: ['poor'],
     alertType: 'contraindication',
     severity: 'danger',
-    title: 'Clopidogrel — Reduced Efficacy in Poor Metabolizers',
+    title: 'Clopidogrel   Reduced Efficacy in Poor Metabolizers',
     description: 'CYP2C19 poor metabolizers cannot adequately activate clopidogrel, increasing risk of major adverse cardiovascular events (MACE) in ACS/PCI patients.',
     recommendation: 'Avoid clopidogrel in ACS/PCI. Use prasugrel or ticagrelor. If clopidogrel is the only option, consider dose escalation with platelet function testing.',
     evidenceLevel: 'A',
@@ -150,7 +150,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['poor'],
     alertType: 'major_adjustment',
     severity: 'warning',
-    title: 'Warfarin — Dose Reduction Required',
+    title: 'Warfarin   Dose Reduction Required',
     description: 'CYP2C9 poor metabolizers have reduced warfarin clearance, leading to increased INR and bleeding risk.',
     recommendation: 'Reduce warfarin starting dose by 30-50%. Monitor INR more frequently. Extended time to stable dose.',
     evidenceLevel: 'A',
@@ -165,7 +165,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['normal'],
     alertType: 'major_adjustment',
     severity: 'warning',
-    title: 'Tacrolimus — Dose Increase Required for CYP3A5 Expressors',
+    title: 'Tacrolimus   Dose Increase Required for CYP3A5 Expressors',
     description: 'CYP3A5 expressors (*1 carriers) metabolize tacrolimus faster, requiring higher doses to achieve therapeutic trough levels.',
     recommendation: 'Increase starting dose by 1.5-2x. Monitor trough levels closely (target 10-15 ng/mL initially).',
     evidenceLevel: 'A',
@@ -180,7 +180,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['poor'],
     alertType: 'major_adjustment',
     severity: 'warning',
-    title: 'Irinotecan — Dose Reduction for UGT1A1 Poor Metabolizers',
+    title: 'Irinotecan   Dose Reduction for UGT1A1 Poor Metabolizers',
     description: 'UGT1A1 poor metabolizers (*28/*28) have reduced SN-38 glucuronidation, increasing risk of severe neutropenia and diarrhea.',
     recommendation: 'Reduce irinotecan starting dose by 25-50%. Monitor CBC and bowel function closely.',
     evidenceLevel: 'A',
@@ -195,7 +195,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['poor'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Azathioprine — Severe Myelosuppression Risk',
+    title: 'Azathioprine   Severe Myelosuppression Risk',
     description: 'TPMT poor metabolizers have severely reduced thiopurine methylation, leading to life-threatening myelosuppression.',
     recommendation: 'CONTRAINDICATED: Avoid azathioprine. If treatment necessary, reduce dose by 90% with intensive CBC monitoring.',
     evidenceLevel: 'A',
@@ -208,7 +208,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['poor'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: '6-Mercaptopurine — Severe Myelosuppression Risk',
+    title: '6-Mercaptopurine   Severe Myelosuppression Risk',
     description: 'TPMT poor metabolizers cannot adequately methylate thiopurines, leading to severe, potentially fatal myelosuppression.',
     recommendation: 'CONTRAINDICATED: Avoid 6-MP. If treatment necessary, reduce dose by 90% with intensive CBC monitoring.',
     evidenceLevel: 'A',
@@ -223,7 +223,7 @@ const SAFETY_RULES: SafetyRule[] = [
     phenotypes: ['poor'],
     alertType: 'minor_adjustment',
     severity: 'warning',
-    title: 'Simvastatin — Increased Myopathy Risk',
+    title: 'Simvastatin   Increased Myopathy Risk',
     description: 'SLCO1B1 poor metabolizers have reduced hepatic uptake of simvastatin, increasing plasma levels and myopathy/rhabdomyolysis risk.',
     recommendation: 'Prescribe lower simvastatin dose (max 20-40 mg/day) or use rosuvastatin/pravastatin instead. Educate patient on myopathy symptoms.',
     evidenceLevel: 'A',
@@ -272,7 +272,7 @@ const DRUG_INTERACTIONS: DrugInteractionAlert[] = [
 ];
 
 // ─────────────────────────────────────────────────────────────
-// Engine — main entry point
+// Engine   main entry point
 // ─────────────────────────────────────────────────────────────
 
 const SEVERITY_ORDER: AlertSeverity[] = ['info', 'caution', 'warning', 'danger', 'critical'];
@@ -375,7 +375,7 @@ export function checkDrug(drug: string, calls: GenotypeCall[]): DrugSafetyAlert[
 }
 
 // ═══════════════════════════════════════════════════════════════
-// EXTENDED CDSS — 20+ new FDA safety rules + full DDI engine
+// EXTENDED CDSS   20+ new FDA safety rules + full DDI engine
 // Covers HLA, G6PD, NUDT15, CYP2B6, NAT2, F5/F2, MT-RNR1
 // ═══════════════════════════════════════════════════════════════
 
@@ -402,29 +402,29 @@ interface ExtendedSafetyRule {
 
 const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
 
-  // ── HLA-B*57:01 — ABACAVIR ───────────────────────────────
+  // ── HLA-B*57:01   ABACAVIR ───────────────────────────────
   {
     drug: 'abacavir',
     gene: 'HLA-B',
     phenotypes: ['risk_allele_present'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Abacavir — FDA Boxed Warning: Fatal Hypersensitivity (HLA-B*57:01)',
-    description: 'HLA-B*57:01 positive. Abacavir causes severe, potentially fatal hypersensitivity reaction (HSR) in HLA-B*57:01 carriers. Symptoms: fever, rash, nausea, vomiting, fatigue, dyspnea — can progress to multi-organ failure.',
-    recommendation: 'CONTRAINDICATED: Do NOT prescribe abacavir. Use tenofovir-based regimen. If patient was previously tolerating abacavir and is re-challenging, do NOT re-challenge — re-exposure causes rapid, fatal HSR.',
+    title: 'Abacavir   FDA Boxed Warning: Fatal Hypersensitivity (HLA-B*57:01)',
+    description: 'HLA-B*57:01 positive. Abacavir causes severe, potentially fatal hypersensitivity reaction (HSR) in HLA-B*57:01 carriers. Symptoms: fever, rash, nausea, vomiting, fatigue, dyspnea   can progress to multi-organ failure.',
+    recommendation: 'CONTRAINDICATED: Do NOT prescribe abacavir. Use tenofovir-based regimen. If patient was previously tolerating abacavir and is re-challenging, do NOT re-challenge   re-exposure causes rapid, fatal HSR.',
     evidenceLevel: 'A',
     source: 'FDA',
     fdaLabel: 'boxed_warning',
   },
 
-  // ── HLA-B*58:01 — ALLOPURINOL ────────────────────────────
+  // ── HLA-B*58:01   ALLOPURINOL ────────────────────────────
   {
     drug: 'allopurinol',
     gene: 'HLA-B',
     phenotypes: ['risk_allele_present'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Allopurinol — Severe Cutaneous Reactions Risk (HLA-B*58:01)',
+    title: 'Allopurinol   Severe Cutaneous Reactions Risk (HLA-B*58:01)',
     description: 'HLA-B*58:01 positive. High risk of allopurinol-induced Stevens-Johnson Syndrome (SJS) or Toxic Epidermal Necrolysis (TEN). Mortality up to 30% for TEN.',
     recommendation: 'CONTRAINDICATED: Do NOT prescribe allopurinol. Use febuxostat or probenecid for gout/hyperuricemia management instead.',
     evidenceLevel: 'A',
@@ -432,14 +432,14 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'contraindication',
   },
 
-  // ── HLA-B*15:02 — CARBAMAZEPINE ──────────────────────────
+  // ── HLA-B*15:02   CARBAMAZEPINE ──────────────────────────
   {
     drug: 'carbamazepine',
     gene: 'HLA-B',
     phenotypes: ['risk_allele_present'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Carbamazepine — Fatal SJS/TEN Risk (HLA-B*15:02)',
+    title: 'Carbamazepine   Fatal SJS/TEN Risk (HLA-B*15:02)',
     description: 'HLA-B*15:02 positive. This allele is strongly associated with carbamazepine-induced SJS/TEN in Asian patients. FDA requires genetic testing before prescribing to patients of Asian ancestry.',
     recommendation: 'CONTRAINDICATED: Do NOT prescribe carbamazepine or oxcarbazepine. Use levetiracetam, valproic acid, or lamotrigine as alternatives for epilepsy. Screen all relatives as this allele is heritable.',
     evidenceLevel: 'A',
@@ -447,14 +447,14 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'boxed_warning',
   },
 
-  // ── HLA-A*31:01 — CARBAMAZEPINE ──────────────────────────
+  // ── HLA-A*31:01   CARBAMAZEPINE ──────────────────────────
   {
     drug: 'carbamazepine',
     gene: 'HLA-A',
     phenotypes: ['risk_allele_present'],
     alertType: 'major_adjustment',
     severity: 'danger',
-    title: 'Carbamazepine — DRESS/MPE Risk (HLA-A*31:01)',
+    title: 'Carbamazepine   DRESS/MPE Risk (HLA-A*31:01)',
     description: 'HLA-A*31:01 positive. Associated with carbamazepine-induced DRESS (Drug Reaction with Eosinophilia and Systemic Symptoms) and maculopapular exanthema (MPE) in European and Japanese patients.',
     recommendation: 'Consider alternative anticonvulsant. If carbamazepine is necessary, start at lowest dose with intensive monitoring for skin reactions and systemic symptoms.',
     evidenceLevel: 'A',
@@ -462,14 +462,14 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'warning',
   },
 
-  // ── G6PD — RASBURICASE ───────────────────────────────────
+  // ── G6PD   RASBURICASE ───────────────────────────────────
   {
     drug: 'rasburicase',
     gene: 'G6PD',
     phenotypes: ['deficient', 'intermediate'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Rasburicase — Fatal Hemolysis Risk (G6PD Deficiency)',
+    title: 'Rasburicase   Fatal Hemolysis Risk (G6PD Deficiency)',
     description: 'G6PD deficiency detected. Rasburicase causes severe hemolytic anemia, methemoglobinemia, and hemoglobinuria in G6PD-deficient patients. FDA requires G6PD testing before use.',
     recommendation: 'CONTRAINDICATED: Do NOT use rasburicase. Use allopurinol for hyperuricemia prevention in chemotherapy patients.',
     evidenceLevel: 'A',
@@ -477,14 +477,14 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'boxed_warning',
   },
 
-  // ── G6PD — PRIMAQUINE ────────────────────────────────────
+  // ── G6PD   PRIMAQUINE ────────────────────────────────────
   {
     drug: 'primaquine',
     gene: 'G6PD',
     phenotypes: ['deficient'],
     alertType: 'contraindication',
     severity: 'danger',
-    title: 'Primaquine — Hemolytic Crisis Risk (G6PD Deficiency)',
+    title: 'Primaquine   Hemolytic Crisis Risk (G6PD Deficiency)',
     description: 'G6PD deficiency detected. Primaquine causes acute hemolytic anemia in G6PD-deficient patients. This is especially critical in Africa where G6PD deficiency and malaria both have high prevalence.',
     recommendation: 'CONTRAINDICATED: Avoid primaquine for radical cure of P. vivax/P. ovale malaria and malaria prophylaxis. Use alternative regimens.',
     evidenceLevel: 'A',
@@ -492,14 +492,14 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'contraindication',
   },
 
-  // ── G6PD — DAPSONE ───────────────────────────────────────
+  // ── G6PD   DAPSONE ───────────────────────────────────────
   {
     drug: 'dapsone',
     gene: 'G6PD',
     phenotypes: ['deficient'],
     alertType: 'monitoring',
     severity: 'warning',
-    title: 'Dapsone — Hemolysis Risk (G6PD Deficiency)',
+    title: 'Dapsone   Hemolysis Risk (G6PD Deficiency)',
     description: 'G6PD deficiency detected. Dapsone (used for leprosy, PCP prophylaxis, malaria) can cause dose-dependent hemolytic anemia in G6PD-deficient patients.',
     recommendation: 'Use with caution. Monitor hemoglobin and reticulocyte count. Consider alternative for PCP prophylaxis (TMP-SMX, atovaquone). Lower doses are safer.',
     evidenceLevel: 'B',
@@ -507,59 +507,59 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'warning',
   },
 
-  // ── NUDT15 — THIOPURINES ─────────────────────────────────
+  // ── NUDT15   THIOPURINES ─────────────────────────────────
   {
     drug: 'azathioprine',
     gene: 'NUDT15',
     phenotypes: ['poor'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Azathioprine — Fatal Myelosuppression Risk (NUDT15 Deficiency)',
-    description: 'NUDT15 poor metabolizer detected. Standard doses of azathioprine cause life-threatening myelosuppression. This risk is SEPARATE from TPMT — NUDT15 testing detects toxicity missed by TPMT alone, particularly in Asian patients.',
+    title: 'Azathioprine   Fatal Myelosuppression Risk (NUDT15 Deficiency)',
+    description: 'NUDT15 poor metabolizer detected. Standard doses of azathioprine cause life-threatening myelosuppression. This risk is SEPARATE from TPMT   NUDT15 testing detects toxicity missed by TPMT alone, particularly in Asian patients.',
     recommendation: 'CONTRAINDICATED at standard doses. Reduce starting dose by 50-90% or use alternative immunosuppressant. NUDT15 testing is now recommended alongside TPMT before ALL thiopurine prescriptions.',
     evidenceLevel: 'A',
     source: 'CPIC',
     fdaLabel: 'warning',
   },
 
-  // ── CYP2B6 — EFAVIRENZ ───────────────────────────────────
+  // ── CYP2B6   EFAVIRENZ ───────────────────────────────────
   {
     drug: 'efavirenz',
     gene: 'CYP2B6',
     phenotypes: ['poor'],
     alertType: 'major_adjustment',
     severity: 'warning',
-    title: 'Efavirenz — CNS Toxicity Risk (CYP2B6 Poor Metabolizer)',
-    description: 'CYP2B6 poor metabolizer — efavirenz plasma concentrations 2-4x higher than expected. High risk of CNS adverse effects: vivid dreams, dizziness, hallucinations, suicidal ideation. CYP2B6*6 is especially common in African populations (20-30%).',
+    title: 'Efavirenz   CNS Toxicity Risk (CYP2B6 Poor Metabolizer)',
+    description: 'CYP2B6 poor metabolizer   efavirenz plasma concentrations 2-4x higher than expected. High risk of CNS adverse effects: vivid dreams, dizziness, hallucinations, suicidal ideation. CYP2B6*6 is especially common in African populations (20-30%).',
     recommendation: 'Reduce efavirenz dose to 400 mg/day (from standard 600 mg) or switch to dolutegravir-based regimen. Dolutegravir has no CYP2B6-related toxicity and is now WHO first-line.',
     evidenceLevel: 'A',
     source: 'CPIC',
     fdaLabel: 'warning',
   },
 
-  // ── NAT2 — ISONIAZID ─────────────────────────────────────
+  // ── NAT2   ISONIAZID ─────────────────────────────────────
   {
     drug: 'isoniazid',
     gene: 'NAT2',
     phenotypes: ['poor'],
     alertType: 'monitoring',
     severity: 'warning',
-    title: 'Isoniazid — Peripheral Neuropathy Risk (NAT2 Slow Acetylator)',
-    description: 'NAT2 slow acetylator — higher isoniazid plasma levels, increased risk of peripheral neuropathy (up to 50% without pyridoxine) and drug-induced liver injury. Slow acetylators represent ~50% of East African populations.',
+    title: 'Isoniazid   Peripheral Neuropathy Risk (NAT2 Slow Acetylator)',
+    description: 'NAT2 slow acetylator   higher isoniazid plasma levels, increased risk of peripheral neuropathy (up to 50% without pyridoxine) and drug-induced liver injury. Slow acetylators represent ~50% of East African populations.',
     recommendation: 'Always co-prescribe pyridoxine (vitamin B6) 25-50 mg/day throughout TB treatment. Monitor for neuropathy symptoms (tingling, numbness in hands/feet) and liver function. Consider dose reduction if signs of toxicity.',
     evidenceLevel: 'A',
     source: 'Clinical_Guideline',
     fdaLabel: 'warning',
   },
 
-  // ── F5 (Factor V Leiden) — ORAL CONTRACEPTIVES ───────────
+  // ── F5 (Factor V Leiden)   ORAL CONTRACEPTIVES ───────────
   {
     drug: 'oral_contraceptives',
     gene: 'F5',
     phenotypes: ['high_risk'],
     alertType: 'contraindication',
     severity: 'danger',
-    title: 'Oral Contraceptives — Extreme VTE Risk (Factor V Leiden Homozygous)',
+    title: 'Oral Contraceptives   Extreme VTE Risk (Factor V Leiden Homozygous)',
     description: 'Homozygous Factor V Leiden (R506Q). Baseline VTE risk is 80x increased. Combined with estrogen-containing oral contraceptives: 50-100x increased DVT/PE risk.',
     recommendation: 'CONTRAINDICATED: Avoid all estrogen-containing contraceptives. Use progestin-only pill, copper/hormonal IUD, or barrier methods. Refer to hematology for anticoagulation management.',
     evidenceLevel: 'A',
@@ -572,7 +572,7 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     phenotypes: ['moderate_risk'],
     alertType: 'major_adjustment',
     severity: 'warning',
-    title: 'Oral Contraceptives — Increased VTE Risk (Factor V Leiden Heterozygous)',
+    title: 'Oral Contraceptives   Increased VTE Risk (Factor V Leiden Heterozygous)',
     description: 'Heterozygous Factor V Leiden. OCP increases VTE risk 7-10x. Absolute risk ~1-2% per year (vs 0.1% baseline).',
     recommendation: 'Consider non-estrogen contraceptive alternatives (progestin-only, IUD). If OCP is prescribed, use lowest effective estrogen dose and counsel patient on DVT/PE warning signs.',
     evidenceLevel: 'A',
@@ -580,14 +580,14 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'warning',
   },
 
-  // ── F2 (Prothrombin) — ORAL CONTRACEPTIVES ───────────────
+  // ── F2 (Prothrombin)   ORAL CONTRACEPTIVES ───────────────
   {
     drug: 'oral_contraceptives',
     gene: 'F2',
     phenotypes: ['moderate_risk', 'high_risk'],
     alertType: 'major_adjustment',
     severity: 'warning',
-    title: 'Oral Contraceptives — VTE Risk (Prothrombin G20210A)',
+    title: 'Oral Contraceptives   VTE Risk (Prothrombin G20210A)',
     description: 'Prothrombin G20210A mutation. OCP + prothrombin mutation = ~15x increased VTE risk. Risk is additive.',
     recommendation: 'Avoid estrogen-containing contraceptives. Use progestin-only or non-hormonal alternatives.',
     evidenceLevel: 'A',
@@ -595,15 +595,15 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     fdaLabel: 'warning',
   },
 
-  // ── MT-RNR1 — AMINOGLYCOSIDES ────────────────────────────
+  // ── MT-RNR1   AMINOGLYCOSIDES ────────────────────────────
   {
     drug: 'gentamicin',
     gene: 'MT-RNR1',
     phenotypes: ['at_risk'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Gentamicin — Permanent Deafness Risk (MT-RNR1 m.1555A>G)',
-    description: 'MT-RNR1 m.1555A>G mitochondrial mutation detected. ANY exposure to aminoglycoside antibiotics can cause permanent, profound bilateral deafness — even a single dose. This mutation is maternally inherited so ALL maternal relatives are also at risk.',
+    title: 'Gentamicin   Permanent Deafness Risk (MT-RNR1 m.1555A>G)',
+    description: 'MT-RNR1 m.1555A>G mitochondrial mutation detected. ANY exposure to aminoglycoside antibiotics can cause permanent, profound bilateral deafness   even a single dose. This mutation is maternally inherited so ALL maternal relatives are also at risk.',
     recommendation: 'CONTRAINDICATED: Never prescribe gentamicin, tobramycin, amikacin, streptomycin, or any aminoglycoside. Use alternative antibiotics (beta-lactams, fluoroquinolones, vancomycin). Alert patient\'s maternal family members to this finding.',
     evidenceLevel: 'A',
     source: 'FDA',
@@ -615,7 +615,7 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     phenotypes: ['at_risk'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Tobramycin — Permanent Deafness Risk (MT-RNR1 m.1555A>G)',
+    title: 'Tobramycin   Permanent Deafness Risk (MT-RNR1 m.1555A>G)',
     description: 'MT-RNR1 m.1555A>G detected. Tobramycin (including inhaled form for CF patients) causes permanent deafness in m.1555A>G carriers.',
     recommendation: 'CONTRAINDICATED: Avoid tobramycin including inhaled formulations. Use azithromycin-based regimens for CF airway infections. Alert maternal relatives.',
     evidenceLevel: 'A',
@@ -628,7 +628,7 @@ const EXTENDED_SAFETY_RULES: ExtendedSafetyRule[] = [
     phenotypes: ['at_risk'],
     alertType: 'contraindication',
     severity: 'critical',
-    title: 'Amikacin — Permanent Deafness Risk (MT-RNR1 m.1555A>G)',
+    title: 'Amikacin   Permanent Deafness Risk (MT-RNR1 m.1555A>G)',
     description: 'MT-RNR1 m.1555A>G detected. Amikacin (used for drug-resistant TB) causes permanent deafness in m.1555A>G carriers. Screen before DR-TB treatment.',
     recommendation: 'CONTRAINDICATED: Avoid amikacin in DR-TB regimens. Use bedaquiline, linezolid, or clofazimine-based regimens.',
     evidenceLevel: 'A',
@@ -737,7 +737,7 @@ export interface DrugDrugInteraction {
 export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
 
   // ═══════════════════════════════════════════════════
-  // CYP2C9 INHIBITORS — Warfarin interactions
+  // CYP2C9 INHIBITORS   Warfarin interactions
   // ═══════════════════════════════════════════════════
   {
     id: 'warfarin-amiodarone',
@@ -799,7 +799,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
     id: 'warfarin-aspirin',
     drug1: 'warfarin', drug2: 'aspirin',
     severity: 'warning',
-    mechanism: 'Pharmacodynamic additive — platelet inhibition + anticoagulation',
+    mechanism: 'Pharmacodynamic additive   platelet inhibition + anticoagulation',
     enzymes: [],
     effect: 'additive bleeding risk',
     description: 'Aspirin inhibits platelet function; combined with warfarin significantly increases major bleeding risk.',
@@ -811,7 +811,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
   },
 
   // ═══════════════════════════════════════════════════
-  // CYP2C19 INHIBITORS — Clopidogrel interactions
+  // CYP2C19 INHIBITORS   Clopidogrel interactions
   // ═══════════════════════════════════════════════════
   {
     id: 'clopidogrel-omeprazole',
@@ -857,7 +857,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
   },
 
   // ═══════════════════════════════════════════════════
-  // CYP3A4 INTERACTIONS — Statins, immunosuppressants
+  // CYP3A4 INTERACTIONS   Statins, immunosuppressants
   // ═══════════════════════════════════════════════════
   {
     id: 'simvastatin-clarithromycin',
@@ -951,7 +951,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
     id: 'tamoxifen-paroxetine',
     drug1: 'tamoxifen', drug2: 'paroxetine',
     severity: 'danger',
-    mechanism: 'CYP2D6 inhibition — reduced active metabolite (endoxifen)',
+    mechanism: 'CYP2D6 inhibition   reduced active metabolite (endoxifen)',
     enzymes: ['CYP2D6'],
     effect: 'endoxifen (active metabolite) levels reduce 60-70%',
     description: 'Paroxetine inhibits CYP2D6, dramatically reducing conversion of tamoxifen to its active metabolite endoxifen. This may reduce tamoxifen\'s anti-cancer efficacy in breast cancer.',
@@ -1009,13 +1009,13 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
   },
 
   // ═══════════════════════════════════════════════════
-  // QT PROLONGATION — Additive cardiac risk
+  // QT PROLONGATION   Additive cardiac risk
   // ═══════════════════════════════════════════════════
   {
     id: 'azithromycin-haloperidol',
     drug1: 'azithromycin', drug2: 'haloperidol',
     severity: 'warning',
-    mechanism: 'Pharmacodynamic — additive QT prolongation',
+    mechanism: 'Pharmacodynamic   additive QT prolongation',
     enzymes: [],
     effect: 'additive QTc prolongation → risk of torsades de pointes',
     description: 'Both drugs prolong QT interval. Combination significantly increases risk of life-threatening ventricular arrhythmia (torsades de pointes).',
@@ -1029,7 +1029,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
     id: 'methadone-azithromycin',
     drug1: 'methadone', drug2: 'azithromycin',
     severity: 'warning',
-    mechanism: 'Pharmacodynamic — additive QT prolongation',
+    mechanism: 'Pharmacodynamic   additive QT prolongation',
     enzymes: [],
     effect: 'additive QTc prolongation',
     description: 'Methadone already prolongs QT. Azithromycin adds further QT prolongation. Multiple QT-prolonging drugs together are high risk.',
@@ -1107,7 +1107,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
     id: 'aspirin-ibuprofen',
     drug1: 'aspirin', drug2: 'ibuprofen',
     severity: 'warning',
-    mechanism: 'COX-1 competitive binding — reduces antiplatelet effect',
+    mechanism: 'COX-1 competitive binding   reduces antiplatelet effect',
     enzymes: [],
     effect: 'aspirin antiplatelet effect blocked',
     description: 'Ibuprofen competitively binds COX-1, blocking aspirin from irreversibly acetylating it. This can negate cardioprotective aspirin effect.',
@@ -1125,7 +1125,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
     id: 'tramadol-ssri',
     drug1: 'tramadol', drug2: 'sertraline',
     severity: 'warning',
-    mechanism: 'Pharmacodynamic — additive serotonin activity + CYP2D6 inhibition',
+    mechanism: 'Pharmacodynamic   additive serotonin activity + CYP2D6 inhibition',
     enzymes: ['CYP2D6'],
     effect: 'serotonin syndrome risk + reduced tramadol efficacy',
     description: 'SSRIs + tramadol: dual risk of serotonin syndrome (through serotonin reuptake inhibition) AND reduced tramadol activation (CYP2D6 inhibition by some SSRIs).',
@@ -1139,7 +1139,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
     id: 'linezolid-ssri',
     drug1: 'linezolid', drug2: 'fluoxetine',
     severity: 'danger',
-    mechanism: 'MAO inhibition + SSRI — serotonin syndrome',
+    mechanism: 'MAO inhibition + SSRI   serotonin syndrome',
     enzymes: [],
     effect: 'severe serotonin syndrome',
     description: 'Linezolid is a weak MAO inhibitor. Combined with SSRIs, serious and potentially fatal serotonin syndrome can occur.',
@@ -1179,7 +1179,7 @@ export const DRUG_INTERACTIONS_DATABASE: DrugDrugInteraction[] = [
     enzymes: ['CYP2C8', 'SLCO1B1'],
     effect: 'repaglinide AUC increases 8x',
     description: 'Gemfibrozil inhibits both CYP2C8 and OATP1B1, causing dramatic repaglinide accumulation and severe hypoglycemia risk.',
-    recommendation: 'CONTRAINDICATED combination. Use different fibrate (fenofibrate — less CYP2C8 inhibition) or change antidiabetic.',
+    recommendation: 'CONTRAINDICATED combination. Use different fibrate (fenofibrate   less CYP2C8 inhibition) or change antidiabetic.',
     evidence: 'established',
     manageable: false,
     monitorParam: 'Blood glucose',

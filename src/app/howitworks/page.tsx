@@ -1,14 +1,14 @@
 import Link from "next/link";
-import Header from "@/components/navbar";
-import Footer from "@/components/footer";
+import { Navigation } from "@/components/landing/navigation";
+import { FooterSection } from "@/components/landing/footer-section";
 
 export default function HowItWorksPage() {
   return (
     <div className="bg-white">
       {/* Header Component */}
-      <Header />
+      <Navigation />
 
-      <div className="max-w-4xl mx-auto px-6 py-12">
+      <div className="w-full px-3 lg:px-4 py-24 lg:py-32 mt-9">
         {/* Back Home Link */}
         <Link href="/" passHref>
           <button className="text-gray-600 hover:text-gray-800 mb-6">
@@ -23,7 +23,7 @@ export default function HowItWorksPage() {
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          Discover how <span className="font-semibold text-gray-900">4-DNA.com</span> works and how we help you unlock the power of your DNA with personalized insights. From uploading your DNA to receiving detailed reports, it's easy to get started.
+          Discover how <span className="font-semibold text-gray-900">fourdna.com</span> works and how we help you unlock the power of your DNA with personalized insights. From uploading your DNA to receiving detailed reports, it's easy to get started.
         </p>
 
         {/* Step-by-Step Process */}
@@ -73,7 +73,7 @@ export default function HowItWorksPage() {
       </div>
 
       {/* Footer Component */}
-      <Footer />
+      <FooterSection />
     </div>
   );
 }

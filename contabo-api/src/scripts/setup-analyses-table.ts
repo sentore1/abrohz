@@ -35,7 +35,7 @@ async function setup() {
     SELECT COUNT(*) AS n FROM dna_analyses
   `);
 
-  console.log('✅ dna_analyses table ready — current rows:', rows[0].n);
+  console.log('✅ dna_analyses table ready   current rows:', rows[0].n);
   process.exit(0);
 }
 

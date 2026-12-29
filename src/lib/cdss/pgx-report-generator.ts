@@ -24,7 +24,7 @@ import { PGX_STANDARD_GENES } from './pgx-genotype-mapper';
 export type ActionLevel = 'contraindicated' | 'major' | 'minor' | 'normal' | 'informational';
 export type ReportStatus = 'critical' | 'actionable' | 'normal' | 'unknown';
 
-/** One card per gene — the core unit of the PGx report */
+/** One card per gene   the core unit of the PGx report */
 export interface GeneCard {
   gene:               string;
   geneName:           string;         // Full gene name
@@ -68,7 +68,7 @@ export interface PgxReport {
   // Gene cards
   geneCards:          GeneCard[];
   genesWithNoFindings:string[];       // Genes tested but no actionable variants
-  uncoveredGenes:     string[];       // Standard PGx genes NOT assessed (no rsID present) — true no-calls
+  uncoveredGenes:     string[];       // Standard PGx genes NOT assessed (no rsID present)   true no-calls
 
   // Alerts
   criticalAlerts:     DrugSafetyAlert[];   // FDA boxed warnings first
@@ -83,7 +83,7 @@ export interface PgxReport {
   stats: {
     totalGenesAnalysed:    number;
     genesWithFindings:     number;
-    genesNotAssessed:      number;      // No rsID present — true no-calls
+    genesNotAssessed:      number;      // No rsID present   true no-calls
     contraindicatedDrugs:  number;
     dosingAdjustments:     number;
     drugInteractions:      number;
@@ -111,18 +111,18 @@ const GENE_METADATA: Record<string, {
   TPMT:     { fullName: 'Thiopurine S-Methyltransferase', function: 'Metabolizes thiopurine drugs', population: '1 in 300 is TPMT-deficient (all populations)', keyDrugs: ['azathioprine','mercaptopurine','thioguanine'] },
   SLCO1B1:  { fullName: 'Solute Carrier Organic Anion Transporter 1B1', function: 'Hepatic uptake of statins', population: 'SLCO1B1*5 common in Europeans and Asians (15-20%)', keyDrugs: ['simvastatin','atorvastatin','rosuvastatin'] },
   UGT1A1:   { fullName: 'UDP-Glucuronosyltransferase 1A1', function: 'Glucuronidation of irinotecan active metabolite', population: '*28 (TA7) in 30-40% of all populations; *6 in 20% of Asians', keyDrugs: ['irinotecan','belinostat','pazopanib'] },
-  'HLA-B':  { fullName: 'Human Leukocyte Antigen B', function: 'Immune recognition — determines drug hypersensitivity reactions', population: '*57:01 in 5-8% Europeans; *58:01 in 6-8% Han Chinese; *15:02 in 8-12% SE Asians', keyDrugs: ['abacavir','allopurinol','carbamazepine','oxcarbazepine'] },
+  'HLA-B':  { fullName: 'Human Leukocyte Antigen B', function: 'Immune recognition   determines drug hypersensitivity reactions', population: '*57:01 in 5-8% Europeans; *58:01 in 6-8% Han Chinese; *15:02 in 8-12% SE Asians', keyDrugs: ['abacavir','allopurinol','carbamazepine','oxcarbazepine'] },
   'HLA-A':  { fullName: 'Human Leukocyte Antigen A', function: 'Immune recognition', population: '*31:01 in 2-5% Europeans/Japanese', keyDrugs: ['carbamazepine'] },
   G6PD:     { fullName: 'Glucose-6-Phosphate Dehydrogenase', function: 'Protects red blood cells from oxidative stress', population: '10-25% of sub-Saharan African males; 2-7% Mediterranean; highest global prevalence of any enzyme deficiency', keyDrugs: ['rasburicase','primaquine','dapsone','nitrofurantoin','chloroquine'] },
-  NUDT15:   { fullName: 'Nudix Hydrolase 15', function: 'Metabolizes thiopurine active metabolites', population: '10-20% East Asians carry *3; rare in Europeans — complementary to TPMT', keyDrugs: ['azathioprine','mercaptopurine','thioguanine'] },
-  CYP2B6:   { fullName: 'Cytochrome P450 2B6', function: 'Metabolizes efavirenz (HIV), bupropion, methadone', population: 'CYP2B6*6 in 20-30% Africans — highest burden of efavirenz toxicity worldwide', keyDrugs: ['efavirenz','bupropion','methadone','cyclophosphamide'] },
+  NUDT15:   { fullName: 'Nudix Hydrolase 15', function: 'Metabolizes thiopurine active metabolites', population: '10-20% East Asians carry *3; rare in Europeans   complementary to TPMT', keyDrugs: ['azathioprine','mercaptopurine','thioguanine'] },
+  CYP2B6:   { fullName: 'Cytochrome P450 2B6', function: 'Metabolizes efavirenz (HIV), bupropion, methadone', population: 'CYP2B6*6 in 20-30% Africans   highest burden of efavirenz toxicity worldwide', keyDrugs: ['efavirenz','bupropion','methadone','cyclophosphamide'] },
   NAT2:     { fullName: 'N-Acetyltransferase 2', function: 'Acetylates isoniazid, hydralazine, sulfonamides', population: '50-60% East Africans are slow acetylators; 50-60% Europeans slow', keyDrugs: ['isoniazid','hydralazine','procainamide','sulfamethoxazole'] },
   CYP2A6:   { fullName: 'Cytochrome P450 2A6', function: 'Nicotine metabolism', population: 'CYP2A6*4 deletion in 10-20% East Asians; *17 in Africans', keyDrugs: ['nicotine','varenicline','tegafur'] },
   F5:       { fullName: 'Coagulation Factor V (Leiden variant)', function: 'Clotting cascade regulation', population: 'Factor V Leiden in 5-8% Europeans; rare in Asian/African', keyDrugs: ['oral_contraceptives','hormone_replacement_therapy','tamoxifen'] },
   F2:       { fullName: 'Coagulation Factor II (Prothrombin)', function: 'Prothrombin clotting', population: 'G20210A in 2-3% Europeans; rare elsewhere', keyDrugs: ['oral_contraceptives','hormone_replacement_therapy'] },
-  IFNL3:    { fullName: 'Interferon Lambda 3 (IL28B)', function: 'Interferon signalling — predicts HCV treatment response', population: 'IL28B CC genotype most common in East Asians (~90%) vs Europeans (~55%)', keyDrugs: ['peginterferon_alpha','ribavirin'] },
-  'MT-RNR1':{ fullName: 'Mitochondrial 12S Ribosomal RNA', function: 'Mitochondrial protein synthesis', population: 'm.1555A>G in ~1 in 500 people (all ancestries) — maternally inherited', keyDrugs: ['gentamicin','tobramycin','amikacin','streptomycin'] },
-  VKORC1:   { fullName: 'Vitamin K Epoxide Reductase Complex 1', function: 'Warfarin target enzyme', population: '-1639G>A in 40% Europeans; >90% East Asians — explains lower warfarin doses in Asians', keyDrugs: ['warfarin','acenocoumarol','phenprocoumon'] },
+  IFNL3:    { fullName: 'Interferon Lambda 3 (IL28B)', function: 'Interferon signalling   predicts HCV treatment response', population: 'IL28B CC genotype most common in East Asians (~90%) vs Europeans (~55%)', keyDrugs: ['peginterferon_alpha','ribavirin'] },
+  'MT-RNR1':{ fullName: 'Mitochondrial 12S Ribosomal RNA', function: 'Mitochondrial protein synthesis', population: 'm.1555A>G in ~1 in 500 people (all ancestries)   maternally inherited', keyDrugs: ['gentamicin','tobramycin','amikacin','streptomycin'] },
+  VKORC1:   { fullName: 'Vitamin K Epoxide Reductase Complex 1', function: 'Warfarin target enzyme', population: '-1639G>A in 40% Europeans; >90% East Asians   explains lower warfarin doses in Asians', keyDrugs: ['warfarin','acenocoumarol','phenprocoumon'] },
   CYP1A2:   { fullName: 'Cytochrome P450 1A2', function: 'Caffeine, clozapine, theophylline metabolism', population: '*1F induced by smoking; common inducible variant', keyDrugs: ['caffeine','clozapine','theophylline','tacrine'] },
 };
 
@@ -229,9 +229,9 @@ function buildGeneCard(
   const humanPhenotype = humanizePhenotype(gene, phenotype);
   let headline = `${gene}: ${humanPhenotype}`;
   if (avoid.length > 0) {
-    headline += ` — ${avoid.length} drug(s) contraindicated (${avoid.slice(0, 2).join(', ')}${avoid.length > 2 ? '...' : ''})`;
+    headline += `   ${avoid.length} drug(s) contraindicated (${avoid.slice(0, 2).join(', ')}${avoid.length > 2 ? '...' : ''})`;
   } else if (useWithCaution.length > 0) {
-    headline += ` — dose adjustment needed for ${useWithCaution.length} drug(s)`;
+    headline += `   dose adjustment needed for ${useWithCaution.length} drug(s)`;
   }
 
   // Build clinical note
@@ -239,7 +239,7 @@ function buildGeneCard(
   if (meta.population) clinicalNote += ` Most clinically significant in: ${meta.population}.`;
 
   // Surface QC caveats honestly. Without copy-number data, CYP2D6 cannot be
-  // fully typed — a "Normal" call may hide a *5 deletion or duplication.
+  // fully typed   a "Normal" call may hide a *5 deletion or duplication.
   if (qcFlags?.includes('structural_variants_not_assessed')) {
     clinicalNote +=
       ' ⚠ Data-quality caveat: structural variants (whole-gene deletion *5 and duplications/CNV) were not assessed for this gene. A "Normal" result should be interpreted with caution and may warrant confirmatory testing.';
@@ -382,7 +382,7 @@ export function generatePgxReport(input: PgxReportInput): PgxReport {
     criticalFindings.push(`${alert.title}: ${alert.recommendation.substring(0, 120)}...`);
   }
   for (const pair of ddiResult.criticalPairs) {
-    criticalFindings.push(`DRUG INTERACTION: ${pair} — potentially dangerous combination`);
+    criticalFindings.push(`DRUG INTERACTION: ${pair}   potentially dangerous combination`);
   }
 
   // ── Headline ───────────────────────────────────────────────
@@ -399,12 +399,12 @@ export function generatePgxReport(input: PgxReportInput): PgxReport {
   } else if (warningAlerts.length > 0) {
     headline = `${warningAlerts.length} dose adjustment(s) recommended based on your pharmacogenomic profile across ${geneCards.length} genes.`;
   } else if (totalDdi > 0) {
-    headline = `No PGx drug contraindications. ${totalDdi} drug-drug interaction(s) identified — review current medications.`;
+    headline = `No PGx drug contraindications. ${totalDdi} drug-drug interaction(s) identified   review current medications.`;
   } else {
     headline = `PGx profile complete. ${genesProcessed} genes analysed. No actionable pharmacogenomic findings.`;
   }
 
-  // Standard PGx genes with NO rsID present in the sample — true no-calls.
+  // Standard PGx genes with NO rsID present in the sample   true no-calls.
   const coveredStandardGenes = new Set(input.standardCalls.map((c) => c.gene));
   const uncoveredGenes = PGX_STANDARD_GENES.filter((g) => !coveredStandardGenes.has(g));
 
@@ -467,7 +467,7 @@ export function pgxReportToPdfBlocks(report: PgxReport): Array<{
 
   // Critical findings
   if (report.criticalFindings.length > 0) {
-    blocks.push({ type: 'subheading', text: '🚨 Critical Findings — Immediate Action Required' });
+    blocks.push({ type: 'subheading', text: '🚨 Critical Findings   Immediate Action Required' });
     for (const finding of report.criticalFindings) {
       blocks.push({ type: 'alert', level: 'critical', text: finding });
     }
@@ -486,8 +486,8 @@ export function pgxReportToPdfBlocks(report: PgxReport): Array<{
         g.diplotype,
         g.actionLevel === 'contraindicated' ? '⚠️ Contraindicated' :
         g.actionLevel === 'major' ? '⚡ Dose Adjustment' : '✓ Standard Dose',
-        g.avoid.join(', ') || '—',
-        g.useWithCaution.join(', ') || '—',
+        g.avoid.join(', ') || ' ',
+        g.useWithCaution.join(', ') || ' ',
       ]),
     });
     blocks.push({ type: 'divider' });

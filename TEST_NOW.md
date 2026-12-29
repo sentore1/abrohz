@@ -42,10 +42,10 @@ Wait for: `http://localhost:3002`
 [Parser] Starting file parse, size: 0.02 MB
 [Parser] Complete: 999 valid variants from 1,000 data lines, format: TSV, headerless: true
 [ContaboClient] Sending 999 variants (NDJSON stream)...
-[ContaboClient] Done in 0.8s — 649 results, 65% coverage
+[ContaboClient] Done in 0.8s   649 results, 65% coverage
 [Analysis abc123] Categorising 649 variants into health sections...
 [Analysis abc123] Filtered to 87 significant variants for storage
-[Analysis abc123] Complete — 999 variants processed.
+[Analysis abc123] Complete   999 variants processed.
 ```
 
 ### Terminal 2 (Contabo API) - Should Show:
@@ -53,7 +53,7 @@ Wait for: `http://localhost:3002`
 [Analyze] Starting pipeline for 999 variants
 [Analyze] Parsed 999 valid rsIDs
 [Analyze] Progress: 999 / 999 queried, 649 found
-[Analyze] Done in 842ms — 649 from DB, 23 from Groq
+[Analyze] Done in 842ms   649 from DB, 23 from Groq
 ```
 
 ### Browser - Should Show:
@@ -81,7 +81,7 @@ Total: ~50-150 significant variants
 If you see:
 
 - [x] **Terminal 1:** `[Parser] Complete: 999 valid variants`
-- [x] **Terminal 1:** `[ContaboClient] Done in X.Xs — 649 results`
+- [x] **Terminal 1:** `[ContaboClient] Done in X.Xs   649 results`
 - [x] **Terminal 2:** `[Analyze] Progress: 999 / 999 queried`
 - [x] **Browser:** "Analysis Complete" status
 - [x] **Browser:** Shows results in multiple sections

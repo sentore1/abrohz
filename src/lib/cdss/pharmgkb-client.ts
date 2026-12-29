@@ -118,7 +118,7 @@ export async function queryPharmGkbVariant(rsid: string): Promise<PharmGkbResult
     const searchRes = await fetchWithTimeout(searchUrl);
 
     if (!searchRes.ok) {
-      // Not found in PharmGKB — cache negative result
+      // Not found in PharmGKB   cache negative result
       setCache(rsidClean, empty);
       return empty;
     }
@@ -165,7 +165,7 @@ export async function queryPharmGkbVariant(rsid: string): Promise<PharmGkbResult
         }
       }
     } catch {
-      // Drug association fetch failed — return variant without associations
+      // Drug association fetch failed   return variant without associations
     }
 
     const result: PharmGkbResult = {

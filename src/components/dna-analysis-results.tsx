@@ -171,7 +171,7 @@ function SectionPanel({
       (order[b.risk_level as keyof typeof order] ?? 4)
   );
 
-  // Paginate — show (page+1)*PAGE_SIZE items
+  // Paginate   show (page+1)*PAGE_SIZE items
   const visibleCount = (page + 1) * PAGE_SIZE;
   const visible      = sorted.slice(0, visibleCount);
   const hasMore      = sorted.length > visibleCount;
@@ -287,7 +287,7 @@ export default function DnaAnalysisResults() {
       // Title
       doc.setFontSize(20);
       doc.setTextColor(30, 80, 180);
-      doc.text("4DNA — Genetic Analysis Report", margin, y);
+      doc.text("4DNA   Genetic Analysis Report", margin, y);
       y += 8;
 
       doc.setFontSize(9);
@@ -387,7 +387,7 @@ export default function DnaAnalysisResults() {
         doc.setFontSize(7);
         doc.setTextColor(160);
         doc.text(
-          `4DNA Genetic Report — For informational purposes only. Not medical advice. Page ${p}/${pageCount}`,
+          `4DNA Genetic Report   For informational purposes only. Not medical advice. Page ${p}/${pageCount}`,
           margin,
           doc.internal.pageSize.getHeight() - 8
         );
@@ -570,7 +570,7 @@ export default function DnaAnalysisResults() {
 
       <CardContent className="p-6">
         <Tabs defaultValue="health" className="w-full">
-          {/* Tab list — scrollable on mobile */}
+          {/* Tab list   scrollable on mobile */}
           <div className="overflow-x-auto pb-1 mb-6">
             <TabsList className="inline-flex gap-1 h-auto min-w-max">
               {TABS.map((tab) => (

@@ -7,7 +7,7 @@ const parallel_processor_1 = require("../utils/parallel-processor");
 const router = (0, express_1.Router)();
 // ---------------------------------------------------------------
 // POST /api/variants/batch
-// Main endpoint — looks up many rsIDs at once
+// Main endpoint   looks up many rsIDs at once
 // Called by 4DNA's analyze-dna route
 // ---------------------------------------------------------------
 router.post('/batch', async (req, res) => {

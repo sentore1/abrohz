@@ -1,13 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 /**
- * DNA Analyses storage — local PostgreSQL instead of Supabase
+ * DNA Analyses storage   local PostgreSQL instead of Supabase
  *
  * Routes:
- *   POST   /api/analyses           — create new analysis record
- *   GET    /api/analyses/:userId   — get latest analysis for user
- *   PATCH  /api/analyses/:id       — update analysis (progress / results)
- *   GET    /api/analyses/:userId/progress/:id — lightweight progress poll
+ *   POST   /api/analyses             create new analysis record
+ *   GET    /api/analyses/:userId     get latest analysis for user
+ *   PATCH  /api/analyses/:id         update analysis (progress / results)
+ *   GET    /api/analyses/:userId/progress/:id   lightweight progress poll
  */
 const express_1 = require("express");
 const postgres_1 = require("../db/postgres");
@@ -56,7 +56,7 @@ router.get('/:userId', async (req, res) => {
     }
 });
 // ── GET /api/analyses/:userId/progress/:id ─────────────────────
-// Lightweight progress poll — returns only status + progress field
+// Lightweight progress poll   returns only status + progress field
 router.get('/:userId/progress/:id', async (req, res) => {
     const { userId, id } = req.params;
     try {
@@ -84,7 +84,7 @@ router.patch('/:id', async (req, res) => {
         return res.status(400).json({ error: 'status or results required' });
     }
     try {
-        // Build dynamic update — merge results with existing using JSONB ||
+        // Build dynamic update   merge results with existing using JSONB ||
         let sql;
         let params;
         if (status && results) {
@@ -108,7 +108,7 @@ router.patch('/:id', async (req, res) => {
             params = [status, id];
         }
         else {
-            // results only — merge with existing using JSONB operator
+            // results only   merge with existing using JSONB operator
             sql = `
         UPDATE dna_analyses
         SET results = COALESCE(results, '{}'::jsonb) || $1::jsonb,

@@ -1,17 +1,17 @@
 import React from "react";
 import Link from "next/link";       
-import Header from "@/components/navbar";
-import Footer from "@/components/footer";
+import { Navigation } from "@/components/landing/navigation";
+import { FooterSection } from "@/components/landing/footer-section";
 
 
 export default function SupportedDNATestsPage() {
     return (
       <div className="bg-white">
         {/* Header Component */}
-        <Header />
+        <Navigation />
   
         {/* Main Content */}
-        <div className="max-w-4xl mx-auto px-6 py-12">
+        <div className="w-full px-3 lg:px-4 py-24 lg:py-32 mt-9">
           {/* Back Button */}
           <Link href="/" passHref>
             <button className="text-gray-600 hover:text-gray-800 mb-6">
@@ -27,7 +27,7 @@ export default function SupportedDNATestsPage() {
           {/* Introduction */}
           <p className="text-sm text-gray-700 mb-8">
             Explore the variety of supported DNA tests available at{" "}
-            <span className="font-semibold text-gray-900">4-DNA.com</span>. We provide detailed insights into your health, fitness, nutrition, and ancestry based on cutting-edge genetic analysis.
+            <span className="font-semibold text-gray-900">fourdna.com</span>. We provide detailed insights into your health, fitness, nutrition, and ancestry based on cutting-edge genetic analysis.
           </p>
   
           {/* DNA Test Categories */}
@@ -38,10 +38,7 @@ export default function SupportedDNATestsPage() {
               { title: "Nutrition Analysis", description: "Get personalized nutrition advice based on your unique genetic makeup." },
               { title: "Ancestry", description: "Trace your roots and uncover your ancestral heritage through DNA analysis." }
             ].map((test, i) => (
-              <div
-                key={i}
-                className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
-              >
+              <div key={i}>
                 <h3 className="text-sm font-semibold text-gray-900 mb-2">{test.title}</h3>
                 <p className="text-sm text-gray-600">{test.description}</p>
               </div>
@@ -58,10 +55,7 @@ export default function SupportedDNATestsPage() {
                 { title: "Community", description: "Join our community to connect with others who are exploring their genetic journeys." },
                 { title: "Blog", description: "Stay up to date with the latest articles, updates, and genetic health tips on our blog." }
               ].map((resource, i) => (
-                <div
-                  key={i}
-                  className="p-6 bg-white rounded-xl border border-gray-100 shadow-lg hover:shadow-xl transition duration-300 ease-in-out"
-                >
+                <div key={i}>
                   <h3 className="text-sm font-semibold text-gray-900 mb-2">{resource.title}</h3>
                   <p className="text-sm text-gray-600">{resource.description}</p>
                 </div>
@@ -71,7 +65,7 @@ export default function SupportedDNATestsPage() {
         </div>
   
         {/* Footer Component */}
-        <Footer />
+        <FooterSection />
       </div>
     );
   }

@@ -101,7 +101,7 @@ Let me break down what SHOULD happen vs what you might be seeing:
 ```
 [Parser] Complete: ??? valid variants from ??? data lines
 [ContaboClient] Sending ??? variants (NDJSON stream)...
-[ContaboClient] Done in ???s — ??? results, ???% coverage
+[ContaboClient] Done in ???s   ??? results, ???% coverage
 [Analysis ???] Filtered to ??? significant variants
 ```
 

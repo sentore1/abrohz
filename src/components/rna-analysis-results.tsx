@@ -217,7 +217,7 @@ function GeneCard({ geneId, data }: { geneId: string; data: GeneExpression }) {
             </span>
           )}
 
-          {/* log2FC chip — preferred over raw FC */}
+          {/* log2FC chip   preferred over raw FC */}
           {data.log2fc !== undefined && data.log2fc !== null ? (
             <span className={`text-xs px-1.5 py-0.5 rounded border font-mono
               ${data.log2fc > 0
@@ -732,7 +732,7 @@ export default function RnaAnalysisResults() {
       // ── Title ──────────────────────────────────────────────
       doc.setFontSize(20);
       doc.setTextColor(100, 50, 150); // purple
-      doc.text("4DNA — RNA Analysis Report", margin, y);
+      doc.text("4DNA   RNA Analysis Report", margin, y);
       y += 8;
 
       doc.setFontSize(9);
@@ -998,7 +998,7 @@ export default function RnaAnalysisResults() {
           checkPage(15);
           doc.setFontSize(10);
           doc.setTextColor(50, 50, 150);
-          doc.text(`${c.rna_expression?.gene_name || geneId} — DNA: ${c.dna_variant || "N/A"}`, margin, y);
+          doc.text(`${c.rna_expression?.gene_name || geneId}   DNA: ${c.dna_variant || "N/A"}`, margin, y);
           y += 5;
 
           doc.setFontSize(9);
@@ -1062,7 +1062,7 @@ export default function RnaAnalysisResults() {
         doc.setFontSize(7);
         doc.setTextColor(160);
         doc.text(
-          `4DNA RNA Report — For informational purposes only. Not medical advice. Page ${p}/${pageCount}`,
+          `4DNA RNA Report   For informational purposes only. Not medical advice. Page ${p}/${pageCount}`,
           margin,
           doc.internal.pageSize.getHeight() - 8
         );
@@ -1121,7 +1121,7 @@ export default function RnaAnalysisResults() {
   const totalExprGenes = Object.keys(expression_profile || {}).length;
   const totalHealthSig = Object.keys(health_signals || {}).length;
 
-  // ── Volcano plot data — built from expression_profile where padj exists ──
+  // ── Volcano plot data   built from expression_profile where padj exists ──
   const volcanoGenes = useMemo<VolcanoGene[]>(() => {
     const genes: VolcanoGene[] = [];
     for (const [geneId, g] of Object.entries(expression_profile || {})) {
@@ -1140,7 +1140,7 @@ export default function RnaAnalysisResults() {
 
   const hasVolcanoData = volcanoGenes.length > 0;
 
-  // ── Heatmap data — top genes by |log2FC| or TPM ──────────
+  // ── Heatmap data   top genes by |log2FC| or TPM ──────────
   const heatmapGenes = useMemo<HeatmapGene[]>(() => {
     return Object.entries(expression_profile || {})
       .map(([geneId, g]) => ({
@@ -1367,8 +1367,8 @@ export default function RnaAnalysisResults() {
                   >
                     <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${fisherCount > 0 ? "bg-green-500" : "bg-amber-500"}`} />
                     {fisherCount > 0
-                      ? `${fisherCount} pathway${fisherCount !== 1 ? "s" : ""} computed by Fisher's exact test (BH FDR) · ${enrichMode === "fisher_de" ? "DE mode — padj-significant genes" : "expression mode — top expressed genes"}`
-                      : "AI-inferred pathways only — upload a DESeq2/edgeR file for statistical enrichment"}
+                      ? `${fisherCount} pathway${fisherCount !== 1 ? "s" : ""} computed by Fisher's exact test (BH FDR) · ${enrichMode === "fisher_de" ? "DE mode   padj-significant genes" : "expression mode   top expressed genes"}`
+                      : "AI-inferred pathways only   upload a DESeq2/edgeR file for statistical enrichment"}
                     {aiCount > 0 && fisherCount > 0 && (
                       <span className="ml-1 text-amber-600">· {aiCount} AI-inferred supplement{aiCount !== 1 ? "s" : ""}</span>
                     )}

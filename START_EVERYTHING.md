@@ -61,7 +61,7 @@ npm run dev
 **Should show:**
 ```
 ╔════════════════════════════════════════╗
-║   4DNA Variant API — Running           ║
+║   4DNA Variant API   Running           ║
 ║   http://localhost:3002               ║
 ╚════════════════════════════════════════╝
 ```

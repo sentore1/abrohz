@@ -1,14 +1,14 @@
 import Link from "next/link";
-import Header from "@/components/navbar";
-import Footer from "@/components/footer";
+import { Navigation } from "@/components/landing/navigation";
+import { FooterSection } from "@/components/landing/footer-section";
 
 export default function PrivacyPolicyPage() {
   return (
     <div className="bg-white min-h-screen">
       {/* Header Component */}
-      <Header />
+      <Navigation />
 
-      <div className="max-w-4xl mx-auto px-6 py-12">
+      <div className="w-full px-3 lg:px-4 py-24 lg:py-32 mt-9">
         {/* Back Home Link */}
         <Link href="/" passHref>
           <button className="text-gray-600 hover:text-gray-800 mb-6">
@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          At <span className="font-semibold text-gray-900">4-DNA.com</span>, your privacy is of paramount importance. This privacy policy document outlines the types of personal information that is collected and recorded by <span className="font-semibold text-gray-900">4-DNA.com</span> and how we use it. By using our services, you agree to the terms of this policy.
+          At <span className="font-semibold text-gray-900">fourdna.com</span>, your privacy is of paramount importance. This privacy policy document outlines the types of personal information that is collected and recorded by <span className="font-semibold text-gray-900">fourdna.com</span> and how we use it. By using our services, you agree to the terms of this policy.
         </p>
 
         {/* Information Collection */}
@@ -105,13 +105,13 @@ export default function PrivacyPolicyPage() {
             If you have any questions or concerns about your privacy or this policy, please contact us:
           </p>
           <p className="text-sm text-gray-700 mb-4">
-            <strong>Email:</strong> <a href="mailto:support@4-dna.com" className="text-gray-600 hover:text-gray-800">support@4-dna.com</a>
+            <strong>Email:</strong> <a href="mailto:support@fourdna.com" className="text-gray-600 hover:text-gray-800">support@fourdna.com</a>
           </p>
         </section>
       </div>
 
       {/* Footer Component */}
-      <Footer />
+      <FooterSection />
     </div>
   );
 }

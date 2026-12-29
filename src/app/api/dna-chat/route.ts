@@ -14,7 +14,7 @@ export const maxDuration = 60;
 //   3. For each section, prefer high/medium risk variants first
 // ─────────────────────────────────────────────────────────────
 const MAX_VARIANTS_PER_SECTION = 5;   // 5 × 9 sections = 45 lines max
-const MAX_CONTEXT_CHARS        = 6_000; // ~1 500 tokens — safe for all models
+const MAX_CONTEXT_CHARS        = 6_000; // ~1 500 tokens   safe for all models
 
 // Keywords that hint which sections are most relevant to a question
 const SECTION_KEYWORDS: Record<string, string[]> = {
@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No messages provided" }, { status: 400 });
     }
 
-    // ── Fetch user's DNA analysis — required before anything ─
+    // ── Fetch user's DNA analysis   required before anything ─
     const analysis = await getLatestAnalysis(user.id);
 
     // Hard gate: refuse if no completed results exist
@@ -155,9 +155,9 @@ export async function POST(request: NextRequest) {
     const hasResults = true;
 
     // ── Build system prompt ───────────────────────────────────
-    const systemPrompt = `You are a friendly, knowledgeable DNA health assistant for 4-DNA.com.
+    const systemPrompt = `You are a friendly, knowledgeable DNA health assistant for fourdna.com.
 You have access to this user's personal genetic analysis results.
-Answer questions in plain, conversational language — no jargon unless asked.
+Answer questions in plain, conversational language   no jargon unless asked.
 Always clarify that your answers are informational, not medical advice.
 If the user asks something not covered by their DNA data, say so honestly.
 
@@ -187,7 +187,7 @@ ${dnaContext}`;
       "groq/compound-mini",
     ];
 
-    // Try every key × every model — move to the next key on 429
+    // Try every key × every model   move to the next key on 429
     for (const key of groqKeys) {
       for (const model of GROQ_MODELS) {
         let groqRes: Response;
@@ -211,7 +211,7 @@ ${dnaContext}`;
           );
         } catch (fetchErr: any) {
           console.error(`[dna-chat] fetch error (key …${key.slice(-4)}, ${model}):`, fetchErr.message);
-          break; // network error — skip this key entirely
+          break; // network error   skip this key entirely
         }
 
         if (groqRes.ok) {
@@ -227,14 +227,14 @@ ${dnaContext}`;
         console.error(`[dna-chat] key …${key.slice(-4)} / ${model} → HTTP ${groqRes.status}:`, errText.slice(0, 120));
 
         if (groqRes.status === 429 || groqRes.status === 413) {
-          // Rate-limited or payload too large — try next model
+          // Rate-limited or payload too large   try next model
           continue;
         }
         if (groqRes.status === 404 || groqRes.status === 503) {
-          // Model unavailable on this key — try next model
+          // Model unavailable on this key   try next model
           continue;
         }
-        // Any other error (401, 400…) — bad key or bad request, skip key
+        // Any other error (401, 400…)   bad key or bad request, skip key
         break;
       }
     }

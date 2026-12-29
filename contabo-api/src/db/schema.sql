@@ -61,7 +61,7 @@ ON CONFLICT (label) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS variant_lookup (
   -- Primary identifier (store number only, not "rs" prefix)
-  -- rs429358 stored as 429358 — saves 2 bytes per row = 56MB per 28M rows
+  -- rs429358 stored as 429358   saves 2 bytes per row = 56MB per 28M rows
   rsid_num        BIGINT        NOT NULL,
   
   -- Variant type prefix: 'rs', 'i', 'chr', etc.
@@ -235,7 +235,7 @@ CREATE INDEX IF NOT EXISTS idx_dna_analyses_status
 -- RNA ANALYSES STORAGE
 -- Stores RNA-Seq gene expression analysis results per user.
 -- Mirrors dna_analyses but for transcriptomic data.
--- Auth still handled by Supabase — only results stored here.
+-- Auth still handled by Supabase   only results stored here.
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS rna_analyses (

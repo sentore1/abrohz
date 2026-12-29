@@ -134,7 +134,7 @@ When uploading a file, you should see these logs in order:
 [Parser] Processed 900000 variants...
 [Parser] Complete: 999,999 valid variants from 1,000,000 data lines, format: TSV, headerless: false
 [ContaboClient] Sending 999,999 variants (NDJSON stream)...
-[ContaboClient] Done in 45.2s — 654,321 results, 65% coverage
+[ContaboClient] Done in 45.2s   654,321 results, 65% coverage
 ```
 
 ## Expected Results Display

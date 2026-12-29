@@ -23,7 +23,7 @@ async function fetchWithRetry(
         signal: AbortSignal.timeout(10000), // 10 second timeout
       });
 
-      // Rate limited — wait and retry
+      // Rate limited   wait and retry
       if (res.status === 429) {
         const retryAfter = parseInt(res.headers.get('Retry-After') || '1') * 1000;
         const delay = Math.max(retryAfter, baseDelayMs * Math.pow(2, attempt));
@@ -32,7 +32,7 @@ async function fetchWithRetry(
         continue;
       }
 
-      // Server error — retry with backoff
+      // Server error   retry with backoff
       if (res.status >= 500) {
         const delay = baseDelayMs * Math.pow(2, attempt);
         console.warn(`[ClinVar] Server error ${res.status}. Retrying in ${delay}ms (${attempt + 1}/${maxRetries})`);

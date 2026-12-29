@@ -55,7 +55,7 @@ export interface DrugClass {
 
 export const PSYCHIATRIC_DRUG_CLASSES: DrugClass[] = [
   {
-    label: "Antidepressants — SSRIs",
+    label: "Antidepressants   SSRIs",
     color: "bg-blue-50 text-blue-800 border-blue-200",
     drugs: [
       { name: "Citalopram",    drug: "citalopram",    genes: ["CYP2C19"],           brandNames: "Celexa",         indication: "Depression, anxiety" },
@@ -66,14 +66,14 @@ export const PSYCHIATRIC_DRUG_CLASSES: DrugClass[] = [
     ],
   },
   {
-    label: "Antidepressants — SNRIs",
+    label: "Antidepressants   SNRIs",
     color: "bg-violet-50 text-violet-800 border-violet-200",
     drugs: [
       { name: "Venlafaxine",   drug: "venlafaxine",   genes: ["CYP2D6", "CYP2C19"], brandNames: "Effexor",        indication: "Depression, anxiety, neuropathic pain" },
     ],
   },
   {
-    label: "Antidepressants — TCAs",
+    label: "Antidepressants   TCAs",
     color: "bg-purple-50 text-purple-800 border-purple-200",
     drugs: [
       { name: "Amitriptyline", drug: "amitriptyline", genes: ["CYP2D6", "CYP2C19"], brandNames: "Elavil",         indication: "Depression, neuropathic pain, migraine prophylaxis" },
@@ -92,7 +92,7 @@ export const PSYCHIATRIC_DRUG_CLASSES: DrugClass[] = [
     ],
   },
   {
-    label: "SSRI Response Prediction — SLC6A4",
+    label: "SSRI Response Prediction   SLC6A4",
     color: "bg-sky-50 text-sky-800 border-sky-200",
     drugs: [
       {
@@ -100,13 +100,13 @@ export const PSYCHIATRIC_DRUG_CLASSES: DrugClass[] = [
         drug: "ssri_general",
         genes: ["SLC6A4"],
         indication: "Predicts response to all SSRIs",
-        note: "5-HTTLPR serotonin transporter expression. L/L = best response; S/S = reduced response with higher side-effect risk. Does not change which SSRI to prescribe — informs expected response and monitoring intensity.",
+        note: "5-HTTLPR serotonin transporter expression. L/L = best response; S/S = reduced response with higher side-effect risk. Does not change which SSRI to prescribe   informs expected response and monitoring intensity.",
         isExtended: true,
       },
     ],
   },
   {
-    label: "Antidepressant Response — HTR2A",
+    label: "Antidepressant Response   HTR2A",
     color: "bg-teal-50 text-teal-800 border-teal-200",
     drugs: [
       {
@@ -120,7 +120,7 @@ export const PSYCHIATRIC_DRUG_CLASSES: DrugClass[] = [
     ],
   },
   {
-    label: "Opioid Sensitivity — OPRM1",
+    label: "Opioid Sensitivity   OPRM1",
     color: "bg-orange-50 text-orange-800 border-orange-200",
     drugs: [
       {
@@ -304,7 +304,7 @@ const LIGHT_CONFIG = {
 };
 
 // ─────────────────────────────────────────────────────────────
-// Detail modal — shown when user clicks a cell
+// Detail modal   shown when user clicks a cell
 // ─────────────────────────────────────────────────────────────
 
 interface CellDetail {
@@ -416,7 +416,7 @@ function CellDetailModal({
           ) : (
             <div className="rounded-lg p-3 bg-gray-50 border">
               <p className="text-xs text-muted-foreground">
-                No PGx data for {drug.name} in your analysis — either this gene was not covered in your
+                No PGx data for {drug.name} in your analysis   either this gene was not covered in your
                 DNA file, or no actionable variant was found (normal metabolizer assumed).
               </p>
             </div>
@@ -433,7 +433,7 @@ function CellDetailModal({
           <p className="text-[10px] text-muted-foreground leading-relaxed border-t pt-3">
             Traffic-light colours are derived from CPIC classification and dose-adjustment fields.
             Green = no adjustment needed. Yellow = dose adjustment or monitoring required.
-            Red = contraindicated or major adjustment. This is decision-support only — confirm
+            Red = contraindicated or major adjustment. This is decision-support only   confirm
             with a prescriber before changing any psychiatric medication.
           </p>
         </div>
@@ -466,7 +466,7 @@ function MatrixCell({
   return (
     <button
       onClick={() => onClick({ drug, light, recs, phenotypes })}
-      title={`${drug.name} — ${cfg.label}`}
+      title={`${drug.name}   ${cfg.label}`}
       className={`w-full rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${cfg.bg} ${cfg.border}`}
     >
       {/* Dot + name */}
@@ -518,7 +518,7 @@ function Legend() {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Summary bar — counts per colour
+// Summary bar   counts per colour
 // ─────────────────────────────────────────────────────────────
 
 function SummaryBar({
@@ -604,7 +604,7 @@ export default function PsychiatricPgxMatrix({
           </div>
         )}
 
-        {/* Matrix — one section per drug class */}
+        {/* Matrix   one section per drug class */}
         {PSYCHIATRIC_DRUG_CLASSES.map(cls => (
           <div key={cls.label}>
             {/* Class header */}

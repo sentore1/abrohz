@@ -1,8 +1,8 @@
 /**
- * DNA Analyses client — talks to local contabo-api instead of Supabase.
+ * DNA Analyses client   talks to local contabo-api instead of Supabase.
  * Keeps large result sets (200KB-5MB per user) off the Supabase free tier.
  *
- * Auth/billing still use Supabase — only dna_analyses moves here.
+ * Auth/billing still use Supabase   only dna_analyses moves here.
  */
 
 const CONTABO_API_URL = process.env.CONTABO_API_URL || 'http://127.0.0.1:3002';
@@ -111,7 +111,7 @@ export async function getAllAnalyses(userId: string, limit = 20): Promise<DnaAna
     );
     if (!res.ok) return [];
     const data = await res.json();
-    // API may return array or single object — normalise to array
+    // API may return array or single object   normalise to array
     return Array.isArray(data) ? data : [data];
   } catch {
     return [];

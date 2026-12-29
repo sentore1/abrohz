@@ -155,7 +155,7 @@ Run your upload and copy these EXACT lines from your logs:
 ### From Main Terminal:
 ```
 [Parser] Complete: [COPY THIS NUMBER] valid variants
-[ContaboClient] Done — [COPY THIS NUMBER] results
+[ContaboClient] Done   [COPY THIS NUMBER] results
 [Analysis] Filtered to [COPY THIS NUMBER] significant variants
 ```
 
@@ -176,7 +176,7 @@ Your logs probably show:
 
 ```
 [Parser] Complete: 999,999 valid variants ← ALL READ ✅
-[ContaboClient] Done — 654,321 results ← FOUND ~65% ✅  
+[ContaboClient] Done   654,321 results ← FOUND ~65% ✅  
 [Analysis] Filtered to 2,456 significant ← FILTERED ✅
 
 Browser:

@@ -47,10 +47,10 @@ When you upload the 1M file now, you should see:
 [ContaboClient] Sending 1,000,000 variants (NDJSON stream)...
 [ContaboClient] Reached 100K limit, stopping stream read
 [ContaboClient] Limited to 100,000 results (stopped reading stream early)
-[ContaboClient] Done in 5.2s — 100,000 results received
+[ContaboClient] Done in 5.2s   100,000 results received
 [Analysis XXX] Contabo: 100,000 in DB, 0 via Groq, 100% coverage
 [Analysis XXX] Filtered to 2,500 significant variants for storage
-[Analysis XXX] Complete — 1,000,000 variants processed.
+[Analysis XXX] Complete   1,000,000 variants processed.
 ```
 
 ### **In Browser:**

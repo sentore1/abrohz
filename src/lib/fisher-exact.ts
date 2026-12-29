@@ -2,7 +2,7 @@
  * Fisher's Exact Test (one-tailed, over-representation)
  * and Benjamini-Hochberg FDR correction.
  *
- * No external dependencies — pure TypeScript.
+ * No external dependencies   pure TypeScript.
  *
  * The 2×2 contingency table for pathway enrichment:
  *

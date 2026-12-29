@@ -5,10 +5,31 @@ import { DNAHelix3D } from "./dna-helix-3d";
 
 export function HeroSection() {
   const [isVisible, setIsVisible] = useState(false);
+  const [letterTransitions, setLetterTransitions] = useState<number[]>([]);
 
   useEffect(() => {
     const t = setTimeout(() => setIsVisible(true), 80);
     return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    // Start letter transitions after initial fade-in + 4 second wait
+    const startDelay = 4000; // 4 seconds wait with intore font visible
+    const letterDelay = 50; // Delay between each letter transition
+    // Total characters including spaces: 11 (line 1) + 14 (line 2) = 25
+    const totalChars = 25;
+    
+    const transitions: number[] = [];
+    for (let index = 0; index < totalChars; index++) {
+      const timer = setTimeout(() => {
+        setLetterTransitions(prev => [...prev, index]);
+      }, startDelay + index * letterDelay);
+      transitions.push(timer as unknown as number);
+    }
+
+    return () => {
+      transitions.forEach(timer => clearTimeout(timer));
+    };
   }, []);
 
   return (
@@ -16,7 +37,7 @@ export function HeroSection() {
       className="relative overflow-hidden"
       style={{ height: "100dvh", minHeight: "600px", backgroundColor: "#FFFFFF" }}
     >
-      {/* Nav offset spacer — keeps content below nav */}
+      {/* Nav offset spacer   keeps content below nav */}
       <div style={{ height: "36px" }} />
 
       {/* ══════════════════════════════
@@ -28,13 +49,13 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 h-full w-full"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Vertical line 1 — 33% */}
+        {/* Vertical line 1   33% */}
         <line x1="33.33%" y1="0" x2="33.33%" y2="100%" stroke="#9a9a9a" strokeWidth="1" strokeOpacity="0.25" strokeDasharray="2 2" />
-        {/* Vertical line 2 — 50% */}
+        {/* Vertical line 2   50% */}
         <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#9a9a9a" strokeWidth="1" strokeOpacity="0.25" strokeDasharray="2 2" />
-        {/* Horizontal line 1 — 33% */}
+        {/* Horizontal line 1   33% */}
         <line x1="0" y1="33.33%" x2="100%" y2="33.33%" stroke="#9a9a9a" strokeWidth="1" strokeOpacity="0.25" strokeDasharray="2 2" />
-        {/* Horizontal line 2 — 66% */}
+        {/* Horizontal line 2   66% */}
         <line x1="0" y1="66.66%" x2="100%" y2="66.66%" stroke="#9a9a9a" strokeWidth="1" strokeOpacity="0.25" strokeDasharray="2 2" />
       </svg>
 
@@ -45,7 +66,7 @@ export function HeroSection() {
         className="absolute bottom-0 left-0 overflow-hidden"
         style={{ top: "36px", width: "50%" }}
       >
-        {/* Large heading - top left */}
+        {/* Large heading - top left with font transition */}
         <div
           className={`absolute pl-6 transition-all duration-700 delay-100 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
@@ -59,12 +80,45 @@ export function HeroSection() {
           <h1
             className="text-foreground leading-[1.1] tracking-tight"
             style={{ 
-              fontSize: "clamp(3rem, 8vw, 6.5rem)",
+              fontSize: "clamp(3rem, 8vw, 6.3125rem)",
               fontWeight: 400
             }}
           >
-            <div style={{ whiteSpace: "nowrap" }}>From -196°C</div>
-            <div style={{ whiteSpace: "nowrap" }}>To The Clinic.</div>
+            <div style={{ whiteSpace: "nowrap" }}>
+              {["F", "r", "o", "m", " ", "D", "N", "A", " ", "T", "o"].map((char, index) => (
+                <span
+                  key={`line1-${index}`}
+                  className="inline-block transition-all duration-500"
+                  style={{
+                    fontFamily: letterTransitions.includes(index) 
+                      ? "inherit" 
+                      : 'var(--font-intore, sans-serif)',
+                    transform: letterTransitions.includes(index) ? "scale(1)" : "scale(1.05)",
+                  }}
+                >
+                  {char === " " ? "\u00A0" : char}
+                </span>
+              ))}
+            </div>
+            <div style={{ whiteSpace: "nowrap" }}>
+              {["T", "o", " ", "T", "h", "e", " ", "C", "l", "i", "n", "i", "c", "."].map((char, index) => {
+                const globalIndex = index + 11; // Offset for second line
+                return (
+                  <span
+                    key={`line2-${index}`}
+                    className="inline-block transition-all duration-500"
+                    style={{
+                      fontFamily: letterTransitions.includes(globalIndex) 
+                        ? "inherit" 
+                        : 'var(--font-intore, sans-serif)',
+                      transform: letterTransitions.includes(globalIndex) ? "scale(1)" : "scale(1.05)",
+                    }}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </span>
+                );
+              })}
+            </div>
           </h1>
         </div>
 
@@ -111,7 +165,7 @@ export function HeroSection() {
           style={{ top: "58%", right: "10%", left: "15%" }}
         >
           <h2 className="text-[17px] font-normal text-foreground mb-8">
-            The 4DNA Platform
+            FourDNA 
           </h2>
         </div>
 

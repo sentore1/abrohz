@@ -7,7 +7,7 @@ const router = Router();
 
 // ---------------------------------------------------------------
 // POST /api/variants/batch
-// Main endpoint — looks up many rsIDs at once
+// Main endpoint   looks up many rsIDs at once
 // Called by 4DNA's analyze-dna route
 // ---------------------------------------------------------------
 router.post('/batch', async (req: Request, res: Response) => {

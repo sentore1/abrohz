@@ -33,10 +33,10 @@ function nanoid() {
 export default function DnaChatPage() {
   const router = useRouter();
 
-  // ── Gate state — checked BEFORE chat is rendered ──────────
+  // ── Gate state   checked BEFORE chat is rendered ──────────
   const [checkState, setCheckState] = useState<CheckState>("loading");
 
-  // ── Chat state — only used once checkState === "ready" ────
+  // ── Chat state   only used once checkState === "ready" ────
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -185,7 +185,7 @@ export default function DnaChatPage() {
   }
 
   // ─────────────────────────────────────────────────────────
-  // RENDER: No results — block chat entirely
+  // RENDER: No results   block chat entirely
   // ─────────────────────────────────────────────────────────
   if (checkState === "no-results") {
     return (
@@ -229,7 +229,7 @@ export default function DnaChatPage() {
   }
 
   // ─────────────────────────────────────────────────────────
-  // RENDER: Ready — full chat UI
+  // RENDER: Ready   full chat UI
   // ─────────────────────────────────────────────────────────
   const isEmpty = messages.length === 0;
 
@@ -286,7 +286,7 @@ export default function DnaChatPage() {
               <div className="text-center">
                 <h2 className="text-base font-semibold text-zinc-900">Chat with your DNA</h2>
                 <p className="text-sm text-zinc-400 mt-1 max-w-xs">
-                  Ask anything about your genetic results — health, nutrition, fitness, and more.
+                  Ask anything about your genetic results   health, nutrition, fitness, and more.
                 </p>
               </div>
             </div>
@@ -352,7 +352,7 @@ export default function DnaChatPage() {
             </Button>
           </div>
           <p className="text-[10px] text-zinc-400 text-center mt-2">
-            For informational purposes only — not medical advice.
+            For informational purposes only   not medical advice.
           </p>
         </div>
       </div>

@@ -14,7 +14,7 @@
  *
  * When log2FC is unavailable, TPM-based z-scores are used.
  *
- * Uses pure SVG — no additional chart library needed.
+ * Uses pure SVG   no additional chart library needed.
  */
 
 import { useMemo, useState } from "react";
@@ -208,7 +208,7 @@ export default function RnaHeatmap({
               ? (hasLog2fc
                   ? `${Number(valNum) > 0 ? "+" : ""}${Number(valNum).toFixed(2)}`
                   : Number(valNum).toFixed(1))
-              : "—";
+              : " ";
 
             const padjStr = gene.padj != null
               ? (gene.padj < 0.001 ? gene.padj.toExponential(1) : gene.padj.toFixed(3))

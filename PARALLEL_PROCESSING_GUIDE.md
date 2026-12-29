@@ -173,7 +173,7 @@ net start postgresql-x64-14
 [Analyze] Progress: 125,000 / 999,311 queried (13%)
 [Analyze] Progress: 250,000 / 999,311 queried (25%)
 ...
-[Analyze] Done in 35669ms — 999,311 from DB
+[Analyze] Done in 35669ms   999,311 from DB
 ```
 
 **New (Parallel):**
@@ -185,7 +185,7 @@ net start postgresql-x64-14
 [Analyze] Progress: 300,000 / 999,311 queried (30%)
 [Analyze] Progress: 450,000 / 999,311 queried (45%)
 ...
-[Analyze] Done in 11234ms — 999,311 from DB ⚡
+[Analyze] Done in 11234ms   999,311 from DB ⚡
 ```
 
 ### **2. Upload a Test File:**

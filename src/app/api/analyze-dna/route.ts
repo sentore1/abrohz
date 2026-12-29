@@ -27,7 +27,7 @@ import { findTrialsForAllMatches } from "@/lib/clinicaltrials-client";
 
 // App Router route segment config
 export const maxDuration = 300; // 5 minutes for large files (3B variants)
-// Force Node.js runtime — Edge Runtime blocks outbound TCP to localhost
+// Force Node.js runtime   Edge Runtime blocks outbound TCP to localhost
 export const runtime = 'nodejs';
 
 // ─────────────────────────────────────────────────────────────
@@ -377,7 +377,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Create pending analysis record — LOCAL PostgreSQL ────
+    // ── Create pending analysis record   LOCAL PostgreSQL ────
     const pendingAnalysis = await createAnalysis(user.id, {
       progress: {
         phase:      "queued",
@@ -442,7 +442,7 @@ export async function GET(request: NextRequest) {
     // Read from local PostgreSQL (not Supabase)
     let analysis: any;
     if (analysisId) {
-      // Get specific analysis — use getLatestAnalysis with user filter via contabo
+      // Get specific analysis   use getLatestAnalysis with user filter via contabo
       const res = await fetch(
         `${process.env.CONTABO_API_URL || 'http://127.0.0.1:3002'}/api/analyses/${user.id}?limit=20`,
         { headers: { 'X-API-Key': process.env.CONTABO_API_KEY || '4dna-local-dev-key-2026' } }
@@ -490,9 +490,9 @@ async function runAnalysis({
   originalGeneticData: Record<string, { chromosome: string; position: number; genotype: string; original_rsid: string; isPhased?: boolean; allele1?: string; allele2?: string }>;
   validVariants:       number;
   dataLinesCount:      number;
-  vcfContent?:         string;   // raw VCF text — used for CNV/structural-variant extraction
+  vcfContent?:         string;   // raw VCF text   used for CNV/structural-variant extraction
 }): Promise<void> {
-  // Use service-role client — bypasses RLS so background writes succeed
+  // Use service-role client   bypasses RLS so background writes succeed
   // even after the user's session cookie has expired.
   const { createServiceClient } = await import("@/lib/supabase/service");
   const supabase = createServiceClient();
@@ -501,7 +501,7 @@ async function runAnalysis({
   const { updateAnalysis: updateLocalAnalysis } = await import("@/lib/analyses-client");
 
   const updateProgress = async (phase: string, pct: number, message: string) => {
-    // Update local PostgreSQL — fast, no RLS issues
+    // Update local PostgreSQL   fast, no RLS issues
     await updateLocalAnalysis(analysisId, {
       results: {
         progress: { phase, pct, message, updated_at: new Date().toISOString() },
@@ -532,7 +532,7 @@ async function runAnalysis({
     let dbCoverage = 0;
     let usedContabo = false;
 
-    // Progress callback — called periodically during the NDJSON stream
+    // Progress callback   called periodically during the NDJSON stream
     const onContaboProgress = async (found: number, total: number) => {
       const pct = Math.round(5 + (found / total) * 55); // 5% → 60%
       const msg = `Scanning database: ${found.toLocaleString()} / ${total.toLocaleString()} variants found...`;
@@ -565,7 +565,7 @@ async function runAnalysis({
       await updateProgress("ai_analysis", 75, `Categorising ${contaboResponse.stats.found_in_db.toLocaleString()} variants into health sections...`);
 
       // Convert contabo results into the 9-section format
-      // filterSections() inside keeps only significant variants — max ~4,500 total
+      // filterSections() inside keeps only significant variants   max ~4,500 total
       const sectionResults = contaboResultsToAnalysisFormat(contaboResponse.results, userGenotypes);
       combinedResults = { ...combinedResults, ...sectionResults };
 
@@ -590,7 +590,7 @@ async function runAnalysis({
       if (allRsidsForAI.length > MAX_AI_FALLBACK) {
         console.log(`[Analysis ${analysisId}] Capping AI fallback at ${MAX_AI_FALLBACK} variants (from ${allRsidsForAI.length})`);
 
-        // Pick a representative sample — prioritise rs IDs that look like real clinical variants
+        // Pick a representative sample   prioritise rs IDs that look like real clinical variants
         const sample: Record<string, any> = {};
         // First take any known clinical rsIDs present
         const knownClinical = ['rs429358','rs7412','rs1801133','rs1801131','rs4244285','rs1065852',
@@ -625,7 +625,7 @@ async function runAnalysis({
     try {
       // ── Extract PGx copy numbers from VCF structural variants ──
       // parseCnvs reads symbolic ALT alleles (<DEL>, <DUP>) and INFO/CN fields.
-      // This feeds CYP2D6 *5 (deletion) and duplication detection — the
+      // This feeds CYP2D6 *5 (deletion) and duplication detection   the
       // structural-variant gap that SNP counting alone cannot see.
       const pgxCopyNumbers: Record<string, number> = {};
       if (vcfContent) {
@@ -818,7 +818,7 @@ async function runAnalysis({
       ...combinedResults,
       ...cdssResults,
       batch_info: batchInfo,
-      // Do NOT save original_genetic_data for large files — it's 50MB+ and will blow Supabase limits
+      // Do NOT save original_genetic_data for large files   it's 50MB+ and will blow Supabase limits
       // Only save it for small files (<= 10K variants) for the genetic map feature
       ...(validVariants <= 10_000 ? { original_genetic_data: originalGeneticData } : {}),
       progress: { phase: "done", pct: 100, message: "Complete", updated_at: new Date().toISOString() },
@@ -829,7 +829,7 @@ async function runAnalysis({
       results: finalResults,
     });
 
-    console.log(`[Analysis ${analysisId}] Complete — ${validVariants} variants processed.`);
+    console.log(`[Analysis ${analysisId}] Complete   ${validVariants} variants processed.`);
 
   } catch (err: any) {
     console.error(`[Analysis ${analysisId}] Failed:`, err);
@@ -899,7 +899,7 @@ async function runAIAnalysis(
 health_insights, fitness_recommendations, nutrition_advice, drug_response, reproductive_health,
 exercise_genomics, environmental_sensitivity, longevity_aging, food_sensitivities.
 Each key maps rsID → { genotype, insight, risk_level, confidence, clinical_significance, recommendations[], related_conditions[] }.
-Return {} for sections with no relevant variants. No markdown, no explanation — pure JSON only.`,
+Return {} for sections with no relevant variants. No markdown, no explanation   pure JSON only.`,
         },
         {
           role: "user",
@@ -943,7 +943,7 @@ Return {} for sections with no relevant variants. No markdown, no explanation �
 }
 
 // ─────────────────────────────────────────────────────────────
-// File parser — auto-detects VCF vs flat file
+// File parser   auto-detects VCF vs flat file
 // ─────────────────────────────────────────────────────────────
 function parseDnaFile(fileContent: string): {
   success:             true;
@@ -1016,7 +1016,7 @@ function parseDnaFile(fileContent: string): {
   const isHeaderless = /^rs\d+$/i.test(firstCol);
 
   if (isHeaderless) {
-    // Force positional columns — ignore whatever findCol found
+    // Force positional columns   ignore whatever findCol found
     rsidIdx     = 0;
     chromIdx    = 1;
     posIdx      = 2;
@@ -1143,7 +1143,7 @@ async function callPharmCatOrFallback(
         const status = await statusRes.json() as { available: boolean };
 
         if (status.available) {
-          console.log(`[Analysis ${analysisId}] PharmCAT available — using validated caller`);
+          console.log(`[Analysis ${analysisId}] PharmCAT available   using validated caller`);
 
           const pharmRes = await fetch(`${contaboUrl}/api/pharmcat`, {
             method:  "POST",
@@ -1152,7 +1152,7 @@ async function callPharmCatOrFallback(
               "X-API-Key":    contaboKey,
             },
             body:   vcfToSend,
-            signal: AbortSignal.timeout(150_000), // 2.5 min — PharmCAT can be slow
+            signal: AbortSignal.timeout(150_000), // 2.5 min   PharmCAT can be slow
           });
 
           const pharmData = await pharmRes.json() as {
@@ -1173,18 +1173,18 @@ async function callPharmCatOrFallback(
           }
 
           if (pharmData.fallback) {
-            console.log(`[Analysis ${analysisId}] PharmCAT fallback requested — using SNP engine`);
+            console.log(`[Analysis ${analysisId}] PharmCAT fallback requested   using SNP engine`);
           } else if (!pharmData.success) {
             console.warn(`[Analysis ${analysisId}] PharmCAT error (falling back): ${pharmData.error}`);
           }
           // Fall through to SNP-counting fallback
         } else {
-          console.log(`[Analysis ${analysisId}] PharmCAT not installed — using SNP engine`);
+          console.log(`[Analysis ${analysisId}] PharmCAT not installed   using SNP engine`);
         }
       }
     } catch (err: any) {
-      // Network error, timeout, etc — always fall back gracefully
-      console.warn(`[Analysis ${analysisId}] PharmCAT unavailable (${err.message}) — using SNP engine`);
+      // Network error, timeout, etc   always fall back gracefully
+      console.warn(`[Analysis ${analysisId}] PharmCAT unavailable (${err.message})   using SNP engine`);
     }
   }
 

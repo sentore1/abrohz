@@ -36,7 +36,7 @@ When uploading the 1M variant test file (`test-files/synthetic-1000k-variants.tx
 [Analyze] Using ClickHouse + Parallel Processing
 [Parallel] Complete! Processed 1,000,000 items in 24.16s (41,391 items/sec)
 [Analyze] Found in DB: 1,000,000, Novel: 0
-[Analyze] Done in 45016ms — 1,000,000 from DB, 0 from Groq
+[Analyze] Done in 45016ms   1,000,000 from DB, 0 from Groq
 POST /api/analyze 200 31810ms
 ```
 
@@ -46,7 +46,7 @@ POST /api/analyze 200 31810ms
 ```
 [ContaboClient] Sending 1,000,000 variants (NDJSON stream)...
 [ContaboClient] Reached 100,000 result limit, stopping stream read
-[ContaboClient] Done in 35.2s — 100,000 results received
+[ContaboClient] Done in 35.2s   100,000 results received
 ```
 
 **✅ Frontend safely limits to 100K results to prevent memory overflow**

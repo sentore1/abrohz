@@ -21,7 +21,7 @@ export default function NutritionAnalysisPage() {
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we provide you with a comprehensive nutrition analysis tailored to your genetic profile. Our AI-powered platform evaluates your DNA to recommend optimal dietary choices and lifestyle adjustments for your unique needs.
+          At <span className="font-semibold text-gray-900">fourdna.com</span>, we provide you with a comprehensive nutrition analysis tailored to your genetic profile. Our AI-powered platform evaluates your DNA to recommend optimal dietary choices and lifestyle adjustments for your unique needs.
         </p>
 
         {/* Nutrition Insights Section */}

@@ -13,10 +13,10 @@ dotenv_1.default.config();
 // ---------------------------------------------------------------
 const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-// Model selection — use cheap/fast for bulk, better for high-risk
+// Model selection   use cheap/fast for bulk, better for high-risk
 const MODELS = {
-    fast: 'llama-3.1-8b-instant', // $0.05/1M tokens — bulk analysis
-    quality: 'llama-3.3-70b-versatile', // $0.59/1M tokens — high-risk variants
+    fast: 'llama-3.1-8b-instant', // $0.05/1M tokens   bulk analysis
+    quality: 'llama-3.3-70b-versatile', // $0.59/1M tokens   high-risk variants
 };
 // ---------------------------------------------------------------
 // Analyze a batch of novel variants with Groq
@@ -29,7 +29,7 @@ async function analyzeNovelVariants(variants, useQualityModel = false) {
     if (variants.length === 0)
         return [];
     const model = useQualityModel ? MODELS.quality : MODELS.fast;
-    // Compressed prompt — minimal tokens, maximum information
+    // Compressed prompt   minimal tokens, maximum information
     const variantLines = variants
         .map(v => `${v.rsid}|${v.chromosome}|${v.position}|${v.genotype}`)
         .join('\n');
@@ -68,7 +68,7 @@ Return valid JSON only, no markdown or explanations.`;
         const data = await response.json();
         const content = data.choices?.[0]?.message?.content || '{}';
         const tokensUsed = data.usage?.total_tokens || 0;
-        // Parse response — Groq returns JSON object, we need the array
+        // Parse response   Groq returns JSON object, we need the array
         let parsed;
         try {
             parsed = JSON.parse(content);
@@ -129,7 +129,7 @@ Return valid JSON only, no markdown or explanations.`;
     }
     catch (err) {
         console.error('[Groq] Analysis failed:', err.message);
-        // Return safe fallback for each variant — never crash the pipeline
+        // Return safe fallback for each variant   never crash the pipeline
         return variants.map(v => ({
             rsid: v.rsid,
             risk_level: 'unknown',

@@ -142,7 +142,7 @@
       "truthPhenotype": "normal",
       "calledPhenotype": null,
       "status": "no-call",
-      "note": "No defining rsID present in sample — engine emitted no call",
+      "note": "No defining rsID present in sample   engine emitted no call",
       "reducedConfidence": false,
       "qcFlags": null
     }

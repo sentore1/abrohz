@@ -5,7 +5,7 @@
 Your Contabo API logs show:
 ```
 [Analyze] Progress: 999,311 / 999,311 queried (100%), 999,311 found
-[Analyze] Done in 92930ms — 999,311 from DB, 0 from Groq
+[Analyze] Done in 92930ms   999,311 from DB, 0 from Groq
 ```
 
 **This means YOUR SYSTEM IS WORKING PERFECTLY! ✅**

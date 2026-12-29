@@ -34,7 +34,7 @@ async function setup() {
     const rows = await (0, postgres_1.query)(`
     SELECT COUNT(*) AS n FROM dna_analyses
   `);
-    console.log('✅ dna_analyses table ready — current rows:', rows[0].n);
+    console.log('✅ dna_analyses table ready   current rows:', rows[0].n);
     process.exit(0);
 }
 setup().catch(err => {

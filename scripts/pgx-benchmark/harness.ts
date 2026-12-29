@@ -8,7 +8,7 @@
  *
  * This harness MEASURES; it does not fabricate. Feed it real CDC GeT-RM /
  * GIAB samples + their published consensus calls and it reports whatever
- * the real concordance is — high or low.
+ * the real concordance is   high or low.
  *
  * Honest by design:
  *  - "No-call" = the gene was in the truth set but the engine produced no
@@ -145,7 +145,7 @@ export function runBenchmark(
           truthPhenotype: truthPheno,
           calledPhenotype: null,
           status: "no-call",
-          note: "No defining rsID present in sample — engine emitted no call",
+          note: "No defining rsID present in sample   engine emitted no call",
           reducedConfidence: false,
           qcFlags: null,
         });
@@ -311,7 +311,7 @@ export function formatMarkdownReport(report: BenchmarkReport): string {
   for (const r of report.rows) {
     if (r.status === "concordant") continue;
     lines.push(
-      `| ${r.sample} | ${r.gene} | ${r.truthDiplotype}${r.truthPhenotype ? ` (${r.truthPhenotype})` : ""} | ${r.calledDiplotype ?? "—"}${r.calledPhenotype ? ` (${r.calledPhenotype})` : ""} | ${r.status} | ${r.note} |`,
+      `| ${r.sample} | ${r.gene} | ${r.truthDiplotype}${r.truthPhenotype ? ` (${r.truthPhenotype})` : ""} | ${r.calledDiplotype ?? " "}${r.calledPhenotype ? ` (${r.calledPhenotype})` : ""} | ${r.status} | ${r.note} |`,
     );
   }
   lines.push("");

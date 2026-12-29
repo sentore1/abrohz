@@ -3,7 +3,7 @@
  * Connects the Next.js app to the local PostgreSQL variant database.
  *
  * When CONTABO_API_URL is not set, all functions return null and the
- * caller falls back to the original ClinVar/dbSNP behavior — nothing breaks.
+ * caller falls back to the original ClinVar/dbSNP behavior   nothing breaks.
  */
 
 const CONTABO_API_URL = process.env.CONTABO_API_URL || 'http://127.0.0.1:3002';
@@ -115,7 +115,7 @@ export async function analyzeWithContabo(
       console.error(`[ContaboClient] Unexpected content-type: ${contentType}`);
     }
 
-    // Read NDJSON stream line-by-line — never accumulate all in memory
+    // Read NDJSON stream line-by-line   never accumulate all in memory
     const results:  VariantResult[] = [];
     let   stats:    AnalyzeResponse['stats'] | null = null;
 
@@ -164,7 +164,7 @@ export async function analyzeWithContabo(
                 await onProgress(results.length, variants.length).catch(() => {});
               }
             }
-          } catch { /* malformed line — skip */ }
+          } catch { /* malformed line   skip */ }
         }
       }
       // flush remaining buffer
@@ -189,7 +189,7 @@ export async function analyzeWithContabo(
     }
     
     console.log(
-      `[ContaboClient] Done in ${(elapsed / 1000).toFixed(1)}s — ` +
+      `[ContaboClient] Done in ${(elapsed / 1000).toFixed(1)}s   ` +
       `${results.length.toLocaleString()} results received` +
       (stats ? `, ${stats.coverage_pct}% coverage` : '')
     );
@@ -226,7 +226,7 @@ export async function analyzeWithContabo(
 }
 
 /**
- * Fast batch DB-only lookup — no AI analysis.
+ * Fast batch DB-only lookup   no AI analysis.
  * Returns found variants + list of novel rsIDs.
  */
 export async function lookupVariantsBatch(
@@ -254,7 +254,7 @@ export async function lookupVariantsBatch(
 }
 
 /**
- * Health check — returns DB variant count and AI cache size.
+ * Health check   returns DB variant count and AI cache size.
  * Returns null if the service is not running.
  */
 export async function checkContaboHealth(): Promise<{
@@ -428,7 +428,7 @@ export function contaboResultsToAnalysisFormat(
     const base = {
       genotype,
       gene:                 v.gene_symbol || undefined,
-      // Normalise risk_level to lowercase — DB/Groq return mixed casing
+      // Normalise risk_level to lowercase   DB/Groq return mixed casing
       risk_level:           (v.risk_level || 'unknown').toLowerCase().replace('moderate','medium') as 'high'|'medium'|'low'|'neutral'|'unknown',
       confidence:           'high' as const,
       clinical_significance:cleanClinicalSig,
@@ -484,7 +484,7 @@ export function contaboResultsToAnalysisFormat(
       categories.add('drug');
     }
 
-    // 5. Fallback — everything goes to health if not categorized
+    // 5. Fallback   everything goes to health if not categorized
     if (categories.size === 0) {
       categories.add('health');
     }

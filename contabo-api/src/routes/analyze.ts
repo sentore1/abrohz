@@ -12,7 +12,7 @@ const router = Router();
 // ---------------------------------------------------------------
 // POST /api/analyze
 //
-// Architecture for 1M+ variants — STREAMING response:
+// Architecture for 1M+ variants   STREAMING response:
 //
 // Problem: assembling 999K result objects in memory before res.json()
 // causes a ~600MB allocation spike that crashes Node.js.
@@ -42,7 +42,7 @@ router.post('/', async (req: Request, res: Response) => {
 
   if (contentType.includes('text/plain')) {
     // Compact format: rsid\tchromosome\tposition\tgenotype (one per line)
-    // ~12MB for 999K variants vs ~70MB JSON — avoids Next.js fetch limits
+    // ~12MB for 999K variants vs ~70MB JSON   avoids Next.js fetch limits
     const raw = req.body as string;
     client_id = clientIdHeader;
     variants  = [];
@@ -266,9 +266,9 @@ router.post('/', async (req: Request, res: Response) => {
       [total, foundCount, groqCount, elapsed, client_id || null]
     ).catch(() => {});
 
-    console.log(`[Analyze] Done in ${elapsed}ms — ${foundCount.toLocaleString()} from DB, ${groqCount} from Groq`);
+    console.log(`[Analyze] Done in ${elapsed}ms   ${foundCount.toLocaleString()} from DB, ${groqCount} from Groq`);
 
-    // Final stats line — client detects this by the _stats key
+    // Final stats line   client detects this by the _stats key
     res.write(JSON.stringify({
       _stats: {
         total_variants:   total,

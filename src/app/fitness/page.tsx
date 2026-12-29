@@ -22,7 +22,7 @@ export default function FitnessNutritionAncestryPage() {
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
           Discover how your DNA influences your fitness, nutrition, and ancestral roots. At{" "}
-          <span className="font-semibold text-gray-900">4-DNA.com</span>, we provide you with personalized insights that empower you to take control of your health and well-being.
+          <span className="font-semibold text-gray-900">fourdna.com</span>, we provide you with personalized insights that empower you to take control of your health and well-being.
         </p>
 
         {/* Fitness Profile Section */}

@@ -3,7 +3,7 @@
  * ==========================================================================
  * Converts the raw PharmCAT JSON output into the GenotypeCall[] format
  * that the existing cpic-engine already reads. This is the bridge between
- * PharmCAT and the rest of the 4DNA PGx pipeline — nothing downstream needs
+ * PharmCAT and the rest of the 4DNA PGx pipeline   nothing downstream needs
  * to know PharmCAT was involved.
  *
  * PharmCAT produces two distinct JSON files depending on flags used:
@@ -13,13 +13,13 @@
  *     { results: [ { gene, diplotypes: [ { name, allele1, allele2 } ] } ] }
  *   This is the most reliable source for diplotype strings.
  *
- *   report.json (Reporter output — requires -reporterJson flag)
+ *   report.json (Reporter output   requires -reporterJson flag)
  *   Structure:
  *     { genes: { CYP2D6: { ... }, CYP2C19: { ... }, ... } }
  *     Each gene entry has: { diplotypes, phenotypes, activityScore }
  *
  * This parser handles both shapes. It tries the reporter format first
- * (richer data — includes phenotype + activity score), then falls back
+ * (richer data   includes phenotype + activity score), then falls back
  * to the matcher format.
  *
  * The GenotypeCall interface lives in the Next.js project
@@ -29,7 +29,7 @@
  */
 
 // ─────────────────────────────────────────────────────────────
-// GenotypeCall — mirrors src/lib/cdss/cpic-engine.ts
+// GenotypeCall   mirrors src/lib/cdss/cpic-engine.ts
 // (reproduced here to avoid cross-project imports)
 // ─────────────────────────────────────────────────────────────
 
@@ -239,7 +239,7 @@ function parseResultsArray(results: any[], source: 'reporter' | 'matcher'): Phar
  *
  * Tries the reporter format first (richer), then the matcher format.
  * CYP2D6 always gets a reduced-confidence flag because Phase 1 does
- * not include Cyrius (BAM-based CNV calling) — structural variants
+ * not include Cyrius (BAM-based CNV calling)   structural variants
  * (*5 deletion, duplications) are not assessed from VCF SNPs alone.
  */
 export function parsePharmCatReport(rawReport: any): GenotypeCall[] {
@@ -258,7 +258,7 @@ export function parsePharmCatReport(rawReport: any): GenotypeCall[] {
   }
 
   return geneResults.map((r): GenotypeCall => {
-    // CYP2D6 is still reduced-confidence in Phase 1 — Cyrius (BAM-based
+    // CYP2D6 is still reduced-confidence in Phase 1   Cyrius (BAM-based
     // CNV) is not run, so *5 deletions and duplications are not detected.
     const isCyp2d6 = r.gene === 'CYP2D6';
     const qcFlags  = isCyp2d6 ? ['structural_variants_not_assessed'] : undefined;
@@ -276,7 +276,7 @@ export function parsePharmCatReport(rawReport: any): GenotypeCall[] {
 }
 
 /**
- * Quick sanity check — returns true if the raw object looks like
+ * Quick sanity check   returns true if the raw object looks like
  * something PharmCAT would produce (has at least one of the known keys).
  */
 export function isPharmCatReport(raw: any): boolean {

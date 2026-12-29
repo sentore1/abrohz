@@ -175,7 +175,7 @@ export function SectionCards() {
           <div className="text-xs font-semibold text-purple-900">
             {rnaStats.analysisStatus === "completed"
               ? rnaStats.totalGenes.toLocaleString()
-              : "—"}
+              : " "}
           </div>
         </div>
       </div>
@@ -187,7 +187,7 @@ export function SectionCards() {
           <div className="text-xs font-semibold text-purple-900">
             {rnaStats.analysisStatus === "completed"
               ? `${rnaStats.upregulated} / ${rnaStats.downregulated}`
-              : "—"}
+              : " "}
           </div>
         </div>
       </div>

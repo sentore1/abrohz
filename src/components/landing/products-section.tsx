@@ -693,10 +693,10 @@ function ProductCard({ product, index }: { product: typeof products[0]; index: n
   return (
     <div
       ref={cardRef}
-      className={`group flex flex-col h-full border border-foreground/10 transition-all duration-700 hover:border-foreground/25 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+      className={`group flex flex-col h-full border border-gray-300 transition-all duration-700 hover:border-gray-400 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
       style={{ transitionDelay: `${index * 100}ms` }}
     >
-      <div className="relative h-52 flex-shrink-0 bg-foreground/[0.03] border-b border-foreground/10 overflow-hidden">
+      <div className="relative h-52 flex-shrink-0 bg-foreground/[0.03] border-b border-gray-300 overflow-hidden">
         <ProductVisual type={product.visual} />
       </div>
       <div className="flex flex-col flex-1 p-6 gap-4">
@@ -728,7 +728,7 @@ export function ProductsSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative py-24 lg:py-32 border-b border-foreground/10">
+    <section ref={sectionRef} className="relative py-24 lg:py-32">
       <div className="w-full px-3 lg:px-4">
         <div className="mb-16 lg:mb-20 grid lg:grid-cols-2 gap-12 items-start">
           <h2 className={`text-4xl lg:text-6xl font-display tracking-tight transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>

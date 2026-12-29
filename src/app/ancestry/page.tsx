@@ -23,7 +23,7 @@ export default function AncestryPage() {
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we help you explore your ancestry and uncover the story of your genetic lineage. Discover the regions and countries your ancestors came from, trace family migrations, and learn more about your heritage with our cutting-edge DNA analysis tools.
+          At <span className="font-semibold text-gray-900">fourdna.com</span>, we help you explore your ancestry and uncover the story of your genetic lineage. Discover the regions and countries your ancestors came from, trace family migrations, and learn more about your heritage with our cutting-edge DNA analysis tools.
         </p>
 
         {/* Ancestry Features Section */}

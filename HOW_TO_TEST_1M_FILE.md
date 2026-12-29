@@ -79,7 +79,7 @@ Check the terminal where Next.js is running (Terminal 22) and look for:
 ```
 [ContaboClient] Sending 1,000,000 variants...
 [ContaboClient] Reached 100K limit, stopping stream read
-[ContaboClient] Done in X.Xs — 100,000 results received
+[ContaboClient] Done in X.Xs   100,000 results received
 ```
 
 **If you see these logs:** The fix is working, but results aren't displaying

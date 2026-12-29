@@ -7,7 +7,7 @@ exports.checkConnection = exports.getClient = exports.query = void 0;
 const pg_1 = require("pg");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
-// Connection pool — shared across all requests
+// Connection pool   shared across all requests
 const pool = new pg_1.Pool({
     host: process.env.PG_HOST || 'localhost',
     port: parseInt(process.env.PG_PORT || '5432'),

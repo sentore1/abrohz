@@ -1,6 +1,6 @@
 /**
  * FASTQ Parser
- * Parses raw sequencer output (FASTQ format) — Illumina, Oxford Nanopore, PacBio.
+ * Parses raw sequencer output (FASTQ format)   Illumina, Oxford Nanopore, PacBio.
  * Calculates QC metrics, quality scores, and validates file structure.
  *
  * FASTQ format (4 lines per read):
@@ -79,7 +79,7 @@ function gcContent(seq: string): number {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Header parser — Illumina format
+// Header parser   Illumina format
 // ─────────────────────────────────────────────────────────────
 
 interface IlluminaHeader {
@@ -156,7 +156,7 @@ export interface FastqValidationResult {
 }
 
 /**
- * Validate a FASTQ file content — checks structure, sequence validity,
+ * Validate a FASTQ file content   checks structure, sequence validity,
  * quality encoding, and computes QC metrics.
  * @param content Raw FASTQ file content
  * @param maxReads Maximum reads to parse (default 100000 for QC check)
@@ -210,7 +210,7 @@ export function validateFastq(content: string, maxReads = 100000): FastqValidati
       continue;
     }
 
-    // Valid read — accumulate QC
+    // Valid read   accumulate QC
     validReads++;
     totalBases += line2.length;
     const avgQ = avgPhred(line4);

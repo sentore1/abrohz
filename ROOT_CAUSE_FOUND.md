@@ -5,7 +5,7 @@
 Looking at your logs:
 
 ```
-[Analyze] Done in 32554ms — 1,000,000 from DB, 0 from Groq
+[Analyze] Done in 32554ms   1,000,000 from DB, 0 from Groq
 POST /api/analyze 200 25243.878 ms - -
 ```
 

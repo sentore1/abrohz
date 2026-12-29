@@ -105,7 +105,7 @@ async function oncokbFetch(url: string, timeoutMs = 10000): Promise<Response> {
 
 /**
  * Annotate a mutation by gene + protein change.
- * Most powerful query — returns all therapy levels, FDA approvals, trials.
+ * Most powerful query   returns all therapy levels, FDA approvals, trials.
  *
  * @param hugoSymbol  HGNC gene symbol e.g. "BRAF"
  * @param alteration  Protein change e.g. "V600E" or rsID-based e.g. "rs113488022"

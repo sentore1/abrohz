@@ -23,4 +23,4 @@ Samples: 6 · Comparisons: 6
 |--------|------|-------|--------|--------|------|
 | SYN-003 | CYP2D6 | *1/*5 (intermediate) | *1/*1 (normal) | discordant | Called *1/*1, truth *1/*5 |
 | SYN-004 | TPMT | *1/*3A (intermediate) | *3A/*3C (poor) | discordant | Called *3A/*3C, truth *1/*3A |
-| SYN-006 | DPYD | *1/*1 (normal) | — | no-call | No defining rsID present in sample — engine emitted no call |
+| SYN-006 | DPYD | *1/*1 (normal) |   | no-call | No defining rsID present in sample   engine emitted no call |

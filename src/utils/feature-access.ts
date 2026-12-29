@@ -101,7 +101,7 @@ export const FEATURE_ACCESS = {
 export type PlanName = keyof typeof FEATURE_ACCESS;
 export type FeatureName = typeof FEATURE_ACCESS[PlanName][number];
 
-/** Email of the superadmin — gets full access regardless of subscription */
+/** Email of the superadmin   gets full access regardless of subscription */
 export const SUPERADMIN_EMAIL = "abdousentore@gmail.com";
 
 /**

@@ -2,7 +2,7 @@
  * Variant Calling Pipeline Orchestrator
  * Coordinates FASTQ → BAM → VCF processing via external bioinformatics tools.
  *
- * This is NOT a reimplementation of GATK/BWA — those are complex C/Java
+ * This is NOT a reimplementation of GATK/BWA   those are complex C/Java
  * tools that require specific system dependencies. Instead, this orchestrator:
  *   1. Validates input FASTQ files
  *   2. Generates pipeline configuration (JSON) for external tools
@@ -91,7 +91,7 @@ export interface PipelineMetrics {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Pipeline factory — create config from FASTQ input
+// Pipeline factory   create config from FASTQ input
 // ─────────────────────────────────────────────────────────────
 
 /**
@@ -127,7 +127,7 @@ export function createPipelineConfig(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Pipeline execution commands — generates tool command strings
+// Pipeline execution commands   generates tool command strings
 // ─────────────────────────────────────────────────────────────
 
 /**

@@ -5,42 +5,45 @@ import { Copy, Check } from "lucide-react";
 
 const codeExamples = [
   {
-    label: "Install",
-    code: `npm install @4dna/sdk
+    label: "Sequence",
+    code: `> Analyzing genomic sequence...
+ATCG TAGA CCGT ATCG GCTA TTAG CCGA ATCG TAGA CCGT GCTA ATCG TTAG
+TAGC ATCT GGCA TAGC CGAT AATC GGCT TAGC ATCT GGCA CGAT TAGC AATC
+GCTA ATCG TTAG CCGT ATCG TAGA GGCA TTCG ATCG CCGT GCTA TAGA ATCG
+CGAT TAGC AATC GGCA TAGC ATCT CCGT AAGC TAGC GGCA CGAT ATCT TAGC
 
-# or
-yarn add @4dna/sdk
-pnpm add @4dna/sdk`,
+✓ 3.2 billion base pairs
+✓ 23 chromosome pairs verified`,
   },
   {
-    label: "Upload",
-    code: `import { DNA } from '@4dna/sdk'
+    label: "Variants",
+    code: `> Scanning for genetic variants
 
-const dna = new DNA({
-  apiKey: process.env.DNA_API_KEY
-})
+Gene: BRCA1 (Chromosome 17)
+Position: 43,044,295
+Reference: G → Variant: A
 
-// Upload your DNA file
-await dna.upload('./my-dna.txt')`,
+Status: Pathogenic variant detected
+Confidence: 99.7%`,
   },
   {
-    label: "Analyze",
-    code: `const results = await dna.analyze({
-  categories: ['health', 'fitness'],
-  depth: 'comprehensive',
-  privacy: 'strict',
-})
+    label: "Insights",
+    code: `> Generating health insights
 
-console.log('Insights:', results.insights)
-console.log('Variants:', results.variantCount)`,
+■■■■■■■■■■ Cardiovascular: Low Risk
+■■■■■■■□□□ Diabetes: Moderate  
+■■■■■■■■■■ Athletic: High Response
+■■■□□□□□□□ Caffeine: Slow Metabolizer
+
+✓ 847 actionable insights found`,
   },
 ];
 
 const features = [
-  { title: "TypeScript native",  description: "Full type safety with auto-generated types." },
-  { title: "Zero config",        description: "Sensible defaults that just work." },
-  { title: "Privacy-first",      description: "Your data never leaves your environment." },
-  { title: "12KB gzipped",       description: "Lightweight with zero dependencies." },
+  { title: "DNA-First Design",     description: "Built specifically for genomic data processing." },
+  { title: "Helix Architecture",   description: "Double-strand redundancy ensures reliability." },
+  { title: "Gene-Level Privacy",   description: "Every nucleotide encrypted and protected." },
+  { title: "Molecular Efficiency", description: "Optimized like your genome no waste." },
 ];
 
 const codeAnimationStyles = `
@@ -110,8 +113,8 @@ export function DevelopersSection() {
           </div>
 
           <div className={`lg:sticky lg:top-32 transition-all duration-700 delay-200 ${isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"}`}>
-            <div className="border border-foreground/10">
-              <div className="flex items-center border-b border-foreground/10">
+            <div className="border border-gray-300">
+              <div className="flex items-center border-b border-gray-300">
                 {codeExamples.map((example, idx) => (
                   <button key={example.label} type="button" onClick={() => setActiveTab(idx)}
                     className={`px-6 py-4 text-sm font-mono transition-colors relative ${activeTab === idx ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
@@ -144,7 +147,7 @@ export function DevelopersSection() {
             <div className="mt-6 flex items-center gap-6 text-sm">
               <a href="/help" className="text-foreground hover:underline underline-offset-4">Read the docs</a>
               <span className="text-foreground/20">|</span>
-              <a href="/dashboard" className="text-muted-foreground hover:text-foreground">Start for free</a>
+              <a href="/dashboard" className="text-muted-foreground hover:text-foreground underline underline-offset-4">Start for free</a>
             </div>
           </div>
         </div>

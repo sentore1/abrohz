@@ -24,7 +24,7 @@ const features = [
   {
     number: "04",
     title: "Enterprise Security",
-    description: "Bank-grade encryption, SOC 2 compliance, and granular access controls. Your genetic data stays yours — always.",
+    description: "Bank-grade encryption, SOC 2 compliance, and granular access controls. Your genetic data stays yours   always.",
     visual: "security",
   },
 ];
@@ -1116,7 +1116,7 @@ function AIVisual() {
 
             {/* ============================================================ */}
 
-            {/* Card [0,0] Top-North (336, 168) — Base Pair: A-T */}
+            {/* Card [0,0] Top-North (336, 168)   Base Pair: A-T */}
 
             <path d="M336 166L367.18 184L336 202L304.82 184L336 166M336 150L367.18 168L336 186L304.82 168L336 150M336 166L336 150M367.18 184L367.18 168M336 202L336 186M304.82 184L304.82 168" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1130,7 +1130,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [0,1] (391.43, 182) — Base Pair: G-C */}
+            {/* Card [0,1] (391.43, 182)   Base Pair: G-C */}
 
             <path d="M391.43 198L422.6 216L391.43 234L360.25 216L391.43 198M391.43 164L422.6 182L391.43 200L360.25 182L391.43 164M391.43 198L391.43 164M422.6 216L422.6 182M391.43 234L391.43 200M360.25 216L360.25 182" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1144,7 +1144,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [0,2] (446.85, 236) — Base Pair: C-G */}
+            {/* Card [0,2] (446.85, 236)   Base Pair: C-G */}
 
             <path d="M446.85 230L478.03 248L446.85 266L415.67 248L446.85 230M446.85 218L478.03 236L446.85 254L415.67 236L446.85 218M446.85 230L446.85 218M478.03 248L478.03 236M446.85 266L446.85 254M415.67 248L415.67 236" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1158,7 +1158,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [0,3] Far-East (502.28, 236) — Base Pair: T-A */}
+            {/* Card [0,3] Far-East (502.28, 236)   Base Pair: T-A */}
 
             <path d="M502.28 262L533.45 280L502.28 298L471.1 280L502.28 262M502.28 218L533.45 236L502.28 254L471.1 236L502.28 218M502.28 262L502.28 218M533.45 280L533.45 236M502.28 298L502.28 254M471.1 280L471.1 236" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1172,7 +1172,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [1,0] (280.57, 188) — Base Pair: C-G */}
+            {/* Card [1,0] (280.57, 188)   Base Pair: C-G */}
 
             <path d="M280.57 198L311.75 216L280.57 234L249.4 216L280.57 198M280.57 170L311.75 188L280.57 206L249.4 188L280.57 170M280.57 198L280.57 170M311.75 216L311.75 188M280.57 234L280.57 206M249.4 216L249.4 188" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1186,7 +1186,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [1,1] (336, 234) — Base Pair: U-A */}
+            {/* Card [1,1] (336, 234)   Base Pair: U-A */}
 
             <path d="M336 230L367.18 248L336 266L304.82 248L336 230M336 216L367.18 234L336 252L304.82 234L336 216M336 230L336 216M367.18 248L367.18 234M336 266L336 252M304.82 248L304.82 234" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1200,7 +1200,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [1,2] ACTIVE CYP2D6 VARIANT LOCUS CARD (391.43, 230) — Highlighted Base Pair: U-A */}
+            {/* Card [1,2] ACTIVE CYP2D6 VARIANT LOCUS CARD (391.43, 230)   Highlighted Base Pair: U-A */}
 
             <path d="M391.43 262L422.6 280L391.43 298L360.25 280L391.43 262M391.43 212L422.6 230L391.43 248L360.25 230L391.43 212M391.43 262L391.43 212M422.6 280L422.6 230M391.43 298L391.43 248M360.25 280L360.25 230" fill="none" stroke="var(--illos-alert,var(--_alert))" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1214,7 +1214,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [1,3] (446.85, 294) — Base Pair: A-T */}
+            {/* Card [1,3] (446.85, 294)   Base Pair: A-T */}
 
             <path d="M446.85 294L478.03 312L446.85 330L415.67 312L446.85 294M446.85 276L478.03 294L446.85 312L415.67 294L446.85 276M446.85 294L446.85 276M478.03 312L478.03 294M446.85 330L446.85 312M415.67 312L415.67 294" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1228,7 +1228,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [2,0] (225.15, 238) — Base Pair: G-C */}
+            {/* Card [2,0] (225.15, 238)   Base Pair: G-C */}
 
             <path d="M225.15 230L256.33 248L225.15 266L193.97 248L225.15 230M225.15 220L256.33 238L225.15 256L193.97 238L225.15 220M225.15 230L225.15 220M256.33 248L256.33 238M225.15 266L225.15 256M193.97 248L193.97 238" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1242,7 +1242,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [2,1] (280.57, 240) — Base Pair: A-T */}
+            {/* Card [2,1] (280.57, 240)   Base Pair: A-T */}
 
             <path d="M280.57 262L311.75 280L280.57 298L249.4 280L280.57 262M280.57 222L311.75 240L280.57 258L249.4 240L280.57 222M280.57 262L280.57 222M311.75 280L311.75 240M280.57 298L280.57 258M249.4 280L249.4 240" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1256,7 +1256,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [2,2] (336, 290) — Base Pair: T-A */}
+            {/* Card [2,2] (336, 290)   Base Pair: T-A */}
 
             <path d="M336 294L367.18 312L336 330L304.82 312L336 294M336 272L367.18 290L336 308L304.82 290L336 272M336 294L336 272M367.18 312L367.18 290M336 330L336 308M304.82 312L304.82 290" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1270,7 +1270,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [2,3] (391.43, 332) — Base Pair: C-G */}
+            {/* Card [2,3] (391.43, 332)   Base Pair: C-G */}
 
             <path d="M391.43 326L422.6 344L391.43 362L360.25 344L391.43 326M391.43 314L422.6 332L391.43 350L360.25 332L391.43 314M391.43 326L391.43 314M422.6 344L422.6 332M391.43 362L391.43 350M360.25 344L360.25 332" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1284,7 +1284,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [3,0] Far-West (169.72, 238) — Base Pair: T-A */}
+            {/* Card [3,0] Far-West (169.72, 238)   Base Pair: T-A */}
 
             <path d="M169.72 262L200.9 280L169.72 298L138.55 280L169.72 262M169.72 220L200.9 238L169.72 256L138.55 238L169.72 220M169.72 262L169.72 220M200.9 280L200.9 238M169.72 298L169.72 256M138.55 280L138.55 238" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1298,7 +1298,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [3,1] (225.15, 294) — Base Pair: U-A */}
+            {/* Card [3,1] (225.15, 294)   Base Pair: U-A */}
 
             <path d="M225.15 294L256.33 312L225.15 330L193.97 312L225.15 294M225.15 276L256.33 294L225.15 312L193.97 294L225.15 276M225.15 294L225.15 276M256.33 312L256.33 294M225.15 330L225.15 312M193.97 312L193.97 294" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1312,7 +1312,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [3,2] (280.57, 314) — Base Pair: G-C */}
+            {/* Card [3,2] (280.57, 314)   Base Pair: G-C */}
 
             <path d="M280.57 326L311.75 344L280.57 362L249.4 344L280.57 326M280.57 296L311.75 314L280.57 332L249.4 314L280.57 296M280.57 326L280.57 296M311.75 344L311.75 314M280.57 362L280.57 332M249.4 344L249.4 314" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -1326,7 +1326,7 @@ function AIVisual() {
 
             </g>
 
-            {/* Card [3,3] Bottom-South (336, 352) — Base Pair: A-T */}
+            {/* Card [3,3] Bottom-South (336, 352)   Base Pair: A-T */}
 
             <path d="M336 358L367.18 376L336 394L304.82 376L336 358M336 334L367.18 352L336 370L304.82 352L336 334M336 358L336 334M367.18 376L367.18 352M336 394L336 370M304.82 376L304.82 352" fill="none" stroke="var(--illos-accent,var(--_accent))" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"></path>
 
@@ -2458,6 +2458,7 @@ function AnimatedVisual({ type }: { type: string }) {
 
 function FeatureCard({ feature, index }: { feature: typeof features[0]; index: number }) {
   const [isVisible, setIsVisible] = useState(false);
+  const [letterTransitions, setLetterTransitions] = useState<number[]>([]);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -2469,14 +2470,51 @@ function FeatureCard({ feature, index }: { feature: typeof features[0]; index: n
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!isVisible) return;
+    
+    // Start letter transitions after card becomes visible
+    const startDelay = 500; // Wait 500ms after card is visible
+    const letterDelay = 40; // Delay between each letter transition
+    const totalChars = feature.title.length;
+    
+    const transitions: number[] = [];
+    for (let i = 0; i < totalChars; i++) {
+      const timer = setTimeout(() => {
+        setLetterTransitions(prev => [...prev, i]);
+      }, startDelay + i * letterDelay);
+      transitions.push(timer as unknown as number);
+    }
+
+    return () => {
+      transitions.forEach(timer => clearTimeout(timer));
+    };
+  }, [isVisible, feature.title]);
+
   return (
     <div ref={cardRef}
       className={`group transition-all duration-700 ${isVisible?"opacity-100 translate-y-0":"opacity-0 translate-y-12"}`}
       style={{ transitionDelay:`${index*100}ms` }}>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 py-12 lg:py-20 border-b items-center" style={{ borderColor: 'rgba(0, 0, 0, 0.2)' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 py-12 lg:py-20 border-b items-center" style={{ borderColor: 'rgba(0, 0, 0, 0.1)' }}>
         <div>
           <span className="text-xs font-mono text-muted-foreground mb-4 block">{feature.number}</span>
-          <h3 className="text-3xl lg:text-4xl font-display mb-4 group-hover:translate-x-1 transition-transform duration-500">{feature.title}</h3>
+          <h3 className="text-3xl lg:text-4xl mb-4 transition-transform duration-500">
+            {feature.title.split("").map((char, charIndex) => (
+              <span
+                key={charIndex}
+                className="inline-block transition-all duration-500"
+                style={{
+                  fontFamily: letterTransitions.includes(charIndex) 
+                    ? "inherit" 
+                    : 'var(--font-intore, sans-serif)',
+                  fontWeight: letterTransitions.includes(charIndex) ? 400 : 700,
+                  transform: letterTransitions.includes(charIndex) ? "scale(1)" : "scale(1.03)",
+                }}
+              >
+                {char === " " ? "\u00A0" : char}
+              </span>
+            ))}
+          </h3>
           <p className="text-base text-muted-foreground leading-relaxed max-w-sm">{feature.description}</p>
         </div>
         <div className="w-full aspect-[4/3] lg:aspect-auto lg:h-64">

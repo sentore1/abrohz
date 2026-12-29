@@ -8,7 +8,7 @@
  * ClinVar/dbSNP verification block with a call to this client.
  *
  * When CONTABO_API_URL is not set, falls back to the original
- * ClinVar/dbSNP API behavior — so nothing breaks locally.
+ * ClinVar/dbSNP API behavior   so nothing breaks locally.
  */
 export interface VariantLookupInput {
     rsid: string;
@@ -50,7 +50,7 @@ export interface AnalyzeResponse {
  */
 export declare function analyzeWithContabo(variants: VariantLookupInput[], clientId?: string): Promise<AnalyzeResponse | null>;
 /**
- * Quick batch lookup — just checks the DB, no AI analysis
+ * Quick batch lookup   just checks the DB, no AI analysis
  * Useful for fast pre-screening
  */
 export declare function lookupVariantsBatch(rsids: string[]): Promise<{

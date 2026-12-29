@@ -62,14 +62,14 @@ const HAPLOTYPE_RSID_MAP: HaplotypeRsidMapping[] = [
   // CYP2D6
   { gene: 'CYP2D6', haplotype: '*4',  rsids: ['rs3892097'],             notes: 'Most common no-function allele; Europeans ~20%' },
   { gene: 'CYP2D6', haplotype: '*3',  rsids: ['rs35742686'],            notes: 'No-function frameshift' },
-  { gene: 'CYP2D6', haplotype: '*5',  rsids: [],                        notes: 'Whole-gene deletion — CNV only, no defining SNP' },
+  { gene: 'CYP2D6', haplotype: '*5',  rsids: [],                        notes: 'Whole-gene deletion   CNV only, no defining SNP' },
   { gene: 'CYP2D6', haplotype: '*6',  rsids: ['rs5030655'],             notes: 'No-function frameshift' },
   { gene: 'CYP2D6', haplotype: '*7',  rsids: ['rs5030855'],             notes: 'No-function missense' },
   { gene: 'CYP2D6', haplotype: '*10', rsids: ['rs1065852'],             notes: 'Decreased-function; Asians ~50%' },
   { gene: 'CYP2D6', haplotype: '*17', rsids: ['rs28371706'],            notes: 'Decreased-function; Africans ~20%' },
   { gene: 'CYP2D6', haplotype: '*41', rsids: ['rs28371725'],            notes: 'Decreased-function; global ~8-12%' },
   { gene: 'CYP2D6', haplotype: '*2',  rsids: ['rs16947', 'rs1135840'], notes: 'Normal/increased depending on copy number' },
-  { gene: 'CYP2D6', haplotype: '*1',  rsids: [],                        notes: 'Reference — no defining variant' },
+  { gene: 'CYP2D6', haplotype: '*1',  rsids: [],                        notes: 'Reference   no defining variant' },
   // CYP2C19
   { gene: 'CYP2C19', haplotype: '*2',  rsids: ['rs4244285'],  notes: 'Most common no-function; Europeans & Asians ~15%' },
   { gene: 'CYP2C19', haplotype: '*3',  rsids: ['rs4986894'],  notes: 'No-function; Asians ~5%' },
@@ -87,7 +87,7 @@ const HAPLOTYPE_RSID_MAP: HaplotypeRsidMapping[] = [
   { gene: 'CYP3A5', haplotype: '*3', rsids: ['rs776746'],   notes: 'No-function; Europeans ~93% non-expressors' },
   { gene: 'CYP3A5', haplotype: '*6', rsids: ['rs10264272'], notes: 'No-function; Africans' },
   { gene: 'CYP3A5', haplotype: '*7', rsids: ['rs41303343'], notes: 'No-function' },
-  { gene: 'CYP3A5', haplotype: '*1', rsids: [],             notes: 'Reference — expressor' },
+  { gene: 'CYP3A5', haplotype: '*1', rsids: [],             notes: 'Reference   expressor' },
   // DPYD
   { gene: 'DPYD', haplotype: '*2A', rsids: ['rs3918290'],  notes: 'No-function; most common; Europeans ~1%' },
   { gene: 'DPYD', haplotype: '*13', rsids: ['rs55886062'], notes: 'No-function' },
@@ -119,7 +119,7 @@ const HAPLOTYPE_RSID_MAP: HaplotypeRsidMapping[] = [
   { gene: 'NAT2', haplotype: '*5', rsids: ['rs1801280'], notes: 'Slow acetylator' },
   { gene: 'NAT2', haplotype: '*6', rsids: ['rs1799930'], notes: 'Slow acetylator' },
   { gene: 'NAT2', haplotype: '*7', rsids: ['rs1799931'], notes: 'Slow acetylator' },
-  { gene: 'NAT2', haplotype: '*4', rsids: [],            notes: 'Reference — fast acetylator' },
+  { gene: 'NAT2', haplotype: '*4', rsids: [],            notes: 'Reference   fast acetylator' },
   // VKORC1
   { gene: 'VKORC1', haplotype: 'A_haplotype', rsids: ['rs9923231'], notes: 'Warfarin-sensitive; Europeans ~37%' },
   { gene: 'VKORC1', haplotype: 'B_haplotype', rsids: [],            notes: 'Warfarin-resistant reference haplotype' },
@@ -293,7 +293,7 @@ async function loadVarFaAnn(client: PoolClient, filePath: string): Promise<{ tot
     if (!gene || !drug || !variantRaw) { skipped++; continue; }
 
     // A single row can list multiple comma-separated variants/haplotypes.
-    // Explode them into individual rows — one insert per haplotype/rsid.
+    // Explode them into individual rows   one insert per haplotype/rsid.
     const variants = variantRaw.split(',').map((v) => v.trim()).filter(Boolean);
 
     for (const variant of variants) {
@@ -384,8 +384,8 @@ async function loadPharmGKBHaplotypes(): Promise<void> {
         `${stats.haplotypes} haplotype rows, ${stats.rsids} rsID rows, ${rsidMapCount} rsid-map entries`,
       ],
     ).catch(() => {
-      // pgx_meta may not exist if load-cpic hasn't been run yet — non-fatal
-      console.warn('[PharmGKB Haplotypes] pgx_meta table not found — run load:cpic first to create it.');
+      // pgx_meta may not exist if load-cpic hasn't been run yet   non-fatal
+      console.warn('[PharmGKB Haplotypes] pgx_meta table not found   run load:cpic first to create it.');
     });
 
     const elapsed = Math.round((Date.now() - start) / 1000);

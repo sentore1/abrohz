@@ -8,7 +8,7 @@
  * ClinVar/dbSNP verification block with a call to this client.
  *
  * When CONTABO_API_URL is not set, falls back to the original
- * ClinVar/dbSNP API behavior — so nothing breaks locally.
+ * ClinVar/dbSNP API behavior   so nothing breaks locally.
  */
 
 const CONTABO_API_URL = process.env.CONTABO_API_URL || '';
@@ -61,7 +61,7 @@ export async function analyzeWithContabo(
 ): Promise<AnalyzeResponse | null> {
   // If Contabo API is not configured, return null → use existing ClinVar/dbSNP flow
   if (!CONTABO_API_URL) {
-    console.log('[ContaboClient] CONTABO_API_URL not set — using fallback analysis');
+    console.log('[ContaboClient] CONTABO_API_URL not set   using fallback analysis');
     return null;
   }
 
@@ -91,7 +91,7 @@ export async function analyzeWithContabo(
     const data = await response.json() as AnalyzeResponse;
 
     console.log(
-      `[ContaboClient] Done in ${Date.now() - start}ms — ` +
+      `[ContaboClient] Done in ${Date.now() - start}ms   ` +
       `${data.stats.found_in_db} from DB (${data.stats.coverage_pct}% coverage), ` +
       `${data.stats.analyzed_by_groq} from Groq AI`
     );
@@ -105,7 +105,7 @@ export async function analyzeWithContabo(
 }
 
 /**
- * Quick batch lookup — just checks the DB, no AI analysis
+ * Quick batch lookup   just checks the DB, no AI analysis
  * Useful for fast pre-screening
  */
 export async function lookupVariantsBatch(rsids: string[]): Promise<{

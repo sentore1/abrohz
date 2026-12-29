@@ -10,10 +10,10 @@ dotenv.config();
 const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-// Model selection — use cheap/fast for bulk, better for high-risk
+// Model selection   use cheap/fast for bulk, better for high-risk
 const MODELS = {
-  fast:    'openai/gpt-oss-20b',   // fast + cheap — bulk analysis
-  quality: 'openai/gpt-oss-120b',  // best quality — high-risk variants
+  fast:    'openai/gpt-oss-20b',   // fast + cheap   bulk analysis
+  quality: 'openai/gpt-oss-120b',  // best quality   high-risk variants
 };
 
 export interface NovelVariantInput {
@@ -55,7 +55,7 @@ export async function analyzeNovelVariants(
 
   const model = useQualityModel ? MODELS.quality : MODELS.fast;
 
-  // Compressed prompt — minimal tokens, maximum information
+  // Compressed prompt   minimal tokens, maximum information
   const variantLines = variants
     .map(v => `${v.rsid}|${v.chromosome}|${v.position}|${v.genotype}`)
     .join('\n');
@@ -99,7 +99,7 @@ Return valid JSON only, no markdown or explanations.`;
     const content     = data.choices?.[0]?.message?.content || '{}';
     const tokensUsed  = data.usage?.total_tokens || 0;
 
-    // Parse response — Groq returns JSON object, we need the array
+    // Parse response   Groq returns JSON object, we need the array
     let parsed: any;
     try {
       parsed = JSON.parse(content);
@@ -171,7 +171,7 @@ Return valid JSON only, no markdown or explanations.`;
 
   } catch (err: any) {
     console.error('[Groq] Analysis failed:', err.message);
-    // Return safe fallback for each variant — never crash the pipeline
+    // Return safe fallback for each variant   never crash the pipeline
     return variants.map(v => ({
       rsid:                  v.rsid,
       risk_level:            'unknown' as const,

@@ -7,7 +7,7 @@
  * No API key required. Free for commercial and non-commercial use.
  * Data updates when CPIC publishes new guidelines.
  *
- * Cache TTL: 7 days (CPIC guidelines update slowly — quarterly at most)
+ * Cache TTL: 7 days (CPIC guidelines update slowly   quarterly at most)
  */
 
 // ─────────────────────────────────────────────────────────────
@@ -172,7 +172,7 @@ export async function fetchCpicData(): Promise<CpicApiData> {
 
 /**
  * Map CPIC phenotype strings to our internal MetabolizerType.
- * CPIC uses varied terminology — this normalizes them.
+ * CPIC uses varied terminology   this normalizes them.
  */
 export function normalizePhenotype(phenotype: string): string {
   const p = phenotype.toLowerCase().trim();

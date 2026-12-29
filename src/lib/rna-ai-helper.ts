@@ -9,7 +9,7 @@ import { type AIMessage } from "./ai-provider";
 import { jsonrepair } from "jsonrepair";
 
 // ─────────────────────────────────────────────────────────────
-// Health-relevant gene catalogue — grouped by disease category
+// Health-relevant gene catalogue   grouped by disease category
 // Each group is used both for health_signals filtering and to
 // give the AI explicit categorical context in the prompt.
 // ─────────────────────────────────────────────────────────────
@@ -180,7 +180,7 @@ function formatGeneLine(g: RawGeneEntry, dnaGeneSet: Set<string>): string {
     parts.push(`count=${Math.round(g.raw_count)}`);
   }
 
-  // DE statistics — the most important fields for the AI
+  // DE statistics   the most important fields for the AI
   if (g.log2fc !== undefined) {
     parts.push(`log2FC=${g.log2fc > 0 ? "+" : ""}${g.log2fc.toFixed(3)}`);
   } else if (g.fold_change !== undefined) {
@@ -251,7 +251,7 @@ export function buildRnaAIMessages(
 STATISTICAL INTERPRETATION RULES:
 - A gene is TRULY differentially expressed only when BOTH conditions are met: |log2FC| ≥ 1 AND padj < 0.05.
 - If padj is not available, treat TPM-based thresholds (>100 = high, <1 = low, <0.1 = silenced) as exploratory, not definitive.
-- Genes tagged [SIG***] (padj<0.001), [SIG**] (padj<0.01), or [SIG*] (padj<0.05) are statistically significant — mention their significance tier explicitly in insights.
+- Genes tagged [SIG***] (padj<0.001), [SIG**] (padj<0.01), or [SIG*] (padj<0.05) are statistically significant   mention their significance tier explicitly in insights.
 - Genes tagged [NS] (not significant) should be noted as "nominally altered but not statistically significant" rather than reported as differentially expressed.
 - Never conflate fold-change alone with biological significance.
 
@@ -264,7 +264,7 @@ PATHWAY ENRICHMENT RULES:
 CONTENT RULES:
 - Never invent gene names, pathway names, or database IDs.
 - Cite the statistical tier ([SIG*/***/***] or [NS]) in every gene insight.
-- Flag genes tagged [DNA_VARIANT] as priority — dual DNA variant + altered expression constitutes compounded molecular evidence.
+- Flag genes tagged [DNA_VARIANT] as priority   dual DNA variant + altered expression constitutes compounded molecular evidence.
 - Always return valid JSON exactly matching the schema. No markdown, no code fences, no text outside the JSON.`;
 
   // ── User prompt ───────────────────────────────────────────
@@ -275,8 +275,8 @@ Total genes analysed:        ${summary.total_genes.toLocaleString()}
 Overexpressed (high):        ${summary.upregulated}
 Underexpressed (low):        ${summary.downregulated}
 Silenced:                    ${summary.silenced}
-Statistically significant:   ${sigCount}${hasPadj ? " (padj < 0.05)" : " (no padj — TPM-based)"}
-Genes with DE testing:       ${hasDE ? "YES — log2FC and padj available" : "NO — expression levels only"}
+Statistically significant:   ${sigCount}${hasPadj ? " (padj < 0.05)" : " (no padj   TPM-based)"}
+Genes with DE testing:       ${hasDE ? "YES   log2FC and padj available" : "NO   expression levels only"}
 DNA variant overlap:         ${dnaOverlap} genes
 
 ═══ HEALTH-RELEVANT GENES DETECTED ═══

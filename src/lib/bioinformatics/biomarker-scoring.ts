@@ -101,7 +101,7 @@ export function calculateTMB(
   if (classification === 'TMB-High') {
     clinicalNote = 'TMB-High: Patient may be eligible for checkpoint inhibitor immunotherapy (pembrolizumab). Per FDA approval for TMB ≥10 mut/Mb.';
   } else if (classification === 'TMB-Intermediate') {
-    clinicalNote = 'TMB-Intermediate: Moderate mutation load. Immunotherapy benefit uncertain — consider additional biomarkers (PD-L1, MSI).';
+    clinicalNote = 'TMB-Intermediate: Moderate mutation load. Immunotherapy benefit uncertain   consider additional biomarkers (PD-L1, MSI).';
   } else {
     clinicalNote = 'TMB-Low: Low mutation burden. Less likely to respond to checkpoint inhibitor monotherapy.';
   }
@@ -341,7 +341,7 @@ export function estimateSignatures(variants: ParsedVariant[]): BiomarkerResult['
   const total = Math.max(1, variants.length - indels);
   const signatures: BiomarkerResult['mutationalSignatures'] = [];
 
-  // SBS1: spontaneous deamination (correlates with age) — C>T transitions
+  // SBS1: spontaneous deamination (correlates with age)   C>T transitions
   if (cToT / total > 0.3) {
     signatures.push({
       signature: 'SBS1/SBS5',
@@ -350,7 +350,7 @@ export function estimateSignatures(variants: ParsedVariant[]): BiomarkerResult['
     });
   }
 
-  // SBS4: tobacco smoking — C>A transversions
+  // SBS4: tobacco smoking   C>A transversions
   if (cToA / total > 0.25) {
     signatures.push({
       signature: 'SBS4',
@@ -359,7 +359,7 @@ export function estimateSignatures(variants: ParsedVariant[]): BiomarkerResult['
     });
   }
 
-  // SBS7: UV exposure — C>T and CC>TT
+  // SBS7: UV exposure   C>T and CC>TT
   if (cToT / total > 0.5) {
     signatures.push({
       signature: 'SBS7a/b',
@@ -368,7 +368,7 @@ export function estimateSignatures(variants: ParsedVariant[]): BiomarkerResult['
     });
   }
 
-  // SBS6/15/20/44: MMR deficiency (MSI) — high indel + C>T
+  // SBS6/15/20/44: MMR deficiency (MSI)   high indel + C>T
   if (indels / variants.length > 0.1 && cToT / total > 0.3) {
     signatures.push({
       signature: 'SBS6/15/20/44',
@@ -377,7 +377,7 @@ export function estimateSignatures(variants: ParsedVariant[]): BiomarkerResult['
     });
   }
 
-  // SBS3: HRD — even distribution of mutations
+  // SBS3: HRD   even distribution of mutations
   const evenness = 1 - Math.abs(cToT / total - 0.25);
   if (evenness > 0.9 && total > 100) {
     signatures.push({

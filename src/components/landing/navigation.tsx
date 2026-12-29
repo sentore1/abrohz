@@ -6,7 +6,7 @@ import Image from "next/image";
 
 const navLinks = [
   { name: "FEATURES", href: "#features" },
-  { name: "HOW IT WORKS", href: "#how-it-works" },
+  { name: "HOW IT WORKS", href: "/howitworks" },
   { name: "GET STARTED", href: "#cta" },
 ];
 
@@ -34,7 +34,7 @@ export function Navigation() {
             </a>
           </div>
           <div className="flex items-center px-8 h-full">
-            <a href="#how-it-works" className="text-[9px] font-mono tracking-[0.18em] text-foreground/35 hover:text-foreground/70 transition-colors duration-300">
+            <a href="/howitworks" className="text-[9px] font-mono tracking-[0.18em] text-foreground/35 hover:text-foreground/70 transition-colors duration-300">
               HOW IT WORKS
             </a>
           </div>

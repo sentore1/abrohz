@@ -1,6 +1,6 @@
 /**
- * POST /api/rna-analysis  — upload + parse + AI analyse RNA-Seq file
- * GET  /api/rna-analysis  — fetch the user's latest RNA analysis results
+ * POST /api/rna-analysis    upload + parse + AI analyse RNA-Seq file
+ * GET  /api/rna-analysis    fetch the user's latest RNA analysis results
  *
  * Architecture:
  *   Next.js (auth via Supabase) → contabo-api (PostgreSQL for storage)
@@ -88,7 +88,7 @@ async function pushExpressionToClickHouse(
       console.warn(`[RNA ${analysisId}] ClickHouse expression insert failed: ${res.status}`);
     }
   } catch (err: any) {
-    // Non-fatal — analysis still completes without ClickHouse data
+    // Non-fatal   analysis still completes without ClickHouse data
     console.warn(`[RNA ${analysisId}] ClickHouse insert error (non-fatal):`, err.message);
   }
 }
@@ -174,7 +174,7 @@ async function runRnaAnalysis({
     const aiResults = parseRnaAIResponse(aiResponse.content);
 
     // ── Step 6: Merge full expression profile ─────────────────
-    // AI only saw topGenes — back-fill the rest from parser output
+    // AI only saw topGenes   back-fill the rest from parser output
     const fullExpressionProfile: Record<string, any> = { ...aiResults.expression_profile };
 
     for (const gene of parseResult.genes) {
@@ -196,7 +196,7 @@ async function runRnaAnalysis({
     }
 
     // ── Step 6b: Merge padj / log2fc from parser into expression profile ──
-    // The AI only received topGenes — back-fill statistical fields for ALL genes
+    // The AI only received topGenes   back-fill statistical fields for ALL genes
     for (const gene of parseResult.genes) {
       const entry = fullExpressionProfile[gene.gene_id];
       if (entry) {
@@ -241,7 +241,7 @@ async function runRnaAnalysis({
     } catch (enrichErr: any) {
       console.warn(`[RNA ${analysisId}] Pathway enrichment failed (non-fatal):`, enrichErr.message);
     }
-    // Non-fatal — analysis completes without GTEx if API unavailable
+    // Non-fatal   analysis completes without GTEx if API unavailable
     try {
       await updateRnaAnalysis(analysisId, {
         progress: { phase: "gtex_enrichment", pct: 92, message: "Adding GTEx tissue context..." },
@@ -347,12 +347,12 @@ async function runRnaAnalysis({
     });
 
     // ── Step 8: Push expression data to ClickHouse ────────────
-    // Non-blocking — analysis is already complete, this adds population analytics
+    // Non-blocking   analysis is already complete, this adds population analytics
     pushExpressionToClickHouse(analysisId, userId, parseResult.genes).catch(err => {
       console.warn(`[RNA ${analysisId}] ClickHouse push error (non-fatal):`, err.message);
     });
 
-    console.log(`[RNA ${analysisId}] Analysis complete — ${parseResult.genes.length} genes, ${mergedPathways.length} pathways (${statisticalPathways.length} statistical, ${aiOnlyPathways.length} AI-inferred)`);
+    console.log(`[RNA ${analysisId}] Analysis complete   ${parseResult.genes.length} genes, ${mergedPathways.length} pathways (${statisticalPathways.length} statistical, ${aiOnlyPathways.length} AI-inferred)`);
 
   } catch (err: any) {
     console.error(`[RNA ${analysisId}] Error:`, err.message);
@@ -364,7 +364,7 @@ async function runRnaAnalysis({
 }
 
 // ─────────────────────────────────────────────────────────────
-// POST — upload & kick off analysis
+// POST   upload & kick off analysis
 // ─────────────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest) {
@@ -436,7 +436,7 @@ export async function POST(request: NextRequest) {
         dnaVariantGenes = Array.from(geneSet);
       }
     } catch {
-      // DNA data not available — continue without correlation
+      // DNA data not available   continue without correlation
     }
 
     // ── Create analysis record in contabo-api PostgreSQL ────
@@ -479,7 +479,7 @@ export async function POST(request: NextRequest) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// GET — fetch latest completed RNA analysis
+// GET   fetch latest completed RNA analysis
 // ─────────────────────────────────────────────────────────────
 
 export async function GET(request: NextRequest) {

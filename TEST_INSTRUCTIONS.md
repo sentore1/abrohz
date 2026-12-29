@@ -46,10 +46,10 @@ Wait for both to show "Running" status.
 [Parser] Starting file parse, size: 2.52 MB
 [Parser] Complete: 99,999 valid variants from 100,000 data lines, format: TSV, headerless: false
 [ContaboClient] Sending 99,999 variants (NDJSON stream)...
-[ContaboClient] Done in 4.2s — 64,823 results, 65% coverage
+[ContaboClient] Done in 4.2s   64,823 results, 65% coverage
 [Analysis abc-123] Categorising 64,823 variants into health sections...
 [Analysis abc-123] Filtered to 456 significant variants for storage
-[Analysis abc-123] Complete — 99,999 variants processed.
+[Analysis abc-123] Complete   99,999 variants processed.
 ```
 
 **Terminal 2 (Contabo API):**
@@ -60,7 +60,7 @@ Wait for both to show "Running" status.
 [Analyze] Progress: 250,000 / 99,999 queried, 16,248 found
 [Analyze] Progress: 500,000 / 99,999 queried, 32,496 found
 [Analyze] Progress: 99,999 / 99,999 queried, 64,823 found
-[Analyze] Done in 4215ms — 64,823 from DB, 312 from Groq
+[Analyze] Done in 4215ms   64,823 from DB, 312 from Groq
 ```
 
 ### Expected Results in UI:
@@ -103,7 +103,7 @@ Same as Quick Test steps 2-4
 ### Expected Logs (Terminal 1):
 ```
 [Parser] Complete: 999,999 valid variants from 1,000,000 data lines
-[ContaboClient] Done in 42.3s — 654,321 results, 65% coverage
+[ContaboClient] Done in 42.3s   654,321 results, 65% coverage
 [Analysis abc-123] Filtered to 2,456 significant variants for storage
 ```
 
@@ -160,7 +160,7 @@ CONTABO_API_KEY=4dna-local-dev-key-2026
 After upload completes, verify:
 
 - [ ] **Terminal 1** shows `[Parser] Complete: XXX,XXX valid variants`
-- [ ] **Terminal 1** shows `[ContaboClient] Done in Xs — XXX,XXX results`
+- [ ] **Terminal 1** shows `[ContaboClient] Done in Xs   XXX,XXX results`
 - [ ] **Terminal 2** shows multiple `[Analyze] Progress` updates
 - [ ] **Browser** shows "Analysis Complete" 
 - [ ] **Browser** shows batch info with correct total variants

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function AdminDashboard() {
-  // ── Auth guard — superadmin only ──────────────────────────
+  // ── Auth guard   superadmin only ──────────────────────────
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 

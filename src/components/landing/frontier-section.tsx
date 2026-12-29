@@ -4,192 +4,344 @@ import { useEffect, useRef, useState } from "react";
 
 const cards = [
   {
-    id: "models",
-    title: "AI-powered analysis for every gene",
+    id: "dna",
+    title: "DNA Analysis Excellence",
     description:
-      "Choose from multiple AI analysis modes — from quick health screening to deep genomic profiling — automatically matched to your data and goals.",
-    link: "Explore analysis modes",
-    visual: "models",
+      "3+ billion variants analyzed with 99.8% accuracy. Lightning-fast processing delivers comprehensive genomic insights in under 10 minutes   from raw VCF data to clinical-grade reports.",
+    link: "Explore DNA capabilities",
+    visual: "dna",
   },
   {
-    id: "codebase",
-    title: "Complete genome understanding",
+    id: "transcriptomics",
+    title: "Transcriptomics Mastery",
     description:
-      "4DNA learns the patterns in your entire genome, no matter the size or provider — so every insight is grounded in your actual genetic data.",
-    link: "Learn about our science",
-    visual: "codebase",
+      "Complete RNA-seq analysis pipeline with real-time gene expression profiling. AI-powered differential expression analysis reveals cellular function and disease mechanisms.",
+    link: "Discover transcriptomics",
+    visual: "transcriptomics",
   },
   {
-    id: "enterprise",
-    title: "Secure, compliant, enterprise-ready",
+    id: "pharmacogenomics",
+    title: "Pharmacogenomics Leadership",
     description:
-      "Trusted by healthcare teams and researchers worldwide. Enterprise-ready from day one, with the security and regulatory compliance your organization demands.",
-    link: "Explore enterprise",
-    visual: "enterprise",
+      "Comprehensive PGx analysis covering 150+ pharmacogenes and 400+ medications. Clinical-grade drug-gene interaction insights with FDA/PharmGKB guidelines.",
+    link: "View pharmacogenomics",
+    visual: "pharmacogenomics",
   },
 ];
 
-const MODEL_LIST = [
-  { name: "4DNA Core",        note: "Recommended" },
-  { name: "4DNA Deep Scan",   note: "New" },
-  { name: "4DNA Quick Check", note: "" },
-  { name: "4DNA Ancestry",    note: "" },
-  { name: "4DNA Fitness",     note: "" },
-  { name: "4DNA Nutrition",   note: "" },
-];
-
-function ModelsVisual() {
-  const [selected, setSelected] = useState(0);
-  const [open, setOpen] = useState(true);
-  const [hovered, setHovered] = useState<number | null>(null);
+// DNA Analysis Visual - Minimalistic variant stream
+function DNAVisual() {
+  const [progress, setProgress] = useState(0);
+  const [scanning, setScanning] = useState(0);
 
   useEffect(() => {
-    const t = setInterval(() => {
-      setSelected((prev) => (prev + 1) % MODEL_LIST.length);
-    }, 1800);
-    return () => clearInterval(t);
+    const interval = setInterval(() => {
+      setProgress((p) => (p + 1) % 100);
+      setScanning((s) => (s + 1) % 300);
+    }, 50);
+    return () => clearInterval(interval);
+  }, []);
+
+  const variants = [
+    { chr: "1", pos: "43847896", ref: "A", alt: "G", qual: 98 },
+    { chr: "7", pos: "87937664", ref: "T", alt: "C", qual: 95 },
+    { chr: "13", pos: "32379461", ref: "C", alt: "T", qual: 99 },
+    { chr: "17", pos: "41276044", ref: "G", alt: "A", qual: 97 },
+    { chr: "19", pos: "15291386", ref: "A", alt: "T", qual: 96 },
+  ];
+
+  const activeVariant = Math.floor(progress / 20) % variants.length;
+
+  return (
+    <div className="w-full h-full p-5 font-mono flex flex-col gap-0 overflow-hidden bg-white">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-foreground/10">
+        <div className="flex items-center gap-2">
+          <div className="w-1.5 h-1.5 rounded-full bg-foreground/40 animate-pulse" />
+          <span className="text-[10px] font-medium text-foreground/60 uppercase tracking-wider">Variant Analysis</span>
+        </div>
+        <span className="text-[9px] text-foreground/30">3B+ processed</span>
+      </div>
+
+      {/* Scanning Progress */}
+      <div className="mb-4">
+        <div className="flex justify-between text-[9px] text-foreground/40 mb-1.5">
+          <span>Genome Position</span>
+          <span>{Math.floor((scanning / 3) * 10000).toLocaleString()}</span>
+        </div>
+        <div className="relative h-1.5 bg-foreground/5 rounded-full overflow-hidden">
+          <div 
+            className="absolute inset-y-0 left-0 bg-foreground/20 rounded-full transition-all duration-100"
+            style={{ width: `${(progress)}%` }}
+          />
+          <div 
+            className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-foreground/40 to-transparent rounded-full"
+            style={{ left: `${(scanning % 100)}%`, transform: 'translateX(-50%)' }}
+          />
+        </div>
+      </div>
+
+      {/* Variant Stream */}
+      <div className="flex-1 flex flex-col gap-1.5 overflow-hidden">
+        <div className="text-[9px] text-foreground/30 uppercase tracking-wider mb-1">Detected Variants</div>
+        {variants.map((v, idx) => {
+          const isActive = idx === activeVariant;
+          const opacity = isActive ? '100' : idx < activeVariant ? '40' : '20';
+          
+          return (
+            <div
+              key={idx}
+              className={`flex items-center justify-between p-2 border border-foreground/10 rounded transition-all duration-300 ${
+                isActive ? 'bg-foreground/5 scale-[1.02]' : 'bg-foreground/[0.02]'
+              }`}
+              style={{ opacity: `0.${opacity}` }}
+            >
+              <div className="flex items-center gap-3 flex-1">
+                <span className="text-[10px] text-foreground/50 w-6">chr{v.chr}</span>
+                <span className="text-[9px] text-foreground/30 font-light">{v.pos}</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-[10px] text-foreground/40">{v.ref}</span>
+                  <span className="text-[8px] text-foreground/20">→</span>
+                  <span className="text-[10px] text-foreground/60 font-medium">{v.alt}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[9px] text-foreground/30">{v.qual}%</span>
+                {isActive && (
+                  <div className="w-1 h-1 rounded-full bg-foreground/40 animate-pulse" />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer Stats */}
+      <div className="mt-4 pt-3 border-t border-foreground/10 grid grid-cols-3 gap-3">
+        <div>
+          <div className="text-xs font-medium text-foreground/70">{(Math.floor(progress * 50000)).toLocaleString()}</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Variants</div>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-foreground/70">99.8%</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Accuracy</div>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-foreground/70">&lt;10min</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Time</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Transcriptomics Visual - Gene expression levels with detailed fold changes
+function TranscriptomicsVisual() {
+  const [time, setTime] = useState(0);
+  
+  const genes = [
+    { name: "BRCA1", baseline: 100, expression: 240, status: "UP" },
+    { name: "TP53", baseline: 100, expression: 185, status: "UP" },
+    { name: "EGFR", baseline: 100, expression: 65, status: "DOWN" },
+    { name: "MYC", baseline: 100, expression: 310, status: "UP" },
+    { name: "KRAS", baseline: 100, expression: 88, status: "DOWN" },
+    { name: "CDK4", baseline: 100, expression: 155, status: "UP" },
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTime((t) => (t + 1) % 100);
+    }, 100);
+    return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="w-full h-full p-5 font-mono text-xs flex flex-col gap-0 overflow-hidden select-none">
-      <div className="flex items-center gap-2 border border-foreground/15 rounded px-3 py-2 mb-3 bg-foreground/[0.03]">
-        <span className="text-foreground/35 flex-1 text-[11px] truncate">Select analysis mode</span>
-        <div className="flex items-center gap-1.5 flex-shrink-0">
-          <span className="border border-foreground/20 rounded px-1.5 py-0.5 text-[9px] text-foreground/50">AI</span>
-          <button
-            onClick={() => setOpen((o) => !o)}
-            className="border border-foreground/20 rounded px-1.5 py-0.5 text-[9px] text-foreground/60 hover:border-foreground/40 hover:text-foreground/80 transition-all duration-150 flex items-center gap-0.5"
-          >
-            {MODEL_LIST[selected].name}
-            <svg width="7" height="7" viewBox="0 0 7 7" fill="none" className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}>
-              <path d="M1 2l2.5 2.5L6 2" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
+    <div className="w-full h-full p-5 font-mono flex flex-col gap-0 overflow-hidden bg-white">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-foreground/10">
+        <div>
+          <div className="text-[10px] font-medium text-foreground/60 uppercase tracking-wider">RNA Expression</div>
+          <div className="text-[8px] text-foreground/30 mt-0.5">Differential Analysis</div>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="w-1 h-1 rounded-full bg-foreground/40 animate-pulse" />
+          <span className="text-[9px] text-foreground/30">20K+ genes</span>
         </div>
       </div>
-      <div className={`border border-foreground/10 rounded overflow-hidden shadow-sm transition-all duration-300 ${open ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"}`} style={{ backgroundColor: "#FFFFFF" }}>
-        {MODEL_LIST.map((m, i) => (
-          <button key={m.name} onClick={() => { setSelected(i); setOpen(false); }} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}
-            className={`w-full flex items-center justify-between px-3 py-2 border-b border-foreground/5 last:border-0 text-left transition-colors duration-150 ${i === selected ? "bg-foreground/[0.07] text-foreground/80" : hovered === i ? "bg-foreground/[0.04] text-foreground/60" : "text-foreground/45"}`}
-          >
-            <span className="text-[11px]">{m.name}</span>
-            <div className="flex items-center gap-2">
-              {m.note && <span className="text-[9px] text-foreground/30">{m.note}</span>}
-              {i === selected && <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 2.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-            </div>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
-const QUERY = "Where are the cardiovascular risk variants?";
-const RESULT_LINES = [
-  { file: "variants/cardiovascular.json",  match: "  rs1234567: 'APOE e4 carrier'",     indent: 0 },
-  { file: "analysis/risk-score.ts",        match: "  cvRisk: computeScore(variants)",   indent: 0 },
-  { file: "insights/heart-health.md",      match: "  Moderate risk — monitor LDL",      indent: 0 },
-];
-
-function CodebaseVisual() {
-  const [typed, setTyped] = useState(0);
-  const [phase, setPhase] = useState<"typing" | "results" | "idle">("typing");
-  const [visibleLines, setVisibleLines] = useState(0);
-
-  useEffect(() => {
-    if (phase === "typing") {
-      if (typed < QUERY.length) { const t = setTimeout(() => setTyped((n) => n + 1), 38); return () => clearTimeout(t); }
-      else { const t = setTimeout(() => setPhase("results"), 400); return () => clearTimeout(t); }
-    }
-    if (phase === "results") {
-      if (visibleLines < RESULT_LINES.length) { const t = setTimeout(() => setVisibleLines((n) => n + 1), 320); return () => clearTimeout(t); }
-      else { const t = setTimeout(() => { setPhase("typing"); setTyped(0); setVisibleLines(0); }, 3200); return () => clearTimeout(t); }
-    }
-  }, [phase, typed, visibleLines]);
-
-  return (
-    <div className="w-full h-full flex flex-col p-5 gap-3 font-mono overflow-hidden">
-      <div className="border border-foreground/15 rounded px-3 py-2 flex items-center gap-2 bg-foreground/[0.03] flex-shrink-0">
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" className="opacity-30 flex-shrink-0">
-          <circle cx="5" cy="5" r="3.5" stroke="currentColor" strokeWidth="1.3"/>
-          <path d="M7.5 7.5l2.5 2.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
-        </svg>
-        <span className="text-[11px] text-foreground/55 flex-1 min-w-0">
-          {QUERY.slice(0, typed)}
-          {phase === "typing" && <span className="inline-block w-[1px] h-[11px] bg-foreground/50 ml-px align-middle animate-pulse" />}
-        </span>
-      </div>
-      <div className="text-[9px] text-foreground/30 uppercase tracking-widest flex-shrink-0">
-        {phase === "typing" && "Ready"}
-        {phase === "results" && visibleLines < RESULT_LINES.length && <span className="flex items-center gap-1.5"><span className="inline-block w-1.5 h-1.5 rounded-full bg-foreground/40 animate-pulse" />Searching…</span>}
-        {phase === "results" && visibleLines === RESULT_LINES.length && <span>{RESULT_LINES.length} matches found</span>}
-      </div>
-      <div className="flex flex-col gap-2 flex-1 overflow-hidden">
-        {RESULT_LINES.slice(0, visibleLines).map((line, i) => (
-          <div key={i} className="transition-all duration-300 animate-in fade-in slide-in-from-bottom-1">
-            <div className="text-[9px] text-foreground/35 mb-0.5">{line.file}</div>
-            <div className="text-[10px] text-foreground/60 bg-foreground/[0.04] px-2 py-1 rounded border-l-2 border-foreground/20">{line.match}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const CHECKLIST = [
-  { label: "SOC 2 Type II",  value: "✓ Certified",  ok: true  },
-  { label: "HIPAA",          value: "✓ Compliant",  ok: true  },
-  { label: "GDPR",           value: "✓ Compliant",  ok: true  },
-  { label: "ISO 27001",      value: "✓ Certified",  ok: true  },
-  { label: "Uptime SLA",     value: "99.99%",       ok: true  },
-  { label: "Audit logs",     value: "Enabled",      ok: false },
-  { label: "SSO / SAML",     value: "Enabled",      ok: false },
-];
-
-function EnterpriseVisual() {
-  const [checked, setChecked] = useState(0);
-  useEffect(() => {
-    if (checked >= CHECKLIST.length) { const t = setTimeout(() => setChecked(0), 1800); return () => clearTimeout(t); }
-    const t = setTimeout(() => setChecked((n) => n + 1), 420);
-    return () => clearTimeout(t);
-  }, [checked]);
-
-  return (
-    <div className="w-full h-full p-5 font-mono text-[10px] flex flex-col gap-0 overflow-hidden">
-      <div className="text-[9px] uppercase tracking-widest text-foreground/30 mb-4 flex items-center justify-between">
-        <span>Compliance checklist</span><span className="text-foreground/20">{checked}/{CHECKLIST.length}</span>
-      </div>
-      {CHECKLIST.map((r, i) => {
-        const isChecked = i < checked;
-        return (
-          <div key={r.label} className={`flex items-center justify-between py-2 border-b border-foreground/6 last:border-0 transition-all duration-300 ${isChecked ? "opacity-100" : "opacity-30"}`}>
-            <div className="flex items-center gap-2">
-              <div className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center flex-shrink-0 transition-all duration-300 ${isChecked ? "border-foreground/50 bg-foreground/10" : "border-foreground/20"}`}>
-                {isChecked && <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4l2 2L6.5 2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+      {/* Gene Expression Bars */}
+      <div className="flex-1 flex flex-col gap-2.5 overflow-hidden">
+        {genes.map((gene, idx) => {
+          const isActive = (time + idx * 15) % 100 < 50;
+          const foldChange = (gene.expression / gene.baseline).toFixed(2);
+          
+          return (
+            <div key={gene.name} className="relative">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] font-medium text-foreground/70">{gene.name}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[8px] text-foreground/40">
+                    {gene.status === "UP" ? "↑" : "↓"} {foldChange}x
+                  </span>
+                  <span className="text-[9px] text-foreground/50 w-10 text-right">
+                    {gene.expression}
+                  </span>
+                </div>
               </div>
-              <span className="text-foreground/55">{r.label}</span>
+              <div className="relative h-2 bg-foreground/5 rounded-sm overflow-hidden">
+                {/* Baseline marker */}
+                <div className="absolute top-0 bottom-0 w-px bg-foreground/20 z-10" style={{ left: "33%" }} />
+                {/* Expression bar */}
+                <div 
+                  className="absolute top-0 bottom-0 left-0 bg-foreground/30 transition-all duration-700 ease-out"
+                  style={{ 
+                    width: `${Math.min((gene.expression / 3), 100)}%`,
+                    opacity: isActive ? 1 : 0.5
+                  }}
+                >
+                  <div className="absolute right-0 top-0 bottom-0 w-1 bg-foreground/50" />
+                </div>
+              </div>
             </div>
-            <span className={`text-[9px] px-1.5 py-0.5 rounded transition-all duration-300 ${isChecked ? "bg-foreground/10 text-foreground/70" : "bg-foreground/5 text-foreground/25"}`}>{r.value}</span>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+
+      {/* Stats Footer */}
+      <div className="mt-4 pt-3 border-t border-foreground/10 grid grid-cols-3 gap-3">
+        <div>
+          <div className="text-xs font-medium text-foreground/70">{genes.filter(g => g.status === "UP").length}</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Upregulated</div>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-foreground/70">{genes.filter(g => g.status === "DOWN").length}</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Downregulated</div>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-foreground/70">p&lt;0.05</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Significant</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Pharmacogenomics Visual - Drug-gene interaction table
+function PharmacogenomicsVisual() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  
+  const drugs = [
+    { name: "Warfarin", gene: "CYP2C9", genotype: "*1/*2", dose: "4.5mg", status: "Adjust" },
+    { name: "Clopidogrel", gene: "CYP2C19", genotype: "*1/*1", dose: "Standard", status: "Normal" },
+    { name: "Simvastatin", gene: "SLCO1B1", genotype: "*5/*5", dose: "Reduce", status: "Caution" },
+    { name: "Codeine", gene: "CYP2D6", genotype: "*1/*1", dose: "Standard", status: "Normal" },
+    { name: "Tacrolimus", gene: "CYP3A5", genotype: "*3/*3", dose: "Standard", status: "Monitor" },
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveIndex((idx) => (idx + 1) % drugs.length);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [drugs.length]);
+
+  return (
+    <div className="w-full h-full p-5 font-mono flex flex-col gap-0 overflow-hidden bg-white">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-foreground/10">
+        <div>
+          <div className="text-[10px] font-medium text-foreground/60 uppercase tracking-wider">Drug-Gene Panel</div>
+          <div className="text-[8px] text-foreground/30 mt-0.5">Pharmacogenomic Analysis</div>
+        </div>
+        <div className="px-2 py-0.5 bg-foreground/5 text-foreground/50 text-[9px] font-medium rounded border border-foreground/10">
+          {drugs.length}/{drugs.length}
+        </div>
+      </div>
+
+      {/* Drug Table */}
+      <div className="flex-1 flex flex-col gap-0 overflow-hidden">
+        {/* Table Header */}
+        <div className="flex items-center gap-2 pb-2 mb-2 border-b border-foreground/10 text-[8px] text-foreground/40 uppercase tracking-wider">
+          <div className="w-20">Drug</div>
+          <div className="w-16">Gene</div>
+          <div className="w-14">Type</div>
+          <div className="flex-1">Recommendation</div>
+        </div>
+        
+        {/* Drug Rows */}
+        {drugs.map((drug, idx) => {
+          const isActive = idx === activeIndex;
+          
+          return (
+            <div
+              key={drug.name}
+              className={`flex items-center gap-2 py-2 border-b border-foreground/5 transition-all duration-500 ${
+                isActive ? 'bg-foreground/5 -mx-2 px-2' : ''
+              }`}
+            >
+              <div className="w-20">
+                <div className="text-[10px] font-medium text-foreground/70">{drug.name}</div>
+              </div>
+              <div className="w-16">
+                <div className="text-[9px] text-foreground/50">{drug.gene}</div>
+              </div>
+              <div className="w-14">
+                <div className="text-[8px] text-foreground/40 font-mono">{drug.genotype}</div>
+              </div>
+              <div className="flex-1 flex items-center justify-between">
+                <span className="text-[9px] text-foreground/50">{drug.dose}</span>
+                <span className={`text-[8px] px-1.5 py-0.5 rounded border ${
+                  drug.status === "Normal" ? "bg-foreground/5 border-foreground/10 text-foreground/60" :
+                  drug.status === "Monitor" ? "bg-foreground/5 border-foreground/15 text-foreground/60" :
+                  "bg-foreground/10 border-foreground/20 text-foreground/70"
+                }`}>
+                  {drug.status}
+                </span>
+              </div>
+              {isActive && (
+                <div className="ml-1 flex gap-0.5">
+                  <div className="w-0.5 h-4 bg-foreground/30 rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
+                  <div className="w-0.5 h-4 bg-foreground/30 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
+                  <div className="w-0.5 h-4 bg-foreground/30 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Stats Footer */}
+      <div className="mt-4 pt-3 border-t border-foreground/10 grid grid-cols-3 gap-3">
+        <div>
+          <div className="text-xs font-medium text-foreground/70">150+</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Genes</div>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-foreground/70">400+</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Drugs</div>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-foreground/70">FDA</div>
+          <div className="text-[8px] text-foreground/30 uppercase tracking-wider">Guidelines</div>
+        </div>
+      </div>
     </div>
   );
 }
 
 function CardVisual({ type }: { type: string }) {
   switch (type) {
-    case "models":     return <ModelsVisual />;
-    case "codebase":   return <CodebaseVisual />;
-    case "enterprise": return <EnterpriseVisual />;
-    default:           return <ModelsVisual />;
+    case "dna":               return <DNAVisual />;
+    case "transcriptomics":   return <TranscriptomicsVisual />;
+    case "pharmacogenomics":  return <PharmacogenomicsVisual />;
+    default:                  return <DNAVisual />;
   }
 }
 
 function FrontierCard({ card, index, isVisible }: { card: (typeof cards)[0]; index: number; isVisible: boolean }) {
   return (
     <div
-      className={`group flex flex-col h-full border border-foreground/10 hover:border-foreground/25 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+      className={`group flex flex-col h-full border border-gray-300 hover:border-gray-400 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
       style={{ transitionDelay: `${index * 120}ms` }}
     >
       <div className="flex flex-col p-7 gap-3 flex-shrink-0">
@@ -202,7 +354,7 @@ function FrontierCard({ card, index, isVisible }: { card: (typeof cards)[0]; ind
           </svg>
         </a>
       </div>
-      <div className="flex-1 min-h-[280px] border-t border-foreground/10 bg-foreground/[0.02] overflow-hidden">
+      <div className="flex-1 min-h-[280px] border-t border-gray-300 bg-foreground/[0.02] overflow-hidden">
         <CardVisual type={card.visual} />
       </div>
     </div>
@@ -223,7 +375,7 @@ export function FrontierSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative py-24 lg:py-32 border-b border-foreground/10">
+    <section ref={sectionRef} className="relative py-24 lg:py-32">
       <div className="w-full px-3 lg:px-4">
         <div className="mb-10 lg:mb-14">
           <h2 className={`text-3xl lg:text-4xl font-display tracking-tight transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>

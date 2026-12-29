@@ -7,13 +7,13 @@ concordance** and a **no-call rate**.
 
 > This harness MEASURES. It does not fabricate. The shipped data is
 > **synthetic**. Any concordance figure it prints against the synthetic data
-> is a demonstration of the harness and of known engine limitations — **not**
+> is a demonstration of the harness and of known engine limitations   **not**
 > a validation result. Replace the data with real CDC GeT-RM / GIAB samples
 > and their published consensus calls before drawing any accuracy conclusion.
 
 ## Run it
 
-**Vitest (no extra dependencies — recommended):**
+**Vitest (no extra dependencies   recommended):**
 
 ```bash
 npx vitest run scripts/pgx-benchmark
@@ -67,7 +67,7 @@ npx tsx scripts/pgx-benchmark/run.ts ./my-samples.json ./my-truth.json
   scored as a **no-call** (no defining rsID was present in the sample).
 - A gene that was covered but all-reference is called `*1/*1` by the engine;
   if the truth disagrees (e.g. a `*5` deletion), that shows as a **discordant**
-  call — this is intentional, to surface structural-variant limitations.
+  call   this is intentional, to surface structural-variant limitations.
 
 ## What the report contains
 
@@ -78,7 +78,7 @@ npx tsx scripts/pgx-benchmark/run.ts ./my-samples.json ./my-truth.json
 
 ## What this harness does and does NOT prove
 
-**Does:** turn a belief about accuracy into a measured number — once fed real
+**Does:** turn a belief about accuracy into a measured number   once fed real
 reference data. It exercises the real code path, so the concordance it reports
 is whatever the engine actually produces on those samples.
 
@@ -101,7 +101,7 @@ is whatever the engine actually produces on those samples.
 1. **Adopt a validated caller** (PharmCAT is the CPIC-endorsed reference
    implementation; Aldy/Cyrius for CYP2D6 specifically) to handle phasing and
    structural variants.
-2. **Wire CYP2D6 CNV** into the live path — a `cnv-parser.ts` with
+2. **Wire CYP2D6 CNV** into the live path   a `cnv-parser.ts` with
    `isPharmacogenomicCnv()` already exists but feeds only the oncology therapy
    matcher, not the PGx genotyper.
 3. **Obtain real CDC GeT-RM PGx consensus calls** + GIAB samples, convert to

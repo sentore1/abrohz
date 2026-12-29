@@ -62,7 +62,7 @@ Now upload your 1M variant file again. You should see:
 ```
 [Parser] Complete: 999,311 valid variants
 [ContaboClient] Sending 999,311 variants (NDJSON stream)...
-[ContaboClient] Done in 11.2s — 999,311 results, 100% coverage ⚡
+[ContaboClient] Done in 11.2s   999,311 results, 100% coverage ⚡
 ```
 
 ### **Terminal 2 (Contabo API) - Background Server:**
@@ -77,7 +77,7 @@ Now upload your 1M variant file again. You should see:
 [Analyze] Progress: 750,000 / 999,311 queried (75%)
 [Analyze] Progress: 900,000 / 999,311 queried (90%)
 [Analyze] Progress: 999,311 / 999,311 queried (100%)
-[Analyze] Done in 11234ms — 999,311 from DB, 0 from Groq ⚡
+[Analyze] Done in 11234ms   999,311 from DB, 0 from Groq ⚡
 ```
 
 **Now it will be 3x faster!** 🚀

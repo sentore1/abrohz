@@ -1,6 +1,6 @@
 /**
- * GET /api/share-link/[token] — Provider accesses shared results via token
- * Public endpoint — does not require authentication (token IS the auth)
+ * GET /api/share-link/[token]   Provider accesses shared results via token
+ * Public endpoint   does not require authentication (token IS the auth)
  */
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";

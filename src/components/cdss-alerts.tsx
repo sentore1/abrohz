@@ -93,28 +93,28 @@ const SEVERITY_CONFIG = {
     iconColor: "text-red-600",
     bannerBg: "bg-red-50 border-red-200",
     icon: <ShieldAlert className="h-4 w-4 text-red-600" />,
-    label: "Critical — FDA Boxed Warning",
+    label: "Critical   FDA Boxed Warning",
   },
   danger: {
     color: "bg-orange-100 text-orange-800 border-orange-300",
     iconColor: "text-orange-600",
     bannerBg: "bg-orange-50 border-orange-200",
     icon: <AlertTriangle className="h-4 w-4 text-orange-600" />,
-    label: "Danger — Avoid / Adjust",
+    label: "Danger   Avoid / Adjust",
   },
   warning: {
     color: "bg-amber-100 text-amber-800 border-amber-300",
     iconColor: "text-amber-600",
     bannerBg: "bg-amber-50 border-amber-200",
     icon: <AlertTriangle className="h-4 w-4 text-amber-600" />,
-    label: "Warning — Dose Change Needed",
+    label: "Warning   Dose Change Needed",
   },
   caution: {
     color: "bg-blue-100 text-blue-800 border-blue-300",
     iconColor: "text-blue-600",
     bannerBg: "bg-blue-50 border-blue-200",
     icon: <Info className="h-4 w-4 text-blue-600" />,
-    label: "Caution — Monitor",
+    label: "Caution   Monitor",
   },
   info: {
     color: "bg-gray-100 text-gray-700 border-gray-300",
@@ -294,7 +294,7 @@ function AlertDetailModal({
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg p-2.5 bg-gray-50 border">
                 <p className="text-[10px] text-muted-foreground mb-0.5">Evidence Level</p>
-                <p className="text-xs font-semibold text-gray-800">{alert.evidenceLevel} — CPIC scale</p>
+                <p className="text-xs font-semibold text-gray-800">{alert.evidenceLevel}   CPIC scale</p>
               </div>
               <div className="rounded-lg p-2.5 bg-gray-50 border">
                 <p className="text-[10px] text-muted-foreground mb-0.5">Source</p>
@@ -306,7 +306,7 @@ function AlertDetailModal({
           {/* Disclaimer */}
           <p className="text-[10px] text-muted-foreground leading-relaxed border-t pt-3">
             This alert is generated from coded clinical rules (FDA labels and CPIC guidelines), not AI inference.
-            It is decision-support only — always consult a physician or pharmacist before adjusting medications.
+            It is decision-support only   always consult a physician or pharmacist before adjusting medications.
           </p>
         </div>
       </DialogContent>
@@ -407,7 +407,7 @@ function CpicDetailModal({
 }
 
 // ─────────────────────────────────────────────────────────────
-// Alert card — now clickable
+// Alert card   now clickable
 // ─────────────────────────────────────────────────────────────
 
 function AlertCard({
@@ -455,7 +455,7 @@ function AlertCard({
 }
 
 // ─────────────────────────────────────────────────────────────
-// CPIC card — now clickable
+// CPIC card   now clickable
 // ─────────────────────────────────────────────────────────────
 
 function CpicCard({
@@ -610,7 +610,7 @@ export default function CdssAlerts() {
           </Card>
         )}
 
-        {/* Genotype profile — clickable gene chips */}
+        {/* Genotype profile   clickable gene chips */}
         {cpic?.genotypeCalls?.length > 0 && (
           <Card>
             <CardHeader className="pb-3">
@@ -645,7 +645,7 @@ export default function CdssAlerts() {
                 Drug Safety Alerts ({cdss.alerts.length})
               </CardTitle>
               <CardDescription className="text-xs">
-                Deterministic rules from FDA labels and CPIC guidelines — click any alert for full clinical detail
+                Deterministic rules from FDA labels and CPIC guidelines   click any alert for full clinical detail
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -669,7 +669,7 @@ export default function CdssAlerts() {
                 CPIC Dose Recommendations ({cpic.recommendations.length})
               </CardTitle>
               <CardDescription className="text-xs">
-                Genotype-specific drug dosing guidance — click any card for full detail
+                Genotype-specific drug dosing guidance   click any card for full detail
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">

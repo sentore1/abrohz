@@ -43,7 +43,7 @@ export default function RnaPage() {
         const plan = sub?.plan_name;
         setCanUpload(plan === "Premium" || plan === "Enterprise");
       } catch {
-        // Default to true if check fails — let API handle the real gate
+        // Default to true if check fails   let API handle the real gate
         setCanUpload(true);
       }
     };
@@ -86,7 +86,7 @@ export default function RnaPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Upload panel — takes 2/3 width on large screens */}
+        {/* Upload panel   takes 2/3 width on large screens */}
         <div className="lg:col-span-2 space-y-4">
           <Card>
             <CardContent className="pt-6">
@@ -119,7 +119,7 @@ export default function RnaPage() {
           )}
         </div>
 
-        {/* Info sidebar — 1/3 width */}
+        {/* Info sidebar   1/3 width */}
         <div className="space-y-4">
           {/* What you get */}
           <Card>

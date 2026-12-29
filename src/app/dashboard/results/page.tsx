@@ -234,7 +234,7 @@ export default function DnaResults() {
       pdf.setTextColor(30, 30, 30); // Dark gray/black text
       pdf.setFontSize(16);
       pdf.setFont("helvetica", "bold");
-      pdf.text("4-dna.com - DNA Insights", 50, 18);
+      pdf.text("fourdna.com - DNA Insights", 50, 18);
 
       // Add subtitle
       pdf.setFontSize(10);
@@ -648,7 +648,7 @@ export default function DnaResults() {
 
       yPosition += 8;
       pdf.setFont("helvetica", "bold");
-      pdf.text("4-dna.com", 20, yPosition);
+      pdf.text("fourdna.com", 20, yPosition);
       pdf.setFont("helvetica", "normal");
       pdf.text("Certified Genetic Analysis Laboratory", 80, yPosition);
 

@@ -24,7 +24,7 @@ export default function FeaturesPage() {
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we harness the power of cutting-edge AI technology to decode your DNA and provide you with personalized insights. Explore your fitness potential, ancestral roots, and much more with our comprehensive DNA analysis.
+          At <span className="font-semibold text-gray-900">fourdna.com</span>, we harness the power of cutting-edge AI technology to decode your DNA and provide you with personalized insights. Explore your fitness potential, ancestral roots, and much more with our comprehensive DNA analysis.
         </p>
 
         {/* Features List */}

@@ -18,7 +18,7 @@ Looking at your logs, here's what actually happened:
 [Analyze] Progress: 875,000 / 999,311 queried, 875,000 found  ✅
 [Analyze] Progress: 999,311 / 999,311 queried, 999,311 found  ✅ DONE!
 [Analyze] Found in DB: 999,311, Novel: 0
-[Analyze] Done in 35669ms — 999,311 from DB, 0 from Groq
+[Analyze] Done in 35669ms   999,311 from DB, 0 from Groq
 ```
 
 ---
@@ -118,7 +118,7 @@ The system IS working, but those last chunks take 3x longer.
 ```
 [Analyze] Progress: 999,311 / 999,311 queried, 999,311 found
 [Analyze] Found in DB: 999,311, Novel: 0
-[Analyze] Done in 35669ms — 999,311 from DB, 0 from Groq
+[Analyze] Done in 35669ms   999,311 from DB, 0 from Groq
 POST /api/analyze 200 4002.113 ms - -
 ```
 

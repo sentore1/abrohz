@@ -49,7 +49,7 @@ export default function DnaUpload({
     const startPolling = () => {
       if (pollRef.current) clearInterval(pollRef.current);
       pollRef.current = setInterval(async () => {
-        // Don't poll while tab is hidden — saves requests
+        // Don't poll while tab is hidden   saves requests
         if (document.hidden) return;
         try {
           const res  = await fetch(`/api/analysis-progress?id=${analysisId}`);

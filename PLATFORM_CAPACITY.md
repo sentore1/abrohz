@@ -1,4 +1,4 @@
-# 4DNA Platform — Current Capabilities
+# 4DNA Platform   Current Capabilities
 
 *Last updated: November 2026*
 
@@ -15,7 +15,7 @@
 | FTDNA and similar flat files | Consumer kit download |
 | VCF 4.0 / 4.1 / 4.2 / 4.3 (`.vcf`) | GATK, DeepVariant, bcftools, Illumina DRAGEN, ClinVar export, gnomAD |
 
-The parser auto-detects the delimiter (tab, comma, whitespace, semicolon), handles headers or no headers, and accepts any column name variation — `rsid/snp/variant`, `chromosome/chr`, `position/pos/bp`, `genotype/allele/gt`.
+The parser auto-detects the delimiter (tab, comma, whitespace, semicolon), handles headers or no headers, and accepts any column name variation   `rsid/snp/variant`, `chromosome/chr`, `position/pos/bp`, `genotype/allele/gt`.
 
 ### File Size Limits
 
@@ -25,7 +25,7 @@ The parser auto-detects the delimiter (tab, comma, whitespace, semicolon), handl
 | VCF (standard mode) | 50 MB | Up to ~1 million |
 | Streaming (multipart upload) | No hard cap | 3 billion+ |
 
-The streaming mode reads the file line-by-line without loading it into memory. Files are never stored on disk — only the parsed variant data is kept.
+The streaming mode reads the file line-by-line without loading it into memory. Files are never stored on disk   only the parsed variant data is kept.
 
 ---
 
@@ -51,7 +51,7 @@ Each entry in these sections includes: genotype, clinical insight, risk level, c
 
 ### 4 Clinical Reports (Deterministic)
 
-These run after the AI analysis using hard-coded rules from FDA warnings and CPIC guidelines — no LLM involved.
+These run after the AI analysis using hard-coded rules from FDA warnings and CPIC guidelines   no LLM involved.
 
 | Report | What it produces |
 |---|---|
@@ -85,15 +85,15 @@ These run after the AI analysis using hard-coded rules from FDA warnings and CPI
 |---|---|
 | HLA-B | `*57:01` abacavir hypersensitivity; `*58:01` allopurinol SJS/TEN; `*15:02` carbamazepine SJS (Asian populations) |
 | HLA-A | `*31:01` carbamazepine DRESS/MPE |
-| G6PD | A- (African), Mediterranean, Canton, Mahidol, Orissa variants — hemolysis risk with rasburicase, primaquine, dapsone |
-| NUDT15 | `*2`–`*6` — thiopurine myelosuppression, especially East/South Asian populations |
-| CYP2B6 | `*6`, `*7`, `*9`, `*16`, `*18`, `*22` — efavirenz toxicity (HIV), bupropion, methadone |
-| NAT2 | `*5`, `*6`, `*7`, `*14` slow acetylators — isoniazid (TB) neuropathy, hydralazine, sulfonamides |
-| CYP2A6 | `*2`, `*7`, `*9`, `*10`, `*17`, `*28` — nicotine metabolism, coumarin, tegafur |
-| F5 | Factor V Leiden (rs6025) — 5× VTE risk heterozygous, 80× homozygous; OCP contraindication |
-| F2 | Prothrombin G20210A (rs1799963) — 3× VTE risk; OCP interaction |
-| IFNL3 | IL28B (rs12979860, rs8099917) — Hepatitis C interferon therapy response prediction |
-| MT-RNR1 | m.1555A>G — permanent aminoglycoside-induced deafness; any single dose can cause it |
+| G6PD | A- (African), Mediterranean, Canton, Mahidol, Orissa variants   hemolysis risk with rasburicase, primaquine, dapsone |
+| NUDT15 | `*2`–`*6`   thiopurine myelosuppression, especially East/South Asian populations |
+| CYP2B6 | `*6`, `*7`, `*9`, `*16`, `*18`, `*22`   efavirenz toxicity (HIV), bupropion, methadone |
+| NAT2 | `*5`, `*6`, `*7`, `*14` slow acetylators   isoniazid (TB) neuropathy, hydralazine, sulfonamides |
+| CYP2A6 | `*2`, `*7`, `*9`, `*10`, `*17`, `*28`   nicotine metabolism, coumarin, tegafur |
+| F5 | Factor V Leiden (rs6025)   5× VTE risk heterozygous, 80× homozygous; OCP contraindication |
+| F2 | Prothrombin G20210A (rs1799963)   3× VTE risk; OCP interaction |
+| IFNL3 | IL28B (rs12979860, rs8099917)   Hepatitis C interferon therapy response prediction |
+| MT-RNR1 | m.1555A>G   permanent aminoglycoside-induced deafness; any single dose can cause it |
 
 The platform also calls the **live CPIC API** (`api.cpicpgx.org`), which extends coverage to 24+ genes and 100+ drugs.
 
@@ -147,11 +147,11 @@ Drug safety alerts are classified across five severity levels:
 
 | Severity | Meaning |
 |---|---|
-| **Critical** | Life-threatening — FDA Boxed Warning level (e.g. codeine + CYP2D6 ultrarapid, 5-FU + DPYD poor) |
-| **Danger** | Serious harm risk — requires alternative drug (e.g. clopidogrel + CYP2C19 poor) |
+| **Critical** | Life-threatening   FDA Boxed Warning level (e.g. codeine + CYP2D6 ultrarapid, 5-FU + DPYD poor) |
+| **Danger** | Serious harm risk   requires alternative drug (e.g. clopidogrel + CYP2C19 poor) |
 | **Warning** | Dose adjustment or close monitoring required |
-| **Caution** | Increased risk — standard precaution applies |
-| **Info** | Informational — no immediate action needed |
+| **Caution** | Increased risk   standard precaution applies |
+| **Info** | Informational   no immediate action needed |
 
 Each alert includes the drug name, gene, variant, alert type (contraindication / major adjustment / monitoring), evidence level (A–D), source (FDA / CPIC / PharmGKB / DPWG / Clinical Guideline), FDA label type (boxed warning / contraindication / warning / precaution), and a full recommendation text.
 
@@ -166,10 +166,10 @@ The drug-drug interaction engine contains 400+ DDI rules and runs against any me
 | DNA upload & all 9 health categories | ✓ | ✓ | ✓ |
 | Dashboard, Genetic Map, Settings | ✓ | ✓ | ✓ |
 | Health insights | ✓ | ✓ | ✓ |
-| Analytics, DNA Playground | — | ✓ | ✓ |
-| Fitness, Nutrition, Drug Response, Reproductive Health, Exercise Genomics, Environmental Sensitivity, Longevity, Food Sensitivities | — | ✓ | ✓ |
-| Full Ancestry Analysis, PDF report download | — | ✓ | ✓ |
-| Experiments, Multi-profile Comparison, Report Templates, Community | — | — | ✓ |
+| Analytics, DNA Playground |   | ✓ | ✓ |
+| Fitness, Nutrition, Drug Response, Reproductive Health, Exercise Genomics, Environmental Sensitivity, Longevity, Food Sensitivities |   | ✓ | ✓ |
+| Full Ancestry Analysis, PDF report download |   | ✓ | ✓ |
+| Experiments, Multi-profile Comparison, Report Templates, Community |   |   | ✓ |
 
 | Plan | Monthly | Yearly |
 |---|---|---|
@@ -177,7 +177,7 @@ The drug-drug interaction engine contains 400+ DDI rules and runs against any me
 | Premium | $99 | $990 |
 | Enterprise | $6,000 | $60,000 |
 
-Payments are processed via **Polar.sh** (global) and **KPay** (Rwanda/Africa — supports mobile money in RWF).
+Payments are processed via **Polar.sh** (global) and **KPay** (Rwanda/Africa   supports mobile money in RWF).
 
 ---
 
@@ -200,6 +200,6 @@ The admin panel (`/admin`) is accessible only to the designated superadmin accou
 
 - It does not perform DNA sequencing. It analyses the output file your lab or consumer kit already produced.
 - It is not a medical device and does not provide clinical diagnoses.
-- Raw DNA files are never stored — only the parsed, structured variant data is persisted.
+- Raw DNA files are never stored   only the parsed, structured variant data is persisted.
 - Variant data sent for AI analysis contains no personally identifiable information (name, email, date of birth).
 - For any variant flagged as Pathogenic or associated with cancer or inherited cardiac conditions, the platform recommends consultation with a licensed genetic counsellor.

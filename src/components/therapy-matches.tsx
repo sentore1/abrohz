@@ -223,7 +223,7 @@ function TherapyDetailModal({
                     <ExternalLink className="h-3 w-3 text-green-600 mt-0.5 shrink-0" />
                     <div>
                       <p className="text-[11px] font-semibold text-green-800">
-                        {trial.nctId} — {trial.phase}
+                        {trial.nctId}   {trial.phase}
                       </p>
                       <p className="text-[10px] text-green-700 leading-relaxed mt-0.5">
                         {trial.title.substring(0, 120)}{trial.title.length > 120 ? "…" : ""}
@@ -260,7 +260,7 @@ function TherapyDetailModal({
 }
 
 // ─────────────────────────────────────────────────────────────
-// Therapy card — now clickable
+// Therapy card   now clickable
 // ─────────────────────────────────────────────────────────────
 
 function TherapyCard({
@@ -487,7 +487,7 @@ export default function TherapyMatches() {
                 FDA-Approved Targeted Therapies ({fdaMatches.length})
               </CardTitle>
               <CardDescription className="text-xs flex items-center justify-between gap-2">
-                <span>Variants in your profile match FDA-approved targeted treatments — click any card for full detail</span>
+                <span>Variants in your profile match FDA-approved targeted treatments   click any card for full detail</span>
                 <Button
                   size="sm"
                   variant="outline"
@@ -554,7 +554,7 @@ export default function TherapyMatches() {
                 <p className="text-sm font-medium">No actionable variants found</p>
                 <p className="text-xs text-center max-w-sm leading-relaxed">
                   Targeted therapies are matched against high-impact variants in cancer-driver
-                  genes like BRCA1/2, EGFR, KRAS, and BRAF. None of your variants matched —
+                  genes like BRCA1/2, EGFR, KRAS, and BRAF. None of your variants matched  
                   which is the expected result for most germline DNA files from 23andMe or
                   AncestryDNA.
                 </p>

@@ -1,23 +1,23 @@
 import React from 'react';
-import Header from '@/components/navbar';
-import Footer from '@/components/footer';
+import { Navigation } from '@/components/landing/navigation';
+import { FooterSection } from '@/components/landing/footer-section';
 import Link from 'next/link';
 
 export default function DataSecurityPage() {
   return (
     <div className="bg-white min-h-screen">
       {/* Header Component */}
-      <Header />
+      <Navigation />
 
-      <div className="max-w-4xl mx-auto px-6 py-12">
+      <div className="w-full px-3 lg:px-4 py-24 lg:py-32 mt-9">
         {/* Title */}
         <h1 className="text-sm font-bold text-gray-900 mb-6">
-          Data Security at 4-DNA.com
+          Data Security at fourdna.com
         </h1>
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we prioritize the security of your personal and genetic data. This page outlines the security measures we have in place to protect your information and how we ensure that your data remains safe and secure throughout its lifecycle.
+          At <span className="font-semibold text-gray-900">fourdna.com</span>, we prioritize the security of your personal and genetic data. This page outlines the security measures we have in place to protect your information and how we ensure that your data remains safe and secure throughout its lifecycle.
         </p>
 
         {/* Security Measures */}
@@ -75,7 +75,7 @@ export default function DataSecurityPage() {
       </div>
 
       {/* Footer Component */}
-      <Footer />
+      <FooterSection />
     </div>
   );
 }

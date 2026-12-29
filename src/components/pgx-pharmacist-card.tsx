@@ -90,7 +90,7 @@ export default function PgxPharmacistCard({ genes, uncoveredGenes = [], patientN
         doc.setTextColor(185, 28, 28);
         doc.setFontSize(10);
         doc.setFont("helvetica", "bold");
-        doc.text("⚠ CONTRAINDICATED — DO NOT PRESCRIBE THESE DRUGS", L + 2, y + 5);
+        doc.text("⚠ CONTRAINDICATED   DO NOT PRESCRIBE THESE DRUGS", L + 2, y + 5);
         y += 10;
 
         for (const g of critical) {
@@ -182,7 +182,7 @@ export default function PgxPharmacistCard({ genes, uncoveredGenes = [], patientN
 
         doc.setFont("helvetica", "normal");
         doc.setTextColor(50, 50, 50);
-        doc.text(g.diplotype || "—", L + 20, y + 3);
+        doc.text(g.diplotype || " ", L + 20, y + 3);
         doc.text((g.phenotype || "Unknown").slice(0, 25), L + 50, y + 3);
 
         const col = ACTION_COLORS[g.actionLevel] || ACTION_COLORS.informational;
@@ -270,14 +270,14 @@ export default function PgxPharmacistCard({ genes, uncoveredGenes = [], patientN
         y += 6;
 
         const emergencyNotes: Record<string, string> = {
-          "RYR1":   "MALIGNANT HYPERTHERMIA RISK — Avoid volatile anaesthetics (halothane, sevoflurane, desflurane, isoflurane) and succinylcholine. Use TIVA (total intravenous anaesthesia). Alert anaesthetist immediately.",
-          "CACNA1S":"MALIGNANT HYPERTHERMIA RISK — See RYR1 note. Avoid volatile anaesthetics. TIVA only.",
-          "DPYD":   "DPYD deficiency — Avoid fluorouracil/capecitabine. Life-threatening toxicity risk.",
-          "TPMT":   "TPMT deficiency — Avoid standard thiopurine doses (azathioprine, mercaptopurine, thioguanine). Severe myelosuppression risk.",
-          "NUDT15": "NUDT15 deficiency — Avoid standard thiopurine doses in Asian patients. Severe myelosuppression risk.",
-          "G6PD":   "G6PD deficiency — Avoid oxidative drugs: primaquine, dapsone, rasburicase, nitrofurantoin, high-dose aspirin.",
-          "HLA-B":  "HLA-B variant — Check CPIC report for specific allele. May indicate abacavir, allopurinol, or carbamazepine hypersensitivity risk.",
-          "HLA-A":  "HLA-A variant — Check CPIC report for carbamazepine hypersensitivity risk (SJS/DRESS).",
+          "RYR1":   "MALIGNANT HYPERTHERMIA RISK   Avoid volatile anaesthetics (halothane, sevoflurane, desflurane, isoflurane) and succinylcholine. Use TIVA (total intravenous anaesthesia). Alert anaesthetist immediately.",
+          "CACNA1S":"MALIGNANT HYPERTHERMIA RISK   See RYR1 note. Avoid volatile anaesthetics. TIVA only.",
+          "DPYD":   "DPYD deficiency   Avoid fluorouracil/capecitabine. Life-threatening toxicity risk.",
+          "TPMT":   "TPMT deficiency   Avoid standard thiopurine doses (azathioprine, mercaptopurine, thioguanine). Severe myelosuppression risk.",
+          "NUDT15": "NUDT15 deficiency   Avoid standard thiopurine doses in Asian patients. Severe myelosuppression risk.",
+          "G6PD":   "G6PD deficiency   Avoid oxidative drugs: primaquine, dapsone, rasburicase, nitrofurantoin, high-dose aspirin.",
+          "HLA-B":  "HLA-B variant   Check CPIC report for specific allele. May indicate abacavir, allopurinol, or carbamazepine hypersensitivity risk.",
+          "HLA-A":  "HLA-A variant   Check CPIC report for carbamazepine hypersensitivity risk (SJS/DRESS).",
         };
 
         for (const g of emergencyGenes) {
@@ -306,7 +306,7 @@ export default function PgxPharmacistCard({ genes, uncoveredGenes = [], patientN
         doc.setTextColor(140, 140, 140);
         doc.setFont("helvetica", "normal");
         doc.text(
-          "FOR INFORMATIONAL PURPOSES ONLY — NOT A SUBSTITUTE FOR CLINICAL JUDGEMENT. Source: 4DNA Pharmacogenomics · cpicpgx.org",
+          "FOR INFORMATIONAL PURPOSES ONLY   NOT A SUBSTITUTE FOR CLINICAL JUDGEMENT. Source: 4DNA Pharmacogenomics · cpicpgx.org",
           pageW / 2, fy, { align: "center" }
         );
         doc.text(`Page ${p}/${totalPages}`, R, fy, { align: "right" });

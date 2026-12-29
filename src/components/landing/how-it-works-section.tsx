@@ -89,7 +89,7 @@ export function HowItWorksSection() {
       id="how-it-works"
       ref={sectionRef}
       className="relative py-24 lg:py-32 text-white overflow-hidden"
-      style={{ backgroundColor: "#2C2C2C" }}
+      style={{ backgroundColor: "#0083FF" }}
     >
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
         <div className="absolute inset-0" style={{
@@ -99,11 +99,11 @@ export function HowItWorksSection() {
 
       <div className="relative z-10 w-full px-3 lg:px-4">
         <div className="mb-16 lg:mb-24">
-          <span className="inline-flex items-center gap-3 text-sm font-mono text-white/50 mb-6">Process</span>
+          <span className="inline-flex items-center gap-3 text-sm font-mono text-white mb-6">Process</span>
           <h2 className={`text-2xl lg:text-3xl font-display tracking-tight transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
             Three steps.
             <br />
-            <span className="text-white/50">Infinite discoveries.</span>
+            <span className="text-white">Infinite discoveries.</span>
           </h2>
         </div>
 
@@ -149,7 +149,7 @@ export function HowItWorksSection() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                               </svg>
                             </div>
-                            <div className="text-[9px] text-white/50 uppercase tracking-wide">Files</div>
+                            <div className="text-[9px] text-white uppercase tracking-wide">Files</div>
                           </div>
                           <div className="text-xl font-bold text-white">1</div>
                         </div>
@@ -169,7 +169,7 @@ export function HowItWorksSection() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                             </div>
-                            <div className="text-[9px] text-white/50 uppercase tracking-wide">Status</div>
+                            <div className="text-[9px] text-white uppercase tracking-wide">Status</div>
                           </div>
                           <div className="flex items-center gap-1">
                             <div className="w-1 h-1 rounded-full bg-white animate-pulse" />
@@ -192,7 +192,7 @@ export function HowItWorksSection() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
                               </svg>
                             </div>
-                            <div className="text-[9px] text-white/50 uppercase tracking-wide">Size</div>
+                            <div className="text-[9px] text-white uppercase tracking-wide">Size</div>
                           </div>
                           <div className="text-xl font-bold text-white">1.2<span className="text-xs text-white/60 ml-0.5">MB</span></div>
                         </div>
@@ -211,7 +211,7 @@ export function HowItWorksSection() {
                           </div>
                           <div>
                             <div className="text-xs font-medium text-white">dna_raw_data.txt</div>
-                            <div className="text-[9px] text-white/40 flex items-center gap-1">
+                            <div className="text-[9px] text-white flex items-center gap-1">
                               <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
@@ -231,7 +231,7 @@ export function HowItWorksSection() {
                       <div className="p-3">
                         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
                           <div className="flex items-center justify-between py-1.5">
-                            <div className="flex items-center gap-1.5 text-[10px] text-white/50">
+                            <div className="flex items-center gap-1.5 text-[10px] text-white">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
                               </svg>
@@ -240,7 +240,7 @@ export function HowItWorksSection() {
                             <span className="text-xs font-semibold text-white">665,124</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <div className="flex items-center gap-1.5 text-[10px] text-white/50">
+                            <div className="flex items-center gap-1.5 text-[10px] text-white">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                               </svg>
@@ -249,7 +249,7 @@ export function HowItWorksSection() {
                             <span className="text-xs font-medium text-white/90">Raw v5</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <div className="flex items-center gap-1.5 text-[10px] text-white/50">
+                            <div className="flex items-center gap-1.5 text-[10px] text-white">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                               </svg>
@@ -258,7 +258,7 @@ export function HowItWorksSection() {
                             <span className="text-xs font-semibold text-white">99.8%</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <div className="flex items-center gap-1.5 text-[10px] text-white/50">
+                            <div className="flex items-center gap-1.5 text-[10px] text-white">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                               </svg>
@@ -267,7 +267,7 @@ export function HowItWorksSection() {
                             <span className="text-xs font-medium text-white/90">Excellent</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <div className="flex items-center gap-1.5 text-[10px] text-white/50">
+                            <div className="flex items-center gap-1.5 text-[10px] text-white">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                               </svg>
@@ -276,7 +276,7 @@ export function HowItWorksSection() {
                             <span className="text-xs font-medium text-white/90">GRCh37</span>
                           </div>
                           <div className="flex items-center justify-between py-1.5">
-                            <div className="flex items-center gap-1.5 text-[10px] text-white/50">
+                            <div className="flex items-center gap-1.5 text-[10px] text-white">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                               </svg>
@@ -290,11 +290,11 @@ export function HowItWorksSection() {
                       {/* Progress Bar */}
                       <div className="px-3 pb-3">
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[9px] text-white/50">Processing</span>
+                          <span className="text-[9px] text-white">Processing</span>
                           <span className="text-[9px] text-white/70 font-medium">100%</span>
                         </div>
-                        <div className="relative w-full h-1 rounded-full bg-white/10 overflow-hidden">
-                          <div className="h-full rounded-full progress-bar bg-white/80" style={{ width: '100%' }} />
+                        <div className="relative w-full h-1 rounded-full bg-white overflow-hidden">
+                          <div className="h-full rounded-full progress-bar bg-white" style={{ width: '100%' }} />
                         </div>
                       </div>
                     </div>
@@ -308,10 +308,10 @@ export function HowItWorksSection() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                             </svg>
                           </div>
-                          <span className="text-[9px] text-white/50 uppercase tracking-wide">Coverage</span>
+                          <span className="text-[9px] text-white uppercase tracking-wide">Coverage</span>
                         </div>
                         <div className="text-sm font-bold text-white">98.7%</div>
-                        <div className="text-[9px] text-white/40">Genome mapped</div>
+                        <div className="text-[9px] text-white">Genome mapped</div>
                       </div>
                       
                       <div className="rounded p-2.5 border border-white/10">
@@ -321,16 +321,16 @@ export function HowItWorksSection() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
-                          <span className="text-[9px] text-white/50 uppercase tracking-wide">Processed</span>
+                          <span className="text-[9px] text-white uppercase tracking-wide">Processed</span>
                         </div>
                         <div className="text-sm font-bold text-white">1.4s</div>
-                        <div className="text-[9px] text-white/40">Upload time</div>
+                        <div className="text-[9px] text-white">Upload time</div>
                       </div>
                     </div>
 
                     {/* Footer Note */}
                     <div className="flex items-center justify-between px-3 py-2 rounded border border-white/[0.08] mt-3">
-                      <span className="text-[10px] text-white/40">Supported providers</span>
+                      <span className="text-[10px] text-white">Supported providers</span>
                       <span className="text-[10px] text-white/60 font-medium">23andMe • Ancestry • MyHeritage • FTDNA</span>
                     </div>
                   </div>
@@ -345,7 +345,7 @@ export function HowItWorksSection() {
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                         </svg>
                       </div>
-                      <div className="text-xs text-white/50 text-center">Processing 665,124 variants</div>
+                      <div className="text-xs text-white text-center">Processing 665,124 variants</div>
                     </div>
                     
                     {/* Stats Grid - Quick Overview */}
@@ -363,10 +363,10 @@ export function HowItWorksSection() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                             </div>
-                            <span className="text-[9px] text-white/50 uppercase tracking-wide">Time</span>
+                            <span className="text-[9px] text-white uppercase tracking-wide">Time</span>
                           </div>
                           <div className="text-sm font-bold text-white">~30s</div>
-                          <div className="text-[8px] text-white/40">Remaining</div>
+                          <div className="text-[8px] text-white">Remaining</div>
                         </div>
                       </div>
                       
@@ -383,10 +383,10 @@ export function HowItWorksSection() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                             </div>
-                            <span className="text-[9px] text-white/50 uppercase tracking-wide">Done</span>
+                            <span className="text-[9px] text-white uppercase tracking-wide">Done</span>
                           </div>
                           <div className="text-sm font-bold text-white">2/4</div>
-                          <div className="text-[8px] text-white/40">Categories</div>
+                          <div className="text-[8px] text-white">Categories</div>
                         </div>
                       </div>
                       
@@ -403,10 +403,10 @@ export function HowItWorksSection() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                               </svg>
                             </div>
-                            <span className="text-[9px] text-white/50 uppercase tracking-wide">Found</span>
+                            <span className="text-[9px] text-white uppercase tracking-wide">Found</span>
                           </div>
                           <div className="text-sm font-bold text-white">107</div>
-                          <div className="text-[8px] text-white/40">Insights</div>
+                          <div className="text-[8px] text-white">Insights</div>
                         </div>
                       </div>
                     </div>
@@ -415,15 +415,15 @@ export function HowItWorksSection() {
                     <div className="rounded p-3 border border-white/10">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-1.5">
-                          <svg className="w-3.5 h-3.5 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                           </svg>
                           <span className="text-xs text-white/60">Overall Progress</span>
                         </div>
                         <span className="text-xs font-semibold text-white">50%</span>
                       </div>
-                      <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                        <div className="h-full rounded-full bg-white/70" style={{ width: '50%' }} />
+                      <div className="relative w-full h-1.5 rounded-full bg-white overflow-hidden">
+                        <div className="h-full rounded-full bg-white" style={{ width: '50%' }} />
                       </div>
                     </div>
                     
@@ -447,10 +447,10 @@ export function HowItWorksSection() {
                               </div>
                               <span className="text-xs font-medium text-white">Health Risks</span>
                             </div>
-                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/80">Complete</span>
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white text-blue-600">Complete</span>
                           </div>
                           <div className="flex items-center justify-between text-[10px] pl-7">
-                            <span className="text-white/40">12,847 variants</span>
+                            <span className="text-white">12,847 variants</span>
                             <span className="text-white/70 font-medium">47 insights</span>
                           </div>
                         </div>
@@ -474,10 +474,10 @@ export function HowItWorksSection() {
                               </div>
                               <span className="text-xs font-medium text-white">Nutrition</span>
                             </div>
-                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/80">Complete</span>
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white text-blue-600">Complete</span>
                           </div>
                           <div className="flex items-center justify-between text-[10px] pl-7">
-                            <span className="text-white/40">8,392 variants</span>
+                            <span className="text-white">8,392 variants</span>
                             <span className="text-white/70 font-medium">28 insights</span>
                           </div>
                         </div>
@@ -499,14 +499,14 @@ export function HowItWorksSection() {
                               </div>
                               <span className="text-xs font-medium text-white">Fitness & Performance</span>
                             </div>
-                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white font-medium">73%</span>
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white text-blue-600 font-medium">73%</span>
                           </div>
                           <div className="pl-7 space-y-1">
-                            <div className="relative w-full h-1 rounded-full bg-white/10 overflow-hidden">
-                              <div className="h-full rounded-full progress-bar-animated bg-white/80" style={{ width: '73%' }} />
+                            <div className="relative w-full h-1 rounded-full bg-white overflow-hidden">
+                              <div className="h-full rounded-full progress-bar-animated bg-white" style={{ width: '73%' }} />
                             </div>
                             <div className="flex items-center justify-between text-[10px]">
-                              <span className="text-white/40">6,124 of 8,431 variants</span>
+                              <span className="text-white">6,124 of 8,431 variants</span>
                               <span className="text-white/70 font-medium">32 insights</span>
                             </div>
                           </div>
@@ -525,13 +525,13 @@ export function HowItWorksSection() {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <div className="w-5 h-5 rounded flex items-center justify-center border border-white/10">
-                                <svg className="w-3 h-3 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                               </div>
                               <span className="text-xs font-medium text-white/70">Traits & Ancestry</span>
                             </div>
-                            <span className="text-[9px] text-white/40">Queued</span>
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white text-blue-600">Queued</span>
                           </div>
                         </div>
                       </div>
@@ -548,13 +548,13 @@ export function HowItWorksSection() {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <div className="w-5 h-5 rounded flex items-center justify-center border border-white/10">
-                                <svg className="w-3 h-3 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                               </div>
                               <span className="text-xs font-medium text-white/70">Drug Response</span>
                             </div>
-                            <span className="text-[9px] text-white/40">Queued</span>
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-white text-blue-600">Queued</span>
                           </div>
                         </div>
                       </div>
@@ -609,7 +609,7 @@ export function HowItWorksSection() {
                               <div className="text-[10px] font-medium text-white/60">Health</div>
                             </div>
                             <div className="text-xl font-bold text-white">47</div>
-                            <div className="text-[9px] text-white/40">insights</div>
+                            <div className="text-[9px] text-white">insights</div>
                           </div>
                         </div>
                         
@@ -630,7 +630,7 @@ export function HowItWorksSection() {
                               <div className="text-[10px] font-medium text-white/60">Fitness</div>
                             </div>
                             <div className="text-xl font-bold text-white">52</div>
-                            <div className="text-[9px] text-white/40">insights</div>
+                            <div className="text-[9px] text-white">insights</div>
                           </div>
                         </div>
                         
@@ -651,20 +651,20 @@ export function HowItWorksSection() {
                               <div className="text-[10px] font-medium text-white/60">Nutrition</div>
                             </div>
                             <div className="text-xl font-bold text-white">28</div>
-                            <div className="text-[9px] text-white/40">insights</div>
+                            <div className="text-[9px] text-white">insights</div>
                           </div>
                         </div>
                       </div>
                       
                       {/* Additional Stats Row */}
                       <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[10px]">
-                        <div className="flex items-center gap-1 text-white/50">
+                        <div className="flex items-center gap-1 text-white">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                           <span>Processed in 2.3s</span>
                         </div>
-                        <div className="flex items-center gap-1 text-white/50">
+                        <div className="flex items-center gap-1 text-white">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                           </svg>
@@ -689,7 +689,7 @@ export function HowItWorksSection() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs font-medium text-white mb-0.5">Cardiovascular Health</div>
-                              <div className="text-[10px] text-white/40 mb-2">12 markers • APOE, LPA, PCSK9</div>
+                              <div className="text-[10px] text-white mb-2">12 markers • APOE, LPA, PCSK9</div>
                               <div className="text-[11px] text-white/60 leading-relaxed">Moderate attention recommended for cholesterol management</div>
                             </div>
                           </div>
@@ -704,7 +704,7 @@ export function HowItWorksSection() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs font-medium text-white mb-0.5">Endurance Performance</div>
-                              <div className="text-[10px] text-white/40 mb-2">8 markers • ACE, ACTN3, PPARA</div>
+                              <div className="text-[10px] text-white mb-2">8 markers • ACE, ACTN3, PPARA</div>
                               <div className="text-[11px] text-white/60 leading-relaxed">Enhanced aerobic capacity and endurance potential</div>
                             </div>
                           </div>
@@ -719,7 +719,7 @@ export function HowItWorksSection() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs font-medium text-white mb-0.5">Lactose Metabolism</div>
-                              <div className="text-[10px] text-white/40 mb-2">3 markers • LCT gene</div>
+                              <div className="text-[10px] text-white mb-2">3 markers • LCT gene</div>
                               <div className="text-[11px] text-white/60 leading-relaxed">Full lactase persistence - normal dairy digestion</div>
                             </div>
                           </div>
@@ -729,7 +729,7 @@ export function HowItWorksSection() {
 
                     {/* Footer Stats */}
                     <div className="flex items-center justify-between px-3 py-2 rounded bg-white/[0.03] border border-white/[0.08]">
-                      <span className="text-[10px] text-white/40">Analysis time: 2.3s</span>
+                      <span className="text-[10px] text-white">Analysis time: 2.3s</span>
                       <button className="text-[10px] text-white/80 hover:text-white font-medium">View All →</button>
                     </div>
                   </div>
@@ -738,7 +738,7 @@ export function HowItWorksSection() {
 
               {/* Dashboard Footer */}
               <div className="px-6 py-3 border-t border-white/10 flex items-center justify-between backdrop-blur-sm" style={{ background: 'rgba(255,255,255,0.03)' }}>
-                <div className="text-[10px] text-white/50 flex items-center gap-1.5">
+                <div className="text-[10px] text-white flex items-center gap-1.5">
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>

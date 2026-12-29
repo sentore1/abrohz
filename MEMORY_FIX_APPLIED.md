@@ -104,7 +104,7 @@ Upload `test-files/synthetic-1000k-variants.txt`
 In the Next.js terminal, you should see:
 ```
 [ContaboClient] Filtered during streaming: kept X significant + Y other variants (discarded Z low-priority)
-[ContaboClient] Done in 30.5s — 2,500 results, 100% coverage
+[ContaboClient] Done in 30.5s   2,500 results, 100% coverage
 ```
 
 ---

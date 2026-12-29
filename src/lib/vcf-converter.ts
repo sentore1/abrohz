@@ -9,16 +9,16 @@
  *   - ##fileformat=VCFv4.1 header
  *   - ##reference line (hg19 or hg38)
  *   - #CHROM POS ID REF ALT QUAL FILTER INFO FORMAT SAMPLE column layout
- *   - GT format field — phased (|) or unphased (/)
+ *   - GT format field   phased (|) or unphased (/)
  *   - Only SNP positions; multi-allelic sites expressed as separate rows
  *
  * Limitations of this converter:
  *   - REF allele is inferred from the genotype (first base seen in population).
- *     For PharmCAT this is acceptable — the star-allele matching is rsID-based,
+ *     For PharmCAT this is acceptable   the star-allele matching is rsID-based,
  *     not REF/ALT sequence–based.
  *   - No phasing information is available from flat files; all GTs are written
  *     as unphased (0/0, 0/1, 1/1). PharmCAT will apply population-based phasing.
- *   - Variants with no rsID (position-only keys) are omitted — PharmCAT cannot
+ *   - Variants with no rsID (position-only keys) are omitted   PharmCAT cannot
  *     match them to star alleles.
  *   - Structural variants / indels (genotype containing I or D) are omitted.
  *
@@ -49,7 +49,7 @@ export interface ConversionResult {
 
 // ─────────────────────────────────────────────────────────────
 // CPIC PGx rsID allowlist
-// Only these rsIDs matter for PharmCAT — writing all 600K variants
+// Only these rsIDs matter for PharmCAT   writing all 600K variants
 // from a 23andMe file would be wasteful and would hit PharmCAT's
 // file-size limits. This list covers all CPIC Level A/B gene panels.
 // ─────────────────────────────────────────────────────────────
@@ -107,9 +107,9 @@ const PGX_RSID_SET = new Set([
 
 /**
  * Given a two-base genotype string (e.g. "AG") and the rsID, derive:
- *   REF — the reference allele (lexicographically first base used as proxy)
- *   ALT — the alternate allele (second unique base, or "." if homozygous ref)
- *   GT  — VCF genotype field (0/0, 0/1, 1/1)
+ *   REF   the reference allele (lexicographically first base used as proxy)
+ *   ALT   the alternate allele (second unique base, or "." if homozygous ref)
+ *   GT    VCF genotype field (0/0, 0/1, 1/1)
  *
  * For PharmCAT, the REF/ALT distinction is secondary to the rsID match.
  * We use the convention: REF = lexicographically first allele observed.
@@ -120,7 +120,7 @@ function derivVcfFields(genotype: string): {
   const invalid = { ref: ".", alt: ".", gt: "./.", valid: false };
   if (!genotype || genotype.length < 1) return invalid;
 
-  // Normalise — take first two characters, uppercase
+  // Normalise   take first two characters, uppercase
   const g = genotype.replace(/[^ATCGatcg]/g, "").toUpperCase();
   if (g.length === 0) return invalid;
 
@@ -154,7 +154,7 @@ function derivVcfFields(genotype: string): {
  *
  * @param originalGeneticData  The parsed variant map from parseDnaFile()
  * @param sampleName           Sample name for the VCF column header
- * @param filterToPgx          If true (default), only emit PGx rsIDs — keeps
+ * @param filterToPgx          If true (default), only emit PGx rsIDs   keeps
  *                             the VCF tiny and within PharmCAT's limits.
  *                             Set false to emit all variants (not recommended).
  */
@@ -189,7 +189,7 @@ export function flatToMinimalVcf(
   });
 
   for (const [rsid, v] of entries) {
-    // Skip position-only keys (no rsID) — PharmCAT can't use them
+    // Skip position-only keys (no rsID)   PharmCAT can't use them
     if (!rsid.startsWith('rs') && !rsid.match(/^rs\d+$/i)) {
       skipped++;
       continue;

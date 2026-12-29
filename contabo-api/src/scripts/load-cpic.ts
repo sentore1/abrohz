@@ -66,7 +66,7 @@ function makePool(): Pool {
 }
 
 // ─────────────────────────────────────────────────────────────
-// HTTP (no extra deps — native Node https)
+// HTTP (no extra deps   native Node https)
 // ─────────────────────────────────────────────────────────────
 
 function fetchJson(url: string): Promise<any> {
@@ -108,7 +108,7 @@ async function fetchAll(endpoint: string, params = ''): Promise<any[]> {
 }
 
 // ─────────────────────────────────────────────────────────────
-// DDL — idempotent
+// DDL   idempotent
 // ─────────────────────────────────────────────────────────────
 
 const DDL = `
@@ -251,7 +251,7 @@ async function loadCpic(): Promise<void> {
       const pairRecs = recsByDrug.get(drugId) || [];
 
       if (pairRecs.length === 0) {
-        // Header-only row — pair exists but no phenotype breakdown yet
+        // Header-only row   pair exists but no phenotype breakdown yet
         await client.query(
           `INSERT INTO pgx_guidelines
              (gene, drug, drug_id, cpic_level, guideline_id, cpic_version, source)

@@ -273,7 +273,7 @@ const THERAPY_RULES: VariantTherapyRule[] = [
         evidence: 'ALEX trial. First-line for ALK+ NSCLC.',
         fdaApproved: true,
         oncokbLevel: '1',
-        notes: 'CNS activity — crosses blood-brain barrier.',
+        notes: 'CNS activity   crosses blood-brain barrier.',
       },
       {
         drug: 'lorlatinib',
@@ -295,14 +295,14 @@ const THERAPY_RULES: VariantTherapyRule[] = [
     alteration: 'APOE variant',
     therapies: [
       {
-        drug: 'N/A — clinical monitoring',
+        drug: 'N/A   clinical monitoring',
         drugClass: 'Risk management',
         level: 'Not-Indicated',
         indication: 'Alzheimer\'s disease risk assessment',
         evidence: 'APOE e4 increases Alzheimer risk 3-15x. No targeted therapy currently FDA-approved, but informs clinical monitoring.',
         fdaApproved: false,
         oncokbLevel: '',
-        notes: 'Aducanumab (Aduhelm) FDA-approved for Alzheimer\'s — efficacy debated. APOE4 carriers have higher ARIA risk.',
+        notes: 'Aducanumab (Aduhelm) FDA-approved for Alzheimer\'s   efficacy debated. APOE4 carriers have higher ARIA risk.',
       },
     ],
   },
@@ -317,7 +317,7 @@ const THERAPY_RULES: VariantTherapyRule[] = [
         drug: 'codeine',
         drugClass: 'Opioid analgesic',
         level: 'FDA-Approved',
-        indication: 'Pain management — AVOID in poor metabolizers',
+        indication: 'Pain management   AVOID in poor metabolizers',
         evidence: 'FDA Boxed Warning. CYP2D6 poor metabolizers cannot activate codeine.',
         fdaApproved: true,
         oncokbLevel: '',
@@ -404,13 +404,13 @@ export function matchTherapies(
   // Immunotherapy eligibility from biomarkers
   const immunotherapyEligible = biomarkers?.immunotherapyEligible || false;
   const immunotherapyRationale = immunotherapyEligible
-    ? `TMB ${biomarkers?.tmb.classification} and/or ${biomarkers?.msi.status} — eligible for checkpoint inhibitor therapy (pembrolizumab, nivolumab).`
+    ? `TMB ${biomarkers?.tmb.classification} and/or ${biomarkers?.msi.status}   eligible for checkpoint inhibitor therapy (pembrolizumab, nivolumab).`
     : 'No immunotherapy biomarkers identified (TMB-Low, MSS).';
 
   // PARP inhibitor
   const parpInhibitorCandidate = biomarkers?.parpInhibitorCandidate || false;
   const parpRationale = parpInhibitorCandidate
-    ? `HRD ${biomarkers?.hrd.status} — candidate for PARP inhibitor therapy.`
+    ? `HRD ${biomarkers?.hrd.status}   candidate for PARP inhibitor therapy.`
     : 'No HRD biomarkers identified.';
 
   // Summary
@@ -451,7 +451,7 @@ export function getFdaApprovedTherapies(
 /**
  * Enrich therapy matches with live OncoKB data.
  * Queries OncoKB API for each variant with a known cancer gene.
- * Non-fatal — returns hardcoded results if OncoKB is unavailable.
+ * Non-fatal   returns hardcoded results if OncoKB is unavailable.
  *
  * Call this after matchTherapies() to add OncoKB-sourced matches
  * on top of the hardcoded rules.
@@ -510,11 +510,11 @@ export async function enrichWithOncoKb(
           evidence:     ONCOKB_LEVEL_LABELS[level] || level,
           fdaApproved:  treatment.fdaApproved,
           oncokbLevel:  level.replace('LEVEL_', ''),
-          notes:        `OncoKB: ${annotation.oncogenic} — ${annotation.mutationEffect}`,
+          notes:        `OncoKB: ${annotation.oncogenic}   ${annotation.mutationEffect}`,
         });
       }
     } catch {
-      // Non-fatal — continue without OncoKB enrichment for this variant
+      // Non-fatal   continue without OncoKB enrichment for this variant
     }
   }
 

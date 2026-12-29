@@ -1,15 +1,15 @@
 import React from 'react';
-import Header from '@/components/navbar';
-import Footer from '@/components/footer';
+import { Navigation } from '@/components/landing/navigation';
+import { FooterSection } from '@/components/landing/footer-section';
 import Link from 'next/link';   
 
 export default function PrivacyTermsPage() {
   return (
     <div className="bg-white min-h-screen">
       {/* Header Component */}
-      <Header />
+      <Navigation />
 
-      <div className="max-w-4xl mx-auto px-6 py-12">
+      <div className="w-full px-3 lg:px-4 py-24 lg:py-32 mt-9">
         {/* Title */}
         <h1 className="text-sm font-bold text-gray-900 mb-6">
           Privacy Policy & Terms of Service
@@ -80,7 +80,7 @@ export default function PrivacyTermsPage() {
       </div>
 
       {/* Footer Component */}
-      <Footer />
+      <FooterSection />
     </div>
   );
 }

@@ -125,7 +125,7 @@ for (let i = 0; i < 1,000,000; i += 10,000) {
 [Analyze] Progress: 500,000 / 1,000,000 queried, 325,000 found
 [Analyze] Progress: 750,000 / 1,000,000 queried, 487,500 found
 [Analyze] Progress: 1,000,000 / 1,000,000 queried, 654,321 found
-[ContaboClient] Done in 42.3s — 654,321 results, 65% coverage
+[ContaboClient] Done in 42.3s   654,321 results, 65% coverage
 ```
 
 **Time:** 20-50 seconds (was 30-90s before optimization) ⚡

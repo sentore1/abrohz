@@ -165,14 +165,14 @@ Uploading... 70.25 MB
 [Analyze] Progress: 500,000 / 1,000,000 queried, 325,000 found
 [Analyze] Progress: 750,000 / 1,000,000 queried, 487,500 found
 [Analyze] Progress: 1,000,000 / 1,000,000 queried, 654,321 found
-[ContaboClient] Done in 42.3s — 654,321 results, 65% coverage
+[ContaboClient] Done in 42.3s   654,321 results, 65% coverage
 
 # Categorization (analyze-dna route)
 [Analysis abc123] Categorising 654,321 variants into health sections...
 [Analysis abc123] Filtered to 2,456 significant variants for storage
 
 # Complete
-[Analysis abc123] Complete — 1,000,000 variants processed.
+[Analysis abc123] Complete   1,000,000 variants processed.
 Status: completed ✅
 ```
 
@@ -307,7 +307,7 @@ Results (9 sections):
 
 If you're still concerned about specific results, check the server logs to verify:
 - `[Parser] Complete: XXX,XXX valid variants` ← Should show ~1M
-- `[ContaboClient] Done in Xs — XXX,XXX results` ← Should show ~650K
+- `[ContaboClient] Done in Xs   XXX,XXX results` ← Should show ~650K
 - `[Analysis XXX] Filtered to XXX significant variants` ← Should show 1K-5K
 
 **Everything is working as designed!** 🎯

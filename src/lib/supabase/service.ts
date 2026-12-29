@@ -1,6 +1,6 @@
 /**
  * Supabase service-role client
- * Use ONLY in server-side background jobs — never expose to clients.
+ * Use ONLY in server-side background jobs   never expose to clients.
  * Bypasses Row Level Security, so only use where you own the operation.
  */
 import { createClient } from "@supabase/supabase-js";

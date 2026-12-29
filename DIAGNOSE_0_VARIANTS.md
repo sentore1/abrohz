@@ -3,7 +3,7 @@
 ## ✅ What We Know:
 1. ClickHouse is running ✅
 2. Contabo API processes 1M variants successfully ✅ 
-3. Backend logs show: `[Analyze] Done in 32554ms — 1,000,000 from DB` ✅
+3. Backend logs show: `[Analyze] Done in 32554ms   1,000,000 from DB` ✅
 4. BUT frontend shows: "0 variants analyzed" ❌
 
 ## 🎯 Root Cause Analysis:
@@ -48,16 +48,16 @@ This will show:
 **In Next.js Terminal (Terminal 21), look for:**
 ```
 [ContaboClient] Sending 1,000,000 variants (NDJSON stream)...
-[ContaboClient] Done in X.Xs — X results received
+[ContaboClient] Done in X.Xs   X results received
 [Analysis XXX] Received X results from stream
 [Analysis XXX] Filtered to X significant variants for storage
-[Analysis XXX] Complete — 1,000,000 variants processed
+[Analysis XXX] Complete   1,000,000 variants processed
 ```
 
 **In Contabo API Terminal, look for:**
 ```
 [Parallel] 🎉 Complete! Processed 1,000,000 items
-[Analyze] Done in XXXms — 1,000,000 from DB, 0 from Groq
+[Analyze] Done in XXXms   1,000,000 from DB, 0 from Groq
 ```
 
 ### **Step 4: Interpret Results**
@@ -136,9 +136,9 @@ Debug Script Output:
 
 Next.js Logs:
   [ContaboClient] Sending 1,000,000 variants (NDJSON stream)...
-  [ContaboClient] Done in 5.2s — 100,000 results received
+  [ContaboClient] Done in 5.2s   100,000 results received
   [Analysis XXX] Filtered to 2,500 significant variants for storage
-  [Analysis XXX] Complete — 1,000,000 variants processed
+  [Analysis XXX] Complete   1,000,000 variants processed
 
 Frontend:
   "1,000,000 variants analyzed"

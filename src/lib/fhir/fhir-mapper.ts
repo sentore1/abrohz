@@ -121,7 +121,7 @@ export interface FhirBundle {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Mapper — converts analysis results to FHIR resources
+// Mapper   converts analysis results to FHIR resources
 // ─────────────────────────────────────────────────────────────
 
 export interface FhirMappingInput {

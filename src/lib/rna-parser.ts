@@ -6,7 +6,7 @@
  */
 
 // ─────────────────────────────────────────────────────────────
-// .gz decompression — works in Node.js (server-side only)
+// .gz decompression   works in Node.js (server-side only)
 // ─────────────────────────────────────────────────────────────
 
 function decompressGzip(buffer: Buffer): string {
@@ -32,11 +32,11 @@ export interface RawGeneEntry {
   raw_count?: number;
   /** Linear fold-change if the file includes a comparison column */
   fold_change?: number;
-  /** log₂ fold-change — the standard DE unit (DESeq2 / edgeR "logFC" column) */
+  /** log₂ fold-change   the standard DE unit (DESeq2 / edgeR "logFC" column) */
   log2fc?:    number;
   /** Nominal p-value from differential expression test */
   pvalue?:    number;
-  /** BH-adjusted p-value (padj / FDR) — primary significance filter */
+  /** BH-adjusted p-value (padj / FDR)   primary significance filter */
   padj?:      number;
   /** Wald / likelihood-ratio test statistic (optional, for display) */
   stat?:      number;
@@ -402,10 +402,10 @@ export function classifyExpression(gene: RawGeneEntry): "high" | "normal" | "low
     const absL2fc = Math.abs(gene.log2fc);
     if (sig) {
       if (absL2fc >= 1) return gene.log2fc > 0 ? "high" : "low";
-      // Statistically significant but small change — still flag
+      // Statistically significant but small change   still flag
       if (absL2fc >= 0.5) return gene.log2fc > 0 ? "high" : "low";
     }
-    // Not significant — treat as normal regardless of fold-change noise
+    // Not significant   treat as normal regardless of fold-change noise
     return "normal";
   }
 

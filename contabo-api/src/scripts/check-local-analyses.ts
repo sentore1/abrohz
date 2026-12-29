@@ -47,7 +47,7 @@ async function check() {
       console.log(`\nLatest (status: ${latest.status}):`);
       const r = latest.results as any;
       if (r?.progress) {
-        console.log(`  Progress: ${r.progress.pct}% — ${r.progress.message}`);
+        console.log(`  Progress: ${r.progress.pct}%   ${r.progress.message}`);
       }
     }
     process.exit(0);
@@ -99,7 +99,7 @@ async function check() {
   if (r.drug_response && Object.keys(r.drug_response).length > 0) {
     console.log('\nSample drug variants:');
     Object.entries(r.drug_response).slice(0, 3).forEach(([rsid, v]: any) => {
-      console.log(`  ${rsid} (${v.genotype}) — ${v.gene || '?'} — ${(v.insight || '').substring(0, 70)}...`);
+      console.log(`  ${rsid} (${v.genotype})   ${v.gene || '?'}   ${(v.insight || '').substring(0, 70)}...`);
     });
   }
 

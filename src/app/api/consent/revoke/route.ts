@@ -1,5 +1,5 @@
 /**
- * POST /api/consent/revoke — Revoke consent for a data use type
+ * POST /api/consent/revoke   Revoke consent for a data use type
  */
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";

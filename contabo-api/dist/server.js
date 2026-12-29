@@ -58,7 +58,7 @@ app.use((err, _req, res, _next) => {
 const server = app.listen(PORT, () => {
     console.log(`
 ╔════════════════════════════════════════╗
-║   4DNA Variant API — Running           ║
+║   4DNA Variant API   Running           ║
 ║   http://localhost:${PORT}               ║
 ║   Environment: ${process.env.NODE_ENV || 'development'}            ║
 ╚════════════════════════════════════════╝

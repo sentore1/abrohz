@@ -229,12 +229,12 @@ export class SubscriptionService {
     });
 
     if (!userId) {
-      console.error("No userId in subscription metadata — cannot save subscription");
+      console.error("No userId in subscription metadata   cannot save subscription");
       return;
     }
 
     if (!data.current_period_end) {
-      console.error("No current_period_end in subscription data — cannot save subscription");
+      console.error("No current_period_end in subscription data   cannot save subscription");
       return;
     }
 

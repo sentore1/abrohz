@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import { AnimatedDualOrbit } from "./animated-dual-orbit";
 import { BookingModal } from "./booking-modal";
 import { WaitlistModal } from "./waitlist-modal";
 
@@ -43,14 +42,16 @@ export function CtaSection() {
             style={{ background: `radial-gradient(600px circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(0,0,0,0.15), transparent 40%)` }}
           />
           <div className="relative z-10 py-16 lg:py-24">
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
+            <div className="flex flex-col lg:flex-row items-start justify-between gap-12">
               <div className="flex-1">
                 <h2 className="text-4xl lg:text-7xl font-display tracking-tight mb-8 leading-[0.95]">
                   Ready to unlock
                   <br />
                   your genetic potential?
                 </h2>
-                <p className="text-xl text-muted-foreground mb-12 leading-relaxed max-w-xl">
+              </div>
+              <div className="flex-1 lg:max-w-xl">
+                <p className="text-xl text-muted-foreground mb-12 leading-relaxed">
                   Join thousands of people discovering personalized health insights from their DNA. 
                   Start free, learn infinitely.
                 </p>
@@ -66,16 +67,12 @@ export function CtaSection() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-9 px-6 text-sm rounded-full border-foreground/20 hover:bg-foreground/5"
+                    className="h-9 px-6 text-sm border-foreground/20 hover:bg-foreground/5"
                     onClick={() => setBookingModalOpen(true)}
                   >
                     Book a demo
                   </Button>
                 </div>
-                <p className="text-sm text-muted-foreground mt-8 font-mono">No credit card required</p>
-              </div>
-              <div className="hidden lg:flex items-center justify-center w-[480px] h-[480px] shrink-0 -ml-64 mr-0">
-                <AnimatedDualOrbit />
               </div>
             </div>
           </div>

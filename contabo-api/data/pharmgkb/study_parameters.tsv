@@ -17874,7 +17874,7 @@ Study Parameters ID	Variant Annotation ID	Study Type	Study Cases	Study Controls	
 1454647340	1454647320	case series	1		prior MH episode, muscle biopsy, and caffeine–halothane contracture testing	Study Cohort										Latino
 1447645631	1447645629		1			Unknown						OR				East Asian
 1454662194	1454662186		294		infliximab discontinuation in Japanese patients with inflammatory bowel disease	Study Cohort	0.07	*05:05			= 4.42e-4					East Asian
-1454649926	1454649920	prospective	71		Multivariate logistic regression analysis—predictors of statin-related adverse events	Study Cohort					= 0.002	OR	7.4	2.1	26.7	European
+1454649926	1454649920	prospective	71		Multivariate logistic regression analysis predictors of statin-related adverse events	Study Cohort					= 0.002	OR	7.4	2.1	26.7	European
 1454657799	1454657789		27	106	Cases = arthralgia, controls = no adverse reaction. P value for diplotype	Study Cohort					= 0.022					Near Eastern
 1454657844	1454657838		27	106	Cases = arthralgia, controls = no adverse reaction. P value for diplotype	Study Cohort					= 0.022					Near Eastern
 1454660928	1454660922		274		pediatric patients with de-novo B-ALL born in nine different states of Mexico	Study Cohort	0.002	G								Latino
@@ -20993,7 +20993,7 @@ Study Parameters ID	Variant Annotation ID	Study Type	Study Cases	Study Controls	
 1449154650	1449154644	clinical trial	248	256	NCT02347657; change in % of predicted FEV1 through wk 24 between treatment or control (95% CI) 4.0 (3.1 to 4.8)	Study Cohort					< 0.001	OR				Multiple groups
 1449154653	1449154644	clinical trial	248	256	NCT02347657; Relative change from baseline in percentage of predicted FEV1 through wk 24 (95% CI) 6.8 (5.3 to 8.3)	Study Cohort					< 0.001	OR				Multiple groups
 1449154677	1449154644	clinical trial	248	256	NCT02347657; Absolute change from baseline in CFQ-R respiratory domain score through wk 24 (95% CI) 5.1 (3.2 to 7.0)	Study Cohort						OR				Multiple groups
-1449154682	1449154644	clinical trial	248	256	NCT02347657 ; Absolute change from baseline in sweat chloride concentration through wk 24 (95% CI) — mmol/liter-10.1 (-11.4 to -8.8)	Study Cohort						OR				Multiple groups
+1449154682	1449154644	clinical trial	248	256	NCT02347657 ; Absolute change from baseline in sweat chloride concentration through wk 24 (95% CI)   mmol/liter-10.1 (-11.4 to -8.8)	Study Cohort						OR				Multiple groups
 1444665888	1444665886	cohort	385		Chronic Hepatitis C; p-value is for univariate nonparametric analysis of predictors of SVR in GT1(d) patients. In patients infected with HCV genotypes 2/3 (p=0.02) and 3 (p<0.05) the SNP was also significantly associated with SVR.	Disease					< 0.01	OR				European
 1444667943	1444665886	cohort	466		Chronic Hepatitis C; p-value is for a multivariate logistic regression analysis of significant predictors of SVR in patients infected with HCV genotype 1 on dual and triple therapy. The SNP was not significant predictor.	Disease					> 0.05	OR				European
 1445403176	1445403174	cohort	154		Hydroxybupropion levels	Study Cohort					= 0.001	OR				African American/Afro-Caribbean
@@ -34359,9 +34359,9 @@ Study Parameters ID	Variant Annotation ID	Study Type	Study Cases	Study Controls	
 1454515783	1454515106		137		levels of the 6-MMP metabolite	Drug					= 0.005					European
 1454516720	1454516700	case series	2		Patient A, Age: 8 Male, N1303K (c.3909C >G; p. Asn1303Lys)/G542X (c.1624G >T; p. Gly542Ter).; Patient B, Age: 35 Female N1303K (c.3909C >G; p. Asn1303Lys)/R553X (c.1657C >T; p. Arg553Ter)	Study Cohort										Unknown
 1454516882	1454516861		1257		CDR (dividing the measured trough; concentration by the daily dosage)	Study Cohort					< 0.44					European
-1454556220	1454556184	clinical trial	18		Tmax—time to maximum plasma concentration, 60mg dose,	Study Cohort					= 0.005227					Unknown
-1454556242	1454556261	clinical trial	18		Cmax—maximum plasma concentration, 60mg dose,	Study Cohort					= 0.013					Unknown
-1454556255	1454556250	clinical trial	18		Cmax—maximum plasma concentration, 60mg dose,	Study Cohort					= 0.018					Unknown
+1454556220	1454556184	clinical trial	18		Tmax time to maximum plasma concentration, 60mg dose,	Study Cohort					= 0.005227					Unknown
+1454556242	1454556261	clinical trial	18		Cmax maximum plasma concentration, 60mg dose,	Study Cohort					= 0.013					Unknown
+1454556255	1454556250	clinical trial	18		Cmax maximum plasma concentration, 60mg dose,	Study Cohort					= 0.018					Unknown
 1454557660	1454557640		124		patients with AMI taking daily doses of 100 mg of ASA and 75 mg of clopidogrel for 7 days, Thienopyridine Resistance	Study Cohort					= 0.424					Unknown
 1454557666	1454557682		124		patients with AMI taking daily doses of 100 mg of ASA and 75 mg of clopidogrel for 7 days, Thienopyridine Resistance	Study Cohort					= 0.488					Unknown
 1454557672	1454557667		124		patients with AMI taking daily doses of 100 mg of ASA and 75 mg of clopidogrel for 7 days, Thienopyridine Resistance	Study Cohort					= 1.0					Unknown

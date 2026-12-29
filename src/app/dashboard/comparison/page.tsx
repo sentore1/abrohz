@@ -104,7 +104,7 @@ function compareAnalyses(
     const after  = newerGenes.get(gene);
 
     if (!before && after) {
-      geneDiffs.push({ gene, changeType: "new", after, detail: `${gene} now detected — ${after.diplotype} (${after.phenotype})` });
+      geneDiffs.push({ gene, changeType: "new", after, detail: `${gene} now detected   ${after.diplotype} (${after.phenotype})` });
       continue;
     }
     if (before && !after) {
@@ -339,7 +339,7 @@ export default function ComparisonPage() {
                 <p className="text-sm font-semibold text-blue-900">{error}</p>
                 <p className="text-xs text-blue-700 mt-1 leading-relaxed">
                   Each time you upload a DNA file, the platform stores a new analysis.
-                  Upload a second file — even from a different kit or a re-export — to
+                  Upload a second file   even from a different kit or a re-export   to
                   enable the comparison view.
                 </p>
                 <Button

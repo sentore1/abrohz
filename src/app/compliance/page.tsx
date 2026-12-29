@@ -1,14 +1,14 @@
 import Link from "next/link";
-import Header from "@/components/navbar";
-import Footer from "@/components/footer";
+import { Navigation } from "@/components/landing/navigation";
+import { FooterSection } from "@/components/landing/footer-section";
 
 export default function GDPRCompliancePage() {
   return (
     <div className="bg-white min-h-screen">
       {/* Header Component */}
-      <Header />
+      <Navigation />
 
-      <div className="max-w-4xl mx-auto px-6 py-12">
+      <div className="w-full px-3 lg:px-4 py-24 lg:py-32 mt-9">
         {/* Back Home Link */}
         <Link href="/" passHref>
           <button className="text-gray-600 hover:text-gray-800 mb-6">
@@ -18,12 +18,12 @@ export default function GDPRCompliancePage() {
 
         {/* Title */}
         <h1 className="text-sm font-bold text-gray-900 mb-6">
-          GDPR Compliance at 4-DNA.com
+          GDPR Compliance at fourdna.com
         </h1>
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we take privacy and data protection seriously. In line with the General Data Protection Regulation (GDPR), we are committed to safeguarding your personal data and ensuring your privacy rights are respected.
+          At <span className="font-semibold text-gray-900">fourdna.com</span>, we take privacy and data protection seriously. In line with the General Data Protection Regulation (GDPR), we are committed to safeguarding your personal data and ensuring your privacy rights are respected.
         </p>
 
         {/* GDPR Overview */}
@@ -33,7 +33,7 @@ export default function GDPRCompliancePage() {
             The General Data Protection Regulation (GDPR) is a European Union regulation that governs the processing of personal data. It ensures that individuals' privacy and data rights are protected and that organizations handle personal data responsibly.
           </p>
           <p className="text-sm text-gray-700 mb-4">
-            GDPR applies to all companies and organizations that collect or process personal data of individuals residing in the EU, regardless of the company's location. At 4-DNA.com, we fully comply with GDPR requirements to give you control over your personal data.
+            GDPR applies to all companies and organizations that collect or process personal data of individuals residing in the EU, regardless of the company's location. At fourdna.com, we fully comply with GDPR requirements to give you control over your personal data.
           </p>
         </section>
 
@@ -53,7 +53,7 @@ export default function GDPRCompliancePage() {
           </ul>
         </section>
 
-        {/* Data Processing at 4-DNA.com */}
+        {/* Data Processing at fourdna.com */}
         <section className="mb-12">
           <h2 className="text-sm font-semibold text-gray-900 mb-4">How We Process Your Data</h2>
           <p className="text-sm text-gray-700 mb-4">
@@ -82,7 +82,7 @@ export default function GDPRCompliancePage() {
             To exercise any of your rights under GDPR, or if you have questions about how we handle your data, please contact us at:
           </p>
           <p className="text-sm text-gray-700 mb-4">
-            <strong>Email:</strong> <a href="mailto:support@4-dna.com" className="text-gray-600 hover:text-gray-800">support@4-dna.com</a>
+            <strong>Email:</strong> <a href="mailto:support@fourdna.com" className="text-gray-600 hover:text-gray-800">support@fourdna.com</a>
           </p>
           <p className="text-sm text-gray-700 mb-4">
             We are committed to responding to your requests within the timelines established by the GDPR.
@@ -91,7 +91,7 @@ export default function GDPRCompliancePage() {
       </div>
 
       {/* Footer Component */}
-      <Footer />
+      <FooterSection />
     </div>
   );
 }

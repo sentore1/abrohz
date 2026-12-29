@@ -284,7 +284,7 @@ export function classifyCnv(variant: CnvVariant): CnvClassification {
 
 /**
  * Check if a CNV affects a pharmacogenomic gene.
- * Uses TWO methods — either is sufficient:
+ * Uses TWO methods   either is sufficient:
  *   1. Gene-name annotation in INFO (GENE=CYP2D6)
  *   2. Genomic coordinate overlap with known PGx loci
  *      (catches unannotated SVs that span the right region)
@@ -312,7 +312,7 @@ export function isPharmacogenomicCnv(variant: CnvVariant): boolean {
   const overlaps = (locusChrom: string, locusStart: number, locusEnd: number): boolean =>
     chrom === locusChrom && start <= locusEnd && end >= locusStart;
 
-  // CYP2D6 — the most critical (deletion = *5, duplication = ultrarapid)
+  // CYP2D6   the most critical (deletion = *5, duplication = ultrarapid)
   if (overlaps('22', 42_522_500, 42_562_400)) return true;  // GRCh38
   if (overlaps('22', 42_477_972, 42_529_972)) return true;  // GRCh37/hg19
 
@@ -326,16 +326,16 @@ export function isPharmacogenomicCnv(variant: CnvVariant): boolean {
   if (overlaps('7', 99_245_714, 99_277_621))  return true;  // CYP3A4 GRCh38
   if (overlaps('7', 99_652_770, 99_784_168))  return true;  // CYP3A5 GRCh38
 
-  // DPYD — fluoropyrimidine toxicity
+  // DPYD   fluoropyrimidine toxicity
   if (overlaps('1', 97_541_298, 98_388_615))  return true;  // GRCh38
 
-  // TPMT — thiopurine toxicity
+  // TPMT   thiopurine toxicity
   if (overlaps('6', 18_128_312, 18_155_762))  return true;  // GRCh38
 
-  // SLCO1B1 — statin myopathy
+  // SLCO1B1   statin myopathy
   if (overlaps('12', 21_283_020, 21_395_730)) return true;  // GRCh38
 
-  // GSTT1 / GSTM1 — common null-allele deletions
+  // GSTT1 / GSTM1   common null-allele deletions
   if (overlaps('22', 24_373_193, 24_384_512)) return true;  // GSTT1 GRCh38
   if (overlaps('1',  110_230_418, 110_247_679)) return true; // GSTM1 GRCh38
 

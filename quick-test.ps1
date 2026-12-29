@@ -59,8 +59,8 @@ if ($mainAppRunning -and $contaboRunning) {
     Write-Host ""
     Write-Host "Expected Logs (Main Terminal):" -ForegroundColor Yellow
     Write-Host "  [Parser] Complete: 999 valid variants" -ForegroundColor Gray
-    Write-Host "  [ContaboClient] Done in X.Xs — XXX results" -ForegroundColor Gray
-    Write-Host "  [Analysis] Complete — 999 variants processed" -ForegroundColor Gray
+    Write-Host "  [ContaboClient] Done in X.Xs   XXX results" -ForegroundColor Gray
+    Write-Host "  [Analysis] Complete   999 variants processed" -ForegroundColor Gray
     Write-Host ""
     Write-Host "Expected Results in Browser:" -ForegroundColor Yellow
     Write-Host "  Total Variants: 999" -ForegroundColor Gray

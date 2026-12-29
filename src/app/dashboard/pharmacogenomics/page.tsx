@@ -369,7 +369,7 @@ function GeneCardDrawer({
           <div className="grid grid-cols-2 gap-3 pt-2 border-t">
             <div className="rounded-lg p-2.5 bg-gray-50 border">
               <p className="text-[10px] text-muted-foreground mb-0.5">Evidence</p>
-              <p className="text-xs font-semibold">{card.evidenceLevel || "—"}</p>
+              <p className="text-xs font-semibold">{card.evidenceLevel || " "}</p>
             </div>
             <div className="rounded-lg p-2.5 bg-gray-50 border">
               <p className="text-[10px] text-muted-foreground mb-0.5">Guideline</p>
@@ -379,7 +379,7 @@ function GeneCardDrawer({
 
           <p className="text-[10px] text-muted-foreground leading-relaxed border-t pt-3">
             This gene card is generated from CPIC guidelines and rule-based variant
-            mappings. It is decision-support only — confirm clinical decisions with
+            mappings. It is decision-support only   confirm clinical decisions with
             a physician or certified pharmacogenomics specialist.
           </p>
         </div>
@@ -389,7 +389,7 @@ function GeneCardDrawer({
 }
 
 // ─────────────────────────────────────────────────────────────
-// Genotype chip — clickable
+// Genotype chip   clickable
 // ─────────────────────────────────────────────────────────────
 
 function GenotypeChip({
@@ -436,7 +436,7 @@ function GenotypeChip({
 }
 
 // ─────────────────────────────────────────────────────────────
-// Standalone molecular explorer — no DNA data required
+// Standalone molecular explorer   no DNA data required
 // ─────────────────────────────────────────────────────────────
 
 function MolecularExplorer() {
@@ -624,7 +624,7 @@ export default function PharmacogenomicsPage() {
             </div>
             <div>
               <p className="text-xl font-semibold leading-none">
-                {loading ? "—" : drugVariants.length}
+                {loading ? " " : drugVariants.length}
               </p>
               <p className="text-[11px] text-muted-foreground mt-1">
                 Drug-response variants
@@ -742,12 +742,12 @@ export default function PharmacogenomicsPage() {
                       onClick={(card) => setSelectedGeneCard(card)}
                     />
                   ))}
-                  {/* Not-assessed genes — shown clearly rather than silently dropped */}
+                  {/* Not-assessed genes   shown clearly rather than silently dropped */}
                   {uncoveredGenes.map((gene) => (
                     <div
                       key={`uncovered-${gene}`}
                       className="p-2 border rounded bg-gray-50 border-dashed border-gray-300 opacity-60"
-                      title={`${gene}: No defining rsID found in your data. Cannot call genotype — variant not assessed (not *1/*1).`}
+                      title={`${gene}: No defining rsID found in your data. Cannot call genotype   variant not assessed (not *1/*1).`}
                     >
                       <p className="text-xs font-mono font-semibold text-gray-500">{gene}</p>
                       <p className="text-[10px] text-gray-400 mt-0.5 leading-tight">Not assessed</p>
@@ -757,7 +757,7 @@ export default function PharmacogenomicsPage() {
                 {uncoveredGenes.length > 0 && (
                   <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1">
                     <Info className="h-2.5 w-2.5 shrink-0" />
-                    Dashed genes had no defining rsID in your file — result is <em>not assessed</em>, not &ldquo;normal&rdquo;.
+                    Dashed genes had no defining rsID in your file   result is <em>not assessed</em>, not &ldquo;normal&rdquo;.
                     A clinical-grade test is needed to type these genes.
                   </p>
                 )}
@@ -765,14 +765,14 @@ export default function PharmacogenomicsPage() {
             </Card>
           )}
 
-          {/* Warfarin Dose Calculator — shown when CYP2C9 or VKORC1 genotype is available */}
+          {/* Warfarin Dose Calculator   shown when CYP2C9 or VKORC1 genotype is available */}
           {!loading && genotypeCalls.some(c => c.gene === "CYP2C9" || c.gene === "VKORC1") && (
             <WarfarinDosing
               cpicData={{ genotypeCalls }}
             />
           )}
 
-          {/* Psychiatric PGx — entry card */}
+          {/* Psychiatric PGx   entry card */}
           {!loading && (
             <Card className="border-purple-200 bg-purple-50/40 hover:bg-purple-50 transition-colors">
               <CardContent className="pt-4 pb-4">
@@ -786,7 +786,7 @@ export default function PharmacogenomicsPage() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-gray-900">
-                        Psychiatric PGx — Drug Matrix
+                        Psychiatric PGx   Drug Matrix
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">
                         Traffic-light guidance for 14 antidepressants &amp; antipsychotics
@@ -941,7 +941,7 @@ export default function PharmacogenomicsPage() {
             <TherapyMatches />
           </FeatureGate>
 
-          {/* My Medications — DDI Panel */}
+          {/* My Medications   DDI Panel */}
           <MedicationDdiPanel />
 
           {/* Quick export actions */}
@@ -979,7 +979,7 @@ export default function PharmacogenomicsPage() {
             </Card>
           )}
 
-          {/* Molecular Explorer — always visible */}
+          {/* Molecular Explorer   always visible */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-xs sm:text-sm flex items-center gap-2">

@@ -1,5 +1,5 @@
 /**
- * RNA Analyses client — talks to local contabo-api (PostgreSQL).
+ * RNA Analyses client   talks to local contabo-api (PostgreSQL).
  * Mirrors analyses-client.ts but for RNA expression data.
  *
  * DNA analyses and RNA analyses both live in the contabo-api

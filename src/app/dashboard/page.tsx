@@ -108,7 +108,7 @@ export default function Page() {
         {/* DNA Status Alert */}
         <div className="w-full">
           {!hasDnaResults ? (
-            <Alert className="border-primary/20 bg-primary/5">
+            <Alert className="bg-primary/5">
               <Dna className="h-3 w-3 sm:h-4 sm:w-4" />
               <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
                 <span className="text-xs sm:text-sm">Upload your DNA data to get started with personalized genetic insights</span>
@@ -327,7 +327,7 @@ export default function Page() {
                   <FlaskConical className="h-6 w-6 sm:h-8 sm:w-8 !text-white !left-2" />
                   <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
                     <div>
-                      <span className="text-xs sm:text-sm font-medium text-white">RNA Analysis — Gene Expression Profiling</span>
+                      <span className="text-xs sm:text-sm font-medium text-white">RNA Analysis   Gene Expression Profiling</span>
                       <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">
                         Upload an RNA-Seq count matrix to see which genes are active in your body right now.
                         {hasDnaResults && " Combined with your DNA data, this enables personalized medicine insights."}
@@ -388,7 +388,7 @@ export default function Page() {
                       </div>
                       <p className="text-xs sm:text-sm font-medium">Pathway Enrichment</p>
                     </div>
-                    <p className="text-[10px] sm:text-xs text-muted-foreground">Identify which biological pathways — metabolism, immunity, repair — are most active.</p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">Identify which biological pathways   metabolism, immunity, repair   are most active.</p>
                   </div>
                   <div className="p-3 border border-transparent rounded-lg bg-white">
                     <div className="flex items-center gap-2 mb-1.5">

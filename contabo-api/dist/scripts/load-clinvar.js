@@ -1,6 +1,6 @@
 "use strict";
 /**
- * ClinVar Data Loader — COPY-based (fast)
+ * ClinVar Data Loader   COPY-based (fast)
  * Downloads and loads ClinVar variant_summary.txt into PostgreSQL
  *
  * Usage: npm run load:clinvar
@@ -13,7 +13,7 @@
  * Load time: ~2-4 minutes on NVMe (vs 30+ min with batched INSERTs)
  *
  * Strategy: stream file → parse → write TSV to pg COPY stdin pipe
- * COPY is the fastest Postgres bulk-load method — no per-row overhead.
+ * COPY is the fastest Postgres bulk-load method   no per-row overhead.
  */
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -84,11 +84,11 @@ async function loadClinVar() {
         console.log('ClinVar data file not found.');
         console.log('Please download it first:');
         console.log('');
-        console.log('  Option 1 — Manual download:');
+        console.log('  Option 1   Manual download:');
         console.log('  https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz');
         console.log(`  Save to: ${dataPath}.gz`);
         console.log('');
-        console.log('  Option 2 — PowerShell:');
+        console.log('  Option 2   PowerShell:');
         console.log('  Invoke-WebRequest -Uri "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz" -OutFile "data/variant_summary.txt.gz"');
         process.exit(1);
     }
@@ -113,7 +113,7 @@ async function loadClinVar() {
         // Disable indexes during load for faster inserts, re-enable after
         console.log('Disabling indexes temporarily...');
         await client.query('UPDATE pg_index SET indisready = false WHERE indrelid = \'variant_lookup\'::regclass AND NOT indisprimary');
-        // Start COPY command — streams TSV rows directly into Postgres
+        // Start COPY command   streams TSV rows directly into Postgres
         // Columns must match exactly what we write below
         const copyStream = client.query(pg_copy_streams_1.default.from(`COPY variant_lookup (
           rsid_num, rsid_prefix, chromosome, position,
@@ -128,7 +128,7 @@ async function loadClinVar() {
         // Track seen rsid_nums to deduplicate within the file itself
         // ClinVar has duplicate rsIDs across assemblies (GRCh37 + GRCh38)
         const seen = new Set();
-        // Set up read stream — handle .gz and plain text
+        // Set up read stream   handle .gz and plain text
         const fileStream = fs_1.default.createReadStream(filePath);
         const readStream = filePath.endsWith('.gz')
             ? fileStream.pipe(zlib_1.default.createGunzip())
@@ -141,7 +141,7 @@ async function loadClinVar() {
             });
             rl.on('line', (line) => {
                 lineCount++;
-                // First line is header — skip
+                // First line is header   skip
                 if (lineCount === 1) {
                     console.log('Headers detected, starting load...');
                     return;
@@ -191,7 +191,7 @@ async function loadClinVar() {
                 const position = parseInt(posRaw) || null;
                 const sigId = SIGNIFICANCE_MAP[sigRaw] || 11;
                 const riskId = RISK_MAP[sigRaw] || 4;
-                // Build one TSV row — must match COPY column order above
+                // Build one TSV row   must match COPY column order above
                 const row = [
                     rsNum.toString(), // rsid_num
                     'rs', // rsid_prefix
@@ -209,7 +209,7 @@ async function loadClinVar() {
                 ].join('\t') + '\n';
                 const canContinue = copyStream.write(row);
                 insertCount++;
-                // Handle backpressure — pause readline if copy stream buffer is full
+                // Handle backpressure   pause readline if copy stream buffer is full
                 if (!canContinue) {
                     rl.pause();
                     copyStream.once('drain', () => rl.resume());

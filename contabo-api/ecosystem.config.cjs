@@ -22,7 +22,7 @@ module.exports = {
     name:               'contabo-api',
     script:             './dist/server.js',
     cwd:                __dirname,
-    instances:          1,          // Single instance — ClickHouse/PG handle parallelism
+    instances:          1,          // Single instance   ClickHouse/PG handle parallelism
     exec_mode:          'fork',
     autorestart:        true,
     watch:              false,        // Don't watch files in production

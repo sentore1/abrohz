@@ -1,6 +1,6 @@
-# PharmCAT Sidecar — Server Setup Guide
+# PharmCAT Sidecar   Server Setup Guide
 
-This guide installs PharmCAT on your Contabo server so the 4DNA platform
+This guide installs PharmCAT on your Contabo server so Four DNA
 can use it as a validated CPIC genotype caller for VCF uploads.
 
 ---
@@ -17,7 +17,7 @@ No new server, no Docker required.
 
 ---
 
-## Step 1 — Install Java 17
+## Step 1   Install Java 17
 
 **Ubuntu / Debian (most Contabo VPS images):**
 ```bash
@@ -34,7 +34,7 @@ java -version
 
 ---
 
-## Step 2 — Download PharmCAT
+## Step 2   Download PharmCAT
 
 ```bash
 # Create install directory
@@ -52,7 +52,7 @@ java -jar /opt/pharmcat/pharmcat.jar --version
 
 ---
 
-## Step 3 — Set environment variables
+## Step 3   Set environment variables
 
 Add these to your Contabo server's environment. The easiest place is the
 `contabo-api/.env` file (already gitignored):
@@ -69,7 +69,7 @@ safe. Increase to `-Xmx4g` if you see OutOfMemoryError in logs.
 
 ---
 
-## Step 4 — Restart the contabo-api server
+## Step 4   Restart the contabo-api server
 
 ```bash
 # If running with pm2:
@@ -81,7 +81,7 @@ npm run build && npm start
 
 ---
 
-## Step 5 — Verify it works
+## Step 5   Verify it works
 
 ```bash
 # Check status endpoint (from the Next.js server or curl):
@@ -101,7 +101,7 @@ is on the PATH.
 
 For each VCF upload, the Next.js `analyze-dna` route:
 
-1. Calls `GET /api/pharmcat/status` — if `available: false`, skips PharmCAT
+1. Calls `GET /api/pharmcat/status`   if `available: false`, skips PharmCAT
 2. Calls `POST /api/pharmcat` with the raw VCF as `text/plain` body
 3. The contabo-api writes a temp file, runs:
    ```
@@ -115,11 +115,11 @@ For each VCF upload, the Next.js `analyze-dna` route:
 6. Temp files are cleaned up immediately after
 
 If PharmCAT fails or times out, the route **automatically falls back** to
-the existing SNP-counting engine — no user-visible error.
+the existing SNP-counting engine   no user-visible error.
 
 ---
 
-## Phase 2 — Adding Cyrius (CYP2D6 CNV detection)
+## Phase 2   Adding Cyrius (CYP2D6 CNV detection)
 
 Phase 1 (this setup) covers all PGx genes from VCF SNPs but still marks
 CYP2D6 as `reduced` confidence because structural variants (deletions,

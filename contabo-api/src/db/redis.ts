@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Redis is optional — if disabled, all caching is skipped gracefully
+// Redis is optional   if disabled, all caching is skipped gracefully
 const REDIS_ENABLED = process.env.REDIS_ENABLED === 'true';
 
 let redis: any = null;
@@ -24,11 +24,11 @@ if (REDIS_ENABLED) {
 
     console.log('Redis cache enabled');
   } catch {
-    console.warn('Redis not available — running without cache');
+    console.warn('Redis not available   running without cache');
     redis = null;
   }
 } else {
-  console.log('Redis disabled — running without cache');
+  console.log('Redis disabled   running without cache');
 }
 
 export async function cacheGet(key: string): Promise<string | null> {

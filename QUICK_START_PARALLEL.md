@@ -38,7 +38,7 @@ When you upload a file, you should see:
 [Analyze] Progress: 750,000 / 999,311 queried (75%)
 [Analyze] Progress: 900,000 / 999,311 queried (90%)
 [Analyze] Progress: 999,311 / 999,311 queried (100%)
-[Analyze] Done in 11234ms — 999,311 from DB, 0 from Groq ⚡
+[Analyze] Done in 11234ms   999,311 from DB, 0 from Groq ⚡
 ```
 
 **Key indicators:**

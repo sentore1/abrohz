@@ -2,7 +2,7 @@
  * GET /api/fhir/[analysisId]
  * Returns the user's PGx analysis as a FHIR R4 Bundle.
  *
- * Uses pgxReportToFhirJson() from pgx-report-generator — the structured
+ * Uses pgxReportToFhirJson() from pgx-report-generator   the structured
  * per-gene PgxReport (with diplotypes, phenotypes, drug lists, alerts)
  * rather than the flat AI section JSON used previously.
  *
@@ -103,7 +103,7 @@ export async function GET(
       timestamp:    new Date().toISOString(),
       meta: {
         profile: ["http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomics-report"],
-        tag: [{ code: "fallback", display: "pgx_report not available — built from cpic.genotypeCalls" }],
+        tag: [{ code: "fallback", display: "pgx_report not available   built from cpic.genotypeCalls" }],
       },
       entry: [
         // DiagnosticReport resource

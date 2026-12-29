@@ -4,11 +4,9 @@ import { FeaturesSection } from "@/components/landing/features-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { InfrastructureSection } from "@/components/landing/infrastructure-section";
 import { ProductsSection } from "@/components/landing/products-section";
-import { MetricsSection } from "@/components/landing/metrics-section";
 import { FrontierSection } from "@/components/landing/frontier-section";
 import { SecuritySection } from "@/components/landing/security-section";
 import { DevelopersSection } from "@/components/landing/developers-section";
-import { CtaSection } from "@/components/landing/cta-section";
 import { FooterSection } from "@/components/landing/footer-section";
 
 export default function Home() {
@@ -20,11 +18,9 @@ export default function Home() {
       <HowItWorksSection />
       <InfrastructureSection />
       <ProductsSection />
-      <MetricsSection />
       <FrontierSection />
       <SecuritySection />
       <DevelopersSection />
-      <CtaSection />
       <FooterSection />
     </main>
   );

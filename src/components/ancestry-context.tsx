@@ -67,7 +67,7 @@ export default function AncestryContext() {
               <p className="text-xs font-medium text-white">Ancestry-Aware PGx</p>
               <p className="text-[11px] text-white/80 mt-1">
                 Many pharmacogenomic variants have different frequencies and clinical significance depending on your ancestry.
-                For example, CYP2B6*6 affects 30-40% of Africans but only 15-20% of Europeans — and the efavirenz toxicity risk is much higher in African populations.
+                For example, CYP2B6*6 affects 30-40% of Africans but only 15-20% of Europeans   and the efavirenz toxicity risk is much higher in African populations.
               </p>
               <p className="text-[11px] text-white/60 mt-1">
                 Ancestry-specific context will appear here once ancestry analysis is available.

@@ -17,11 +17,11 @@
 Based on all the testing and logs:
 
 1. **API Successfully Processes 1M Variants** ✅
-   - Logs show: `[Analyze] Done in 41673ms — 1,000,000 from DB`
+   - Logs show: `[Analyze] Done in 41673ms   1,000,000 from DB`
    - Logs show: `[Parallel] 🎉 Complete! Processed 1,000,000 items`
    
 2. **ContaboClient Returns Results** ✅
-   - For small files: `[ContaboClient] Done in 0.3s — 15 results received`
+   - For small files: `[ContaboClient] Done in 0.3s   15 results received`
    - For 1M files: **Missing log!** ← This is the problem!
 
 3. **Frontend Shows "0 variants"** ❌

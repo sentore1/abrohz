@@ -13,9 +13,9 @@ full FASTQ → BAM → VCF variant calling using the 4-DNA pipeline orchestrator
 
 ---
 
-## Quick Install (Docker — recommended)
+## Quick Install (Docker   recommended)
 
-The simplest approach — everything runs in containers, no system installation:
+The simplest approach   everything runs in containers, no system installation:
 
 ```bash
 # Pull all required images

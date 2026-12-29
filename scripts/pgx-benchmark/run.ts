@@ -1,5 +1,5 @@
 /**
- * PGx Benchmark — standalone entry (requires `tsx`).
+ * PGx Benchmark   standalone entry (requires `tsx`).
  * ====================================================================
  * If you have tsx installed, run:
  *   npx tsx scripts/pgx-benchmark/run.ts

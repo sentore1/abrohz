@@ -1,5 +1,5 @@
 /**
- * GET /api/audit-log — Get audit log entries for the current user
+ * GET /api/audit-log   Get audit log entries for the current user
  */
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";

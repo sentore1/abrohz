@@ -6,14 +6,14 @@
  * that the Next.js analyze-dna route can feed directly into cpic-engine.
  *
  * Request formats accepted:
- *   Content-Type: text/plain          — raw VCF text in body
- *   Content-Type: application/json    — { vcf: "<vcf text>" }
+ *   Content-Type: text/plain            raw VCF text in body
+ *   Content-Type: application/json      { vcf: "<vcf text>" }
  *
  * Response (success):
  *   { success: true, genotypeCalls: GenotypeCall[], elapsed: number,
  *     pharmcatVersion: string | null, genesFound: string[] }
  *
- * Response (PharmCAT unavailable — jar not installed):
+ * Response (PharmCAT unavailable   jar not installed):
  *   HTTP 503  { success: false, error: "...", fallback: true }
  *   The Next.js route checks for fallback:true and uses buildGenotypeCalls.
  *
@@ -30,7 +30,7 @@ const router = Router();
 
 // ─────────────────────────────────────────────────────────────
 // GET /api/pharmcat/status
-// Quick health check — tells the Next.js side whether PharmCAT
+// Quick health check   tells the Next.js side whether PharmCAT
 // is installed before it bothers sending a VCF.
 // ─────────────────────────────────────────────────────────────
 
@@ -79,7 +79,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  // Basic sanity check — must look like a VCF
+  // Basic sanity check   must look like a VCF
   if (!vcfContent.includes('##fileformat=VCF') &&
       !vcfContent.includes('#CHROM')) {
     res.status(400).json({
@@ -104,7 +104,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
   const genotypeCalls = parsePharmCatReport(result.report.rawReport);
 
   if (genotypeCalls.length === 0) {
-    // PharmCAT ran but produced no callable genes — not an error,
+    // PharmCAT ran but produced no callable genes   not an error,
     // just nothing actionable in this VCF.
     res.json({
       success:         true,

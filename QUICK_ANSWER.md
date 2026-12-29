@@ -61,7 +61,7 @@ Check your server logs for:
 
 ```bash
 [Parser] Complete: 999,999 valid variants
-[ContaboClient] Done — 654,321 results, 65% coverage
+[ContaboClient] Done   654,321 results, 65% coverage
 [Analysis] Filtered to 2,456 significant variants
 ```
 

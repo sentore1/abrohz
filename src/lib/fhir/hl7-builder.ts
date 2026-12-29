@@ -4,11 +4,11 @@
  * for delivering genetic test results to EHR systems (Epic, Cerner, etc.)
  *
  * HL7 v2 structure:
- *   MSH  — Message Header (routing + type)
- *   PID  — Patient Identification
- *   OBR  — Observation Request (test order)
- *   OBX  — Observation Result (individual findings)
- *   NTE  — Notes and Comments
+ *   MSH    Message Header (routing + type)
+ *   PID    Patient Identification
+ *   OBR    Observation Request (test order)
+ *   OBX    Observation Result (individual findings)
+ *   NTE    Notes and Comments
  *
  * Each segment is a pipe-delimited string with ^ as field separator.
  */
@@ -69,7 +69,7 @@ function hl7Escape(text: string): string {
 // Segment builders
 // ─────────────────────────────────────────────────────────────
 
-/** MSH — Message Header */
+/** MSH   Message Header */
 function buildMSH(opts: Hl7MessageOptions, controlId: string, ts: string): string {
   return [
     'MSH',                                    // 0: Segment ID
@@ -87,7 +87,7 @@ function buildMSH(opts: Hl7MessageOptions, controlId: string, ts: string): strin
   ].join('|');
 }
 
-/** PID — Patient Identification */
+/** PID   Patient Identification */
 function buildPID(
   patientId: string,
   patientName?: { family: string; given: string[] },
@@ -122,7 +122,7 @@ function buildPID(
   ].join('|');
 }
 
-/** OBR — Observation Request (the test order) */
+/** OBR   Observation Request (the test order) */
 function buildOBR(
   reportDate: string,
   orderingProvider: string,
@@ -155,7 +155,7 @@ function buildOBR(
   ].join('|');
 }
 
-/** OBX — Observation Result (individual finding) */
+/** OBX   Observation Result (individual finding) */
 function buildOBX(
   setId: number,
   valueType: 'ST' | 'NM' | 'SN' | 'CE',
@@ -185,7 +185,7 @@ function buildOBX(
   ].join('|');
 }
 
-/** NTE — Notes and Comments */
+/** NTE   Notes and Comments */
 function buildNTE(setId: number, comment: string): string {
   return [
     'NTE',            // 0

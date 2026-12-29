@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
 
     console.log('Starting Polar subscription sync for user:', user.id, 'email:', user.email);
 
-    // Fetch subscription directly by email — faster and handles >100 subscriptions
+    // Fetch subscription directly by email   faster and handles >100 subscriptions
     const sub = await polarService.getSubscriptionByEmail(user.email!);
 
     if (!sub) {
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       productName: sub.product?.name,
     });
 
-    // Extract dates — Polar returns ISO strings
+    // Extract dates   Polar returns ISO strings
     const currentPeriodStart = sub.currentPeriodStart || sub.current_period_start;
     const currentPeriodEnd = sub.currentPeriodEnd || sub.current_period_end;
 

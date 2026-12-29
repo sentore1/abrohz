@@ -5,6 +5,7 @@ import Image from "next/image";
 
 export function InfrastructureSection() {
   const [isVisible, setIsVisible] = useState(false);
+  const [letterTransitions, setLetterTransitions] = useState<number[]>([]);
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -16,6 +17,28 @@ export function InfrastructureSection() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!isVisible) return;
+    
+    // Start letter transitions after section becomes visible
+    const startDelay = 600; // Wait 600ms after section is visible
+    const letterDelay = 40; // Delay between each letter transition
+    const text = "Fast, secure, everywhere.";
+    const totalChars = text.length;
+    
+    const transitions: number[] = [];
+    for (let i = 0; i < totalChars; i++) {
+      const timer = setTimeout(() => {
+        setLetterTransitions(prev => [...prev, i]);
+      }, startDelay + i * letterDelay);
+      transitions.push(timer as unknown as number);
+    }
+
+    return () => {
+      transitions.forEach(timer => clearTimeout(timer));
+    };
+  }, [isVisible]);
+
   return (
     <section ref={sectionRef} className="relative py-24 lg:py-32 overflow-hidden">
       <div className="w-full px-3 lg:px-4">
@@ -25,10 +48,41 @@ export function InfrastructureSection() {
               <span className="w-8 h-px bg-foreground/30" />
               Infrastructure
             </span>
-            <h2 className="text-4xl lg:text-6xl font-display tracking-tight mb-8">
-              Fast, secure,
+            <h2 className="text-4xl lg:text-6xl tracking-tight mb-8">
+              {["F", "a", "s", "t", ",", " ", "s", "e", "c", "u", "r", "e", ","].map((char, index) => (
+                <span
+                  key={`line1-${index}`}
+                  className="inline-block transition-all duration-500"
+                  style={{
+                    fontFamily: letterTransitions.includes(index) 
+                      ? "inherit" 
+                      : 'var(--font-intore, sans-serif)',
+                    fontWeight: letterTransitions.includes(index) ? 400 : 700,
+                    transform: letterTransitions.includes(index) ? "scale(1)" : "scale(1.03)",
+                  }}
+                >
+                  {char === " " ? "\u00A0" : char}
+                </span>
+              ))}
               <br />
-              everywhere.
+              {["e", "v", "e", "r", "y", "w", "h", "e", "r", "e", "."].map((char, index) => {
+                const globalIndex = index + 13; // Offset for second line
+                return (
+                  <span
+                    key={`line2-${index}`}
+                    className="inline-block transition-all duration-500"
+                    style={{
+                      fontFamily: letterTransitions.includes(globalIndex) 
+                        ? "inherit" 
+                        : 'var(--font-intore, sans-serif)',
+                      fontWeight: letterTransitions.includes(globalIndex) ? 400 : 700,
+                      transform: letterTransitions.includes(globalIndex) ? "scale(1)" : "scale(1.03)",
+                    }}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </span>
+                );
+              })}
             </h2>
             <p className="text-xl text-muted-foreground leading-relaxed mb-12">
               Analyze once, access globally. Our infrastructure spans 17 strategic data centers 

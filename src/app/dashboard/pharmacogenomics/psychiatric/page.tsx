@@ -108,7 +108,7 @@ export default function PsychiatricPgxPage() {
 
       // Fallback: use the cpic.genotypeCalls summary already stored
       if (d.results?.cpic?.genotypeCalls) {
-        // cpic.genotypeCalls only has {gene, diplotype, phenotype} — convert to
+        // cpic.genotypeCalls only has {gene, diplotype, phenotype}   convert to
         // minimal GenotypeCall shape so the matrix can render
         const minimal: GenotypeCall[] = d.results.cpic.genotypeCalls.map(
           (c: { gene: string; diplotype: string; phenotype: string }) => ({
@@ -306,23 +306,23 @@ export default function PsychiatricPgxPage() {
                   {[
                     {
                       dot: "bg-green-500",
-                      label: "Green — Use as normal",
+                      label: "Green   Use as normal",
                       desc: "Your genotype does not require a dose adjustment for this drug.",
                     },
                     {
                       dot: "bg-amber-400",
-                      label: "Yellow — Use with caution",
+                      label: "Yellow   Use with caution",
                       desc: "Dose reduction, increase, or close monitoring is recommended based on your genotype.",
                     },
                     {
                       dot: "bg-red-500",
-                      label: "Red — Avoid / major adjustment",
+                      label: "Red   Avoid / major adjustment",
                       desc: "This drug is contraindicated or requires a major adjustment. Consider an alternative.",
                     },
                     {
                       dot: "bg-gray-300",
-                      label: "Grey — No data",
-                      desc: "This gene was not covered in your DNA upload — no personalised guidance available.",
+                      label: "Grey   No data",
+                      desc: "This gene was not covered in your DNA upload   no personalised guidance available.",
                     },
                   ].map(({ dot, label, desc }) => (
                     <div key={label} className="flex gap-2.5">
@@ -358,7 +358,7 @@ export default function PsychiatricPgxPage() {
                     },
                     {
                       gene: "CYP1A2",
-                      desc: "Clozapine's primary metabolic pathway. Induced by smoking — smokers effectively become ultrarapid CYP1A2 metabolisers.",
+                      desc: "Clozapine's primary metabolic pathway. Induced by smoking   smokers effectively become ultrarapid CYP1A2 metabolisers.",
                       prevalence: "*1F induced by smoking; impacts ~40% of active smokers on clozapine",
                     },
                   ].map(({ gene, desc, prevalence }) => (
@@ -395,7 +395,7 @@ export default function PsychiatricPgxPage() {
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     <span className="font-medium text-gray-700">QTc risk:</span> Several drugs in this
                     matrix (citalopram, haloperidol) carry independent QTc prolongation risk. This matrix
-                    covers only pharmacogenomic (CYP) effects — QTc risk applies to all patients
+                    covers only pharmacogenomic (CYP) effects   QTc risk applies to all patients
                     regardless of genotype.
                   </p>
                 </CardContent>

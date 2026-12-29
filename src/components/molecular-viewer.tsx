@@ -10,7 +10,7 @@
  *   - Active site residues in cyan
  *   - Drug molecule overlay (from PubChem 3D SDF)
  *
- * The viewer is loaded dynamically — 3Dmol.js is only fetched when the
+ * The viewer is loaded dynamically   3Dmol.js is only fetched when the
  * user opens this component, keeping the page lightweight.
  *
  * PDB structures are fetched from RCSB PDB API.
@@ -121,7 +121,7 @@ export default function MolecularViewer({ gene, userRsids = [], drugName }: Prop
       } else if (structure.alphafoldId || structure.uniprotId) {
         // ── Fetch from AlphaFold API (free, no key, 260M proteins) ──
         // Always call the prediction API first to get the real versioned URL.
-        // The API returns the latest model version — hardcoding v4/v6 breaks when
+        // The API returns the latest model version   hardcoding v4/v6 breaks when
         // the database updates.
         const uniprotId = structure.uniprotId;
         let pdbUrl: string | null = null;
@@ -136,7 +136,7 @@ export default function MolecularViewer({ gene, userRsids = [], drugName }: Prop
             pdbUrl = apiData?.[0]?.pdbUrl || null;
           }
         } catch {
-          // API fetch failed — fall back to constructing URL with known ID
+          // API fetch failed   fall back to constructing URL with known ID
         }
 
         // Fallback: construct URL from alphafoldId if API didn't return a URL
@@ -326,7 +326,7 @@ export default function MolecularViewer({ gene, userRsids = [], drugName }: Prop
         <div>
           <h4 className="text-xs font-semibold flex items-center gap-1.5 text-purple-700">
             <Atom className="h-3.5 w-3.5" />
-            {structure.geneName} — 3D Structure
+            {structure.geneName}   3D Structure
           </h4>
           {structure.pdbId && (
             <a
@@ -437,7 +437,7 @@ export default function MolecularViewer({ gene, userRsids = [], drugName }: Prop
               <span className="font-mono font-semibold">
                 {v.refAA}{v.position}{v.altAA} ({v.allele})
               </span>
-              <span className="ml-1">— {v.effect}</span>
+              <span className="ml-1">  {v.effect}</span>
             </div>
           ))}
         </div>

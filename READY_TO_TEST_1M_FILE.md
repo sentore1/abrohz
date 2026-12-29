@@ -50,7 +50,7 @@ You should see:
 [Parallel] Processing batches...
 [Parallel] Complete! Processed 1,000,000 items in 24.16s
 [Analyze] Found in DB: 1,000,000
-[Analyze] Done in 45016ms — 1,000,000 from DB
+[Analyze] Done in 45016ms   1,000,000 from DB
 ```
 
 ### 4️⃣ Check Results Page

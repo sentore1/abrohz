@@ -183,7 +183,7 @@ function ResultDetailModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-sm">
             <FlaskConical className="h-4 w-4 text-purple-500" />
-            Warfarin Dose — Full Analysis
+            Warfarin Dose   Full Analysis
           </DialogTitle>
           <DialogDescription className="sr-only">
             IWPC predicted warfarin dose detail
@@ -262,7 +262,7 @@ function ResultDetailModal({
             </h3>
             <div className="rounded-lg p-3 bg-indigo-50 border border-indigo-100">
               <p className="text-[11px] text-indigo-900 leading-relaxed">
-                <span className="font-semibold">IWPC 2009</span> — International Warfarin
+                <span className="font-semibold">IWPC 2009</span>   International Warfarin
                 Pharmacogenetics Consortium. &ldquo;Estimation of the warfarin dose with clinical
                 and pharmacogenetic data.&rdquo; <em>N Engl J Med</em> 2009;360:753–764.
                 doi: 10.1056/NEJMoa0809329
@@ -346,7 +346,7 @@ export default function WarfarinDosing({
     if (!vkorc1Call) return;
     // phenotype 'sensitive' → try to map to genotype proxy
     // The engine labels VKORC1 phenotype as 'Warfarin Sensitive (Low Dose Required)'
-    // which corresponds to either AG or AA — default to AG as the more common
+    // which corresponds to either AG or AA   default to AG as the more common
     if (
       vkorc1Call.phenotype?.toLowerCase().includes("sensitive") &&
       vkorc1 === "unknown"
@@ -557,13 +557,13 @@ export default function WarfarinDosing({
                 <div className="space-y-2.5">
                   <Toggle
                     label="Taking amiodarone"
-                    hint="CYP2C9 inhibitor — reduces warfarin clearance by 30–50 %"
+                    hint="CYP2C9 inhibitor   reduces warfarin clearance by 30–50 %"
                     checked={onAmiodarone}
                     onChange={setOnAmiodarone}
                   />
                   <Toggle
                     label="Taking enzyme inducer"
-                    hint="Rifampin, carbamazepine, or phenytoin — increases warfarin clearance"
+                    hint="Rifampin, carbamazepine, or phenytoin   increases warfarin clearance"
                     checked={onEnzInduce}
                     onChange={setOnEnzInduce}
                   />

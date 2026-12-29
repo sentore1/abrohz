@@ -1,6 +1,6 @@
 /**
- * POST /api/share-link  — Create a secure share link for a provider
- * GET  /api/share-link  — Get all share links for the current user
+ * POST /api/share-link    Create a secure share link for a provider
+ * GET  /api/share-link    Get all share links for the current user
  */
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";

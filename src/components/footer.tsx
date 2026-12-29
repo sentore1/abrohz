@@ -202,7 +202,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-end md:items-center pt-8 border-t border-gray-200 text-xs">
           <div className="text-gray-600 mb-4 md:mb-0">
             © {currentYear} 4-DNA - Unlock your genetic potential with privacy and precision by{" "}
-            <a href="https://instagram.com/abrohz" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-gray-800">@abrohz</a>
+            <a href="https://instagram.com/fourdna" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-gray-800">@fourdna</a>
           </div>
 
           <div className="flex items-center space-x-4 self-end md:self-auto">

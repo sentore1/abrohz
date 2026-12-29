@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.checkRedisConnection = exports.cacheMGet = exports.cacheSet = exports.cacheGet = void 0;
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
-// Redis is optional — if disabled, all caching is skipped gracefully
+// Redis is optional   if disabled, all caching is skipped gracefully
 const REDIS_ENABLED = process.env.REDIS_ENABLED === 'true';
 let redis = null;
 if (REDIS_ENABLED) {
@@ -25,12 +25,12 @@ if (REDIS_ENABLED) {
         console.log('Redis cache enabled');
     }
     catch {
-        console.warn('Redis not available — running without cache');
+        console.warn('Redis not available   running without cache');
         redis = null;
     }
 }
 else {
-    console.log('Redis disabled — running without cache');
+    console.log('Redis disabled   running without cache');
 }
 async function cacheGet(key) {
     if (!redis)

@@ -71,11 +71,11 @@ DESCRIBE TABLE variant_lookup;
 
 -- ============================================================
 -- RNA EXPRESSION DATA (ClickHouse)
--- Stores gene expression profiles at scale — billions of rows
+-- Stores gene expression profiles at scale   billions of rows
 -- across all users and multiple time snapshots.
 -- ============================================================
 
--- RNA expression table — one row per gene per user per sample
+-- RNA expression table   one row per gene per user per sample
 CREATE TABLE IF NOT EXISTS rna_expression (
     user_id       UUID,
     sample_id     UUID,

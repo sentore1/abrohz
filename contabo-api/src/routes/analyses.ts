@@ -1,11 +1,11 @@
 /**
- * DNA Analyses storage — local PostgreSQL instead of Supabase
+ * DNA Analyses storage   local PostgreSQL instead of Supabase
  *
  * Routes:
- *   POST   /api/analyses           — create new analysis record
- *   GET    /api/analyses/:userId   — get latest analysis for user
- *   PATCH  /api/analyses/:id       — update analysis (progress / results)
- *   GET    /api/analyses/:userId/progress/:id — lightweight progress poll
+ *   POST   /api/analyses             create new analysis record
+ *   GET    /api/analyses/:userId     get latest analysis for user
+ *   PATCH  /api/analyses/:id         update analysis (progress / results)
+ *   GET    /api/analyses/:userId/progress/:id   lightweight progress poll
  */
 import { Router, Request, Response } from 'express';
 import { query } from '../db/postgres';
@@ -62,7 +62,7 @@ router.get('/:userId', async (req: Request, res: Response) => {
 });
 
 // ── GET /api/analyses/:userId/progress/:id ─────────────────────
-// Lightweight progress poll — returns only status + progress field
+// Lightweight progress poll   returns only status + progress field
 router.get('/:userId/progress/:id', async (req: Request, res: Response) => {
   const { userId, id } = req.params;
 
@@ -95,7 +95,7 @@ router.patch('/:id', async (req: Request, res: Response) => {
   }
 
   try {
-    // Build dynamic update — merge results with existing using JSONB ||
+    // Build dynamic update   merge results with existing using JSONB ||
     let sql: string;
     let params: any[];
 
@@ -118,7 +118,7 @@ router.patch('/:id', async (req: Request, res: Response) => {
       `;
       params = [status, id];
     } else {
-      // results only — merge with existing using JSONB operator
+      // results only   merge with existing using JSONB operator
       sql = `
         UPDATE dna_analyses
         SET results = COALESCE(results, '{}'::jsonb) || $1::jsonb,

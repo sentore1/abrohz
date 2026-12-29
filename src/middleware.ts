@@ -42,7 +42,7 @@ export async function middleware(req: NextRequest) {
 
     const path = req.nextUrl.pathname;
 
-    // ── /admin — superadmin only ──────────────────────────
+    // ── /admin   superadmin only ──────────────────────────
     if (path.startsWith("/admin")) {
       if (!session) {
         return NextResponse.redirect(new URL("/sign-in", req.url));
@@ -50,13 +50,13 @@ export async function middleware(req: NextRequest) {
       // Get full user to check email
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || user.email?.toLowerCase() !== SUPERADMIN_EMAIL.toLowerCase()) {
-        // Not superadmin — redirect to their own dashboard
+        // Not superadmin   redirect to their own dashboard
         return NextResponse.redirect(new URL("/dashboard", req.url));
       }
       return res;
     }
 
-    // ── /dashboard — must be logged in ───────────────────
+    // ── /dashboard   must be logged in ───────────────────
     if (path.startsWith("/dashboard")) {
       if (!session) {
         return NextResponse.redirect(new URL("/sign-in", req.url));

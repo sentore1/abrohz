@@ -4,7 +4,7 @@
  * Spawns the PharmCAT jar as a child process, feeds it a VCF file, and
  * returns the parsed JSON report.
  *
- * PharmCAT pipeline (Phase 1 — VCF only, no BAM/Cyrius):
+ * PharmCAT pipeline (Phase 1   VCF only, no BAM/Cyrius):
  *   1. Write the VCF content to a temp file
  *   2. Run the PharmCAT preprocessor (normalises multi-allelic sites, etc.)
  *   3. Run the PharmCAT named-allele matcher
@@ -13,13 +13,13 @@
  *   6. Return the raw report object
  *
  * Environment variables (set in .env or server environment):
- *   PHARMCAT_JAR_PATH   — absolute path to pharmcat.jar
+ *   PHARMCAT_JAR_PATH     absolute path to pharmcat.jar
  *                         default: /opt/pharmcat/pharmcat.jar
- *   PHARMCAT_JAVA_PATH  — path to java binary
+ *   PHARMCAT_JAVA_PATH    path to java binary
  *                         default: java  (assumes java 17 on PATH)
- *   PHARMCAT_JAVA_OPTS  — extra JVM flags, e.g. -Xmx4g
+ *   PHARMCAT_JAVA_OPTS    extra JVM flags, e.g. -Xmx4g
  *                         default: -Xmx2g
- *   PHARMCAT_TIMEOUT_MS — max ms to wait for PharmCAT to finish
+ *   PHARMCAT_TIMEOUT_MS   max ms to wait for PharmCAT to finish
  *                         default: 120000 (2 minutes)
  *
  * If PharmCAT is not installed (jar missing), isAvailable() returns false

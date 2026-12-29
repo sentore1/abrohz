@@ -1,4 +1,4 @@
-# 4-DNA Platform — Technical & Security Overview
+# 4-DNA Platform   Technical & Security Overview
 
 > **From Laboratory Sequence to Personalized Genetic Insight**
 
@@ -21,7 +21,7 @@
 
 ## 1. What Is 4-DNA?
 
-4-DNA is a **SaaS genetic analysis platform** that takes raw DNA data — whether from a consumer testing kit or a clinical laboratory sequencer — and converts it into structured, AI-powered health, fitness, pharmacogenomic, and ancestry insights.
+4-DNA is a **SaaS genetic analysis platform** that takes raw DNA data   whether from a consumer testing kit or a clinical laboratory sequencer   and converts it into structured, AI-powered health, fitness, pharmacogenomic, and ancestry insights.
 
 The platform is built for individuals who already have their raw genetic data file and want deeper, more actionable analysis than what consumer kit providers typically offer.
 
@@ -33,17 +33,17 @@ The platform is built for individuals who already have their raw genetic data fi
 
 This section traces the complete path from physical DNA sample to insight displayed on a user's dashboard.
 
-### Step 1 — Sample Collection and Laboratory Sequencing
+### Step 1   Sample Collection and Laboratory Sequencing
 
 The user's raw DNA begins outside the platform entirely, in a certified laboratory. Two common paths lead to a file compatible with 4-DNA:
 
-**Path A — Consumer DNA Kit (23andMe / Ancestry)**
+**Path A   Consumer DNA Kit (23andMe / Ancestry)**
 1. User purchases a kit and submits a saliva sample.
 2. The laboratory extracts DNA and runs it through a **SNP microarray** (genotyping chip), which tests for ~600,000–900,000 known single-nucleotide polymorphism (SNP) positions.
 3. The kit provider returns a downloadable **raw data file** in their proprietary tab-separated text format.
 4. Each row in that file represents one SNP: its `rsID`, chromosome, position, and two alleles (genotype).
 
-**Path B — Clinical / Whole-Genome Sequencing (WGS / WES)**
+**Path B   Clinical / Whole-Genome Sequencing (WGS / WES)**
 1. A clinician orders sequencing (whole-genome, whole-exome, or targeted panel).
 2. The lab sequences the sample using Illumina, PacBio, or similar sequencers, producing raw reads.
 3. A bioinformatics pipeline (GATK, DeepVariant, bcftools, or Illumina DRAGEN) aligns reads to a reference genome and calls variants.
@@ -53,7 +53,7 @@ The user's raw DNA begins outside the platform entirely, in a certified laborato
 
 ---
 
-### Step 2 — File Upload
+### Step 2   File Upload
 
 The user uploads their raw file through the dashboard. The platform accepts:
 
@@ -71,7 +71,7 @@ Files are processed entirely **server-side** and never stored as raw files. Only
 
 ---
 
-### Step 3 — Parsing
+### Step 3   Parsing
 
 Two separate parsers handle the different file types.
 
@@ -81,10 +81,10 @@ For 23andMe/Ancestry files, the `parallel-dna-parser.ts` module:
 
 1. Reads all lines, skipping comment lines beginning with `#`.
 2. Auto-detects the delimiter (tab, comma, whitespace, semicolon).
-3. Locates columns by header name matching — looking for `rsid`, `chromosome`, `position`, `genotype` variants.
+3. Locates columns by header name matching   looking for `rsid`, `chromosome`, `position`, `genotype` variants.
 4. Handles **headerless files** where the first column already begins with an `rs` accession number.
-5. For files with **fewer than 50,000 data lines** — processes sequentially.
-6. For files **above 50,000 lines** — splits into **100,000-line chunks** and processes each chunk in series with progress tracking (true parallelism via Worker Threads is architecturally prepared but chunked sequential provides near-equivalent performance at this scale).
+5. For files with **fewer than 50,000 data lines**   processes sequentially.
+6. For files **above 50,000 lines**   splits into **100,000-line chunks** and processes each chunk in series with progress tracking (true parallelism via Worker Threads is architecturally prepared but chunked sequential provides near-equivalent performance at this scale).
 7. Cleans each row: strips invalid characters from rsIDs, normalizes genotypes to uppercase ATCGID, discards no-call values (`--`, `00`, `..`, `NN`).
 
 Output per variant:
@@ -105,19 +105,19 @@ For clinical VCF files, the `vcf-parser.ts` module:
 
 1. Validates the file begins with a recognized VCF header (`##fileformat=VCF`, `##VCF`, or a `#CHROM` header line).
 2. Reads metadata lines (`##`) to extract VCF version.
-3. Reads the `#CHROM` header line to identify sample names (multi-sample VCF supported — uses first sample column).
+3. Reads the `#CHROM` header line to identify sample names (multi-sample VCF supported   uses first sample column).
 4. For each data line, reads nine mandatory VCF columns: `CHROM POS ID REF ALT QUAL FILTER INFO FORMAT SAMPLE`.
 5. Handles phased (`0|1`) and unphased (`0/1`) genotypes by parsing the FORMAT/SAMPLE columns and mapping GT indices to actual allele bases.
 6. Handles **multi-allelic sites** (comma-separated ALT column) by correctly resolving genotype indices.
-7. **Skips structural variants** — variants without a valid rsID that can be looked up in NCBI databases.
-8. **Skips low-quality calls** — variants whose FILTER column is not `PASS` or `.` (e.g., `LowQual`, `LowDepth` are excluded).
+7. **Skips structural variants**   variants without a valid rsID that can be looked up in NCBI databases.
+8. **Skips low-quality calls**   variants whose FILTER column is not `PASS` or `.` (e.g., `LowQual`, `LowDepth` are excluded).
 9. Synthesizes a **position-based key** (`chr19:44908684`) for variants where the ID column contains `.` (no rsID assigned).
 
 The VCF parser correctly handles output from: GATK, DeepVariant, bcftools, Illumina DRAGEN, ClinVar VCF export, and gnomAD VCF.
 
 ---
 
-### Step 4 — Variant Verification Against Clinical Databases
+### Step 4   Variant Verification Against Clinical Databases
 
 After parsing, every variant with a valid rsID is cross-referenced against two authoritative NCBI databases **in parallel**:
 
@@ -129,11 +129,11 @@ For each rsID, the platform:
 1. Calls the NCBI eSearch API to find the ClinVar entry for that rsID.
 2. Calls the NCBI eSummary API to fetch the full record.
 3. Extracts:
-   - `clinicalSignificance` — e.g., *Pathogenic*, *Likely pathogenic*, *Benign*, *Uncertain significance*, *Conflicting interpretations*
-   - `reviewStatus` — quality of the ClinVar evidence (e.g., *reviewed by expert panel*, *criteria provided single submitter*)
-   - `conditions` — associated diseases or traits (e.g., *Alzheimer disease*, *Breast-ovarian cancer*)
-   - `germlineClassification` — germline-specific interpretation
-   - `lastEvaluated` — date of most recent ClinVar review
+   - `clinicalSignificance`   e.g., *Pathogenic*, *Likely pathogenic*, *Benign*, *Uncertain significance*, *Conflicting interpretations*
+   - `reviewStatus`   quality of the ClinVar evidence (e.g., *reviewed by expert panel*, *criteria provided single submitter*)
+   - `conditions`   associated diseases or traits (e.g., *Alzheimer disease*, *Breast-ovarian cancer*)
+   - `germlineClassification`   germline-specific interpretation
+   - `lastEvaluated`   date of most recent ClinVar review
 
 Risk level is derived from clinical significance:
 
@@ -151,10 +151,10 @@ A counseling flag is set to `true` if the variant is pathogenic or is associated
 dbSNP provides **population-level frequency data** and gene context for each variant.
 
 For each rsID, the platform extracts:
-- `gene` — the gene name the variant falls in (e.g., `APOE`, `BRCA1`)
-- `chromosome` / `position` — genomic coordinates
-- `maf` — minor allele frequency from global population studies
-- `frequencyCategory` — derived classification: *rare* (<1%), *uncommon* (1–5%), *common* (>5%)
+- `gene`   the gene name the variant falls in (e.g., `APOE`, `BRCA1`)
+- `chromosome` / `position`   genomic coordinates
+- `maf`   minor allele frequency from global population studies
+- `frequencyCategory`   derived classification: *rare* (<1%), *uncommon* (1–5%), *common* (>5%)
 
 #### Batching and Rate Control
 
@@ -162,11 +162,11 @@ The verification system processes variants in **parallel batches of 3** against 
 
 #### Caching
 
-All ClinVar and dbSNP results are cached in the `variant_cache` Supabase table with a **30-day TTL**. Negative results (variants not found in either database) are also cached to prevent redundant lookups. This means a variant queried by any user is not re-fetched from NCBI for 30 days — both improving performance and reducing external API dependency.
+All ClinVar and dbSNP results are cached in the `variant_cache` Supabase table with a **30-day TTL**. Negative results (variants not found in either database) are also cached to prevent redundant lookups. This means a variant queried by any user is not re-fetched from NCBI for 30 days   both improving performance and reducing external API dependency.
 
 ---
 
-### Step 5 — AI Batch Analysis
+### Step 5   AI Batch Analysis
 
 Once variants are verified, the platform groups them into structured batches and submits them to a large language model for comprehensive interpretation.
 
@@ -177,27 +177,27 @@ Each batch submission includes:
 - Batch context: total variant count, clinically significant variant count, chromosome distribution
 - A strict instruction to return a structured JSON object covering **all nine analysis categories**
 
-Temperature is set to **0.1** — close to deterministic — to ensure consistency and minimize hallucination in a medical context.
+Temperature is set to **0.1**   close to deterministic   to ensure consistency and minimize hallucination in a medical context.
 
 The platform does not invent clinical data. AI interpretation is grounded in the ClinVar and dbSNP data already verified in Step 4. The AI synthesises, contextualises, and explains the significance of those verified signals.
 
 ---
 
-### Step 6 — Storage
+### Step 6   Storage
 
-Analysis results are stored per user in the `dna_analyses` table. Only **structured, derived data** is stored — not the original raw file. Stored fields include: variant count, analysis results (the nine-category JSON), verification statistics (how many variants were found in ClinVar vs dbSNP), and analysis timestamp.
+Analysis results are stored per user in the `dna_analyses` table. Only **structured, derived data** is stored   not the original raw file. Stored fields include: variant count, analysis results (the nine-category JSON), verification statistics (how many variants were found in ClinVar vs dbSNP), and analysis timestamp.
 
 ---
 
-### Step 7 — Dashboard and Insights
+### Step 7   Dashboard and Insights
 
 The user accesses results through a tabbed dashboard covering:
 
-- **Overview** — stats: total variants analysed, high-impact variant count, insight count, database coverage percentage
-- **Results** — full breakdown across all nine analysis categories
-- **Genetic Map** — visual chromosome/position display
-- **DNA Chat** — conversational AI interface to ask free-form questions about their results
-- **Export** — CSV download of all variants, full variant export, PDF report (Premium/Enterprise)
+- **Overview**   stats: total variants analysed, high-impact variant count, insight count, database coverage percentage
+- **Results**   full breakdown across all nine analysis categories
+- **Genetic Map**   visual chromosome/position display
+- **DNA Chat**   conversational AI interface to ask free-form questions about their results
+- **Export**   CSV download of all variants, full variant export, PDF report (Premium/Enterprise)
 
 ---
 
@@ -219,7 +219,7 @@ The user accesses results through a tabbed dashboard covering:
 The following limitations apply and should be understood by users:
 
 - **Input quality determines output quality.** If the originating lab's variant calls contain errors or low-quality genotypes that still pass the PASS filter, those will be analysed as valid.
-- **ClinVar coverage is not 100%.** Many variants, especially rare or novel ones, are not yet in ClinVar. Variants not found receive `Unknown` significance — not `Benign`.
+- **ClinVar coverage is not 100%.** Many variants, especially rare or novel ones, are not yet in ClinVar. Variants not found receive `Unknown` significance   not `Benign`.
 - **Synthesis by AI is interpretive, not diagnostic.** The nine-category insights are generated by a language model and are intended for informational purposes. They are not a clinical diagnosis, medical advice, or a substitute for consultation with a licensed healthcare provider or certified genetic counsellor.
 - **ClinVar data changes.** The 30-day cache means a variant's clinical significance may lag behind the most recent ClinVar submission by up to 30 days.
 - **Consumer kit variants are a subset of the genome.** SNP microarray data covers only tested positions (~600K–900K sites). Whole-genome sequencing captures far more, but is also subject to its own pipeline quality.
@@ -230,21 +230,21 @@ The following limitations apply and should be understood by users:
 
 Security is implemented at four independent layers. Bypassing one layer does not grant access; all layers must be satisfied.
 
-### Layer 1 — Middleware (Edge, Every Request)
+### Layer 1   Middleware (Edge, Every Request)
 
 `middleware.ts` runs on every non-static HTTP request before any page or API route handler executes.
 
 It enforces:
 
-1. **Session refresh** — Supabase session tokens are refreshed at the edge on every request, preventing stale token attacks.
-2. **Blocked user enforcement** — If `users.is_blocked = true` for the authenticated user, the middleware immediately signs them out and redirects to `/sign-in?blocked=true`. This takes effect on their **next request** — no waiting for a token expiry.
-3. **Dashboard protection** — `/dashboard/*` routes require an authenticated session. Unauthenticated requests are redirected to `/sign-in`.
-4. **Admin route protection** — `/admin/*` routes require both a valid session **and** `users.is_superadmin = true` in the database. An authenticated non-admin user is redirected to `/dashboard`, not shown a permission error that reveals the admin area exists.
-5. **Auth page redirect** — Authenticated users visiting `/sign-in` or `/sign-up` are redirected to `/dashboard`, preventing session confusion.
+1. **Session refresh**   Supabase session tokens are refreshed at the edge on every request, preventing stale token attacks.
+2. **Blocked user enforcement**   If `users.is_blocked = true` for the authenticated user, the middleware immediately signs them out and redirects to `/sign-in?blocked=true`. This takes effect on their **next request**   no waiting for a token expiry.
+3. **Dashboard protection**   `/dashboard/*` routes require an authenticated session. Unauthenticated requests are redirected to `/sign-in`.
+4. **Admin route protection**   `/admin/*` routes require both a valid session **and** `users.is_superadmin = true` in the database. An authenticated non-admin user is redirected to `/dashboard`, not shown a permission error that reveals the admin area exists.
+5. **Auth page redirect**   Authenticated users visiting `/sign-in` or `/sign-up` are redirected to `/dashboard`, preventing session confusion.
 
 If `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` are absent from the environment, the middleware exits cleanly rather than throwing, preventing denial-of-service from a misconfiguration.
 
-### Layer 2 — API Routes (Per Endpoint)
+### Layer 2   API Routes (Per Endpoint)
 
 Every API route handler performs its own authentication check independently of the middleware. This means:
 - A misconfigured middleware cannot expose an API endpoint.
@@ -252,7 +252,7 @@ Every API route handler performs its own authentication check independently of t
 - All API routes validate and sanitise input data before passing it to service functions.
 - Appropriate HTTP status codes are returned (`401`, `403`, `404`) without leaking internal system details in error bodies.
 
-### Layer 3 — Database Row Level Security (Supabase/PostgreSQL)
+### Layer 3   Database Row Level Security (Supabase/PostgreSQL)
 
 RLS policies are enforced at the database engine level, not in application code. This means that even if application code had a bug that attempted to read another user's data, the database would refuse the query.
 
@@ -268,19 +268,19 @@ Policies in effect:
 | `variant_cache` | Shared read (variant data is not PII); write is server-side only |
 | `ai_provider_settings` | Read/write restricted to superadmin only |
 
-### Layer 4 — Service Layer Guards
+### Layer 4   Service Layer Guards
 
 Application service classes perform authorisation checks before executing sensitive operations:
 
 - `AdminService` verifies superadmin status before any user management operation.
 - `SubscriptionService` verifies the requesting user ID matches the subscription's `user_id` before cancellation or reactivation.
-- `hasFeatureAccess()` in `feature-access.ts` is the single source of truth for feature gating — all feature-locked UI components and API routes call this function, which cross-checks plan name against the canonical `FEATURE_ACCESS` map.
+- `hasFeatureAccess()` in `feature-access.ts` is the single source of truth for feature gating   all feature-locked UI components and API routes call this function, which cross-checks plan name against the canonical `FEATURE_ACCESS` map.
 
 ### Authentication
 
-- Authentication is handled by **Supabase Auth** — sessions are JWT-based, managed server-side via the `@supabase/ssr` package.
+- Authentication is handled by **Supabase Auth**   sessions are JWT-based, managed server-side via the `@supabase/ssr` package.
 - Supported: email/password registration, Google OAuth, Google One Tap.
-- Password handling, token storage, and session management are delegated entirely to Supabase — no custom credential storage in the application database.
+- Password handling, token storage, and session management are delegated entirely to Supabase   no custom credential storage in the application database.
 - Sessions are stored as HTTP-only cookies, inaccessible to client-side JavaScript.
 
 ### Sensitive Data Handling
@@ -288,7 +288,7 @@ Application service classes perform authorisation checks before executing sensit
 - **Raw DNA files are never persisted.** Files are parsed in-memory and discarded. Only the structured variant table is stored.
 - **API keys** (for AI providers) are stored in the `ai_provider_settings` table, readable only by the superadmin, and never exposed in client-side responses.
 - **Environment variables** (Supabase keys, Polar access token, payment credentials) are server-side only. None are prefixed `NEXT_PUBLIC_` except the Supabase URL and anon key, which are safe to expose by Supabase design.
-- **Variant data sent to AI providers:** When variants are submitted to OpenAI, Groq, Gemini, or Claude for analysis, no user-identifying information is included in the payload — only rsIDs, genotypes, chromosomal positions, and ClinVar/dbSNP annotations. Users should be aware their variant data passes through a third-party LLM API.
+- **Variant data sent to AI providers:** When variants are submitted to OpenAI, Groq, Gemini, or Claude for analysis, no user-identifying information is included in the payload   only rsIDs, genotypes, chromosomal positions, and ClinVar/dbSNP annotations. Users should be aware their variant data passes through a third-party LLM API.
 
 ### User Blocking
 
@@ -312,22 +312,22 @@ The blocking mechanism is designed to be **immediate and persistent**:
 | Genetic map | ✓ | ✓ | ✓ |
 | Health insights | ✓ | ✓ | ✓ |
 | Settings | ✓ | ✓ | ✓ |
-| Analytics | — | ✓ | ✓ |
-| DNA Playground | — | ✓ | ✓ |
-| Fitness recommendations | — | ✓ | ✓ |
-| Nutrition advice | — | ✓ | ✓ |
-| Drug response / pharmacogenomics | — | ✓ | ✓ |
-| Reproductive health | — | ✓ | ✓ |
-| Exercise genomics | — | ✓ | ✓ |
-| Environmental sensitivity | — | ✓ | ✓ |
-| Longevity & aging | — | ✓ | ✓ |
-| Food sensitivities | — | ✓ | ✓ |
-| Ancestry (full) | — | ✓ | ✓ |
-| PDF report download | — | ✓ | ✓ |
-| Experiments | — | — | ✓ |
-| Comparison (multi-profile) | — | — | ✓ |
-| Report templates | — | — | ✓ |
-| Community access | — | — | ✓ |
+| Analytics |   | ✓ | ✓ |
+| DNA Playground |   | ✓ | ✓ |
+| Fitness recommendations |   | ✓ | ✓ |
+| Nutrition advice |   | ✓ | ✓ |
+| Drug response / pharmacogenomics |   | ✓ | ✓ |
+| Reproductive health |   | ✓ | ✓ |
+| Exercise genomics |   | ✓ | ✓ |
+| Environmental sensitivity |   | ✓ | ✓ |
+| Longevity & aging |   | ✓ | ✓ |
+| Food sensitivities |   | ✓ | ✓ |
+| Ancestry (full) |   | ✓ | ✓ |
+| PDF report download |   | ✓ | ✓ |
+| Experiments |   |   | ✓ |
+| Comparison (multi-profile) |   |   | ✓ |
+| Report templates |   |   | ✓ |
+| Community access |   |   | ✓ |
 
 Feature access is enforced at two points: the UI (feature gate components redirect to the upgrade page) and the API (routes check the user's plan before returning data).
 
@@ -342,7 +342,7 @@ Each category is produced by the AI model interpreting the user's verified varia
 | **Health Insights** | Disease risk variants, protective genetic factors, evidence levels (pathogenic, likely pathogenic, uncertain, benign) |
 | **Fitness Recommendations** | Exercise response genetics, muscle fiber composition (fast-twitch vs slow-twitch), aerobic capacity variants, recovery optimization |
 | **Nutrition Advice** | Nutrient metabolism (folate, vitamin D, B12, omega-3), food-gene interactions, personalized dietary guidance |
-| **Drug Response** | Pharmacogenomic variants affecting medication efficacy and safety — CYP enzyme variants, drug transporters, receptor sensitivities |
+| **Drug Response** | Pharmacogenomic variants affecting medication efficacy and safety   CYP enzyme variants, drug transporters, receptor sensitivities |
 | **Reproductive Health** | Fertility-relevant variants, carrier status for recessive conditions, pregnancy consideration flags |
 | **Exercise Genomics** | Athletic performance potential, injury susceptibility (tendon, ligament variants), training adaptation genetics |
 | **Environmental Sensitivity** | Toxin-processing capacity (detoxification enzymes), environmental risk factor variants |
@@ -379,8 +379,8 @@ If no provider is configured at all, the analysis API returns a clear error rath
 
 ### Analysis Parameters
 
-- `temperature: 0.1` — near-deterministic for medical consistency
-- `max_tokens` — configurable per provider in admin settings; defaults to 4,000
+- `temperature: 0.1`   near-deterministic for medical consistency
+- `max_tokens`   configurable per provider in admin settings; defaults to 4,000
 - All providers are called through a unified `callAI()` interface
 
 ---
@@ -392,7 +392,7 @@ If no provider is configured at all, the analysis API returns a clear error rath
 Polar.sh handles the primary subscription lifecycle for global users:
 
 - Plans and pricing are fetched live from the Polar API with a **5-minute in-memory cache** and a hardcoded fallback if the API is unavailable.
-- Checkout is hosted by Polar — the platform never handles card data directly.
+- Checkout is hosted by Polar   the platform never handles card data directly.
 - Webhooks from Polar are received at a dedicated endpoint, which writes subscription state to the `subscriptions` table and logs every change to `subscription_changes`.
 - All plan changes (creation, upgrade, downgrade, cancellation, reactivation) are recorded with `old_plan`, `new_plan`, `old_status`, `new_status`, and timestamp.
 
@@ -417,7 +417,7 @@ KPay is a Rwanda-based payment gateway supporting credit cards and mobile money 
 
 ## 9. Admin & Operations
 
-The admin panel at `/admin` is accessible only to the designated superadmin account. Access is enforced at both the middleware and the page/API handler level — no user without `is_superadmin = true` in the database can reach any `/admin` route or admin API endpoint.
+The admin panel at `/admin` is accessible only to the designated superadmin account. Access is enforced at both the middleware and the page/API handler level   no user without `is_superadmin = true` in the database can reach any `/admin` route or admin API endpoint.
 
 ### Admin Capabilities
 
@@ -431,7 +431,7 @@ The admin panel at `/admin` is accessible only to the designated superadmin acco
 
 ### Superadmin Access Model
 
-The superadmin role bypasses subscription-based feature gating entirely — `hasFeatureAccess()` returns `true` for any feature when called with the superadmin's email, regardless of what plan (if any) is attached to the account.
+The superadmin role bypasses subscription-based feature gating entirely   `hasFeatureAccess()` returns `true` for any feature when called with the superadmin's email, regardless of what plan (if any) is attached to the account.
 
 ---
 
@@ -447,7 +447,7 @@ The following boundaries apply to the platform and should be clearly communicate
 
 **AI-generated analysis is not peer-reviewed on a per-user basis.** Insights are generated dynamically by a language model operating on verified variant data. While the model is instructed to apply clinical guidelines and the variant data is cross-referenced against NCBI databases, the synthesis step is probabilistic and should be reviewed critically.
 
-**Data privacy:** Raw DNA files are not stored. Variant data is stored in a database with Row Level Security. Variant rsIDs and genotypes are transmitted to third-party LLM APIs for analysis — users should review the privacy policies of the active AI provider. No personally identifiable information (name, email, date of birth) is included in AI analysis payloads.
+**Data privacy:** Raw DNA files are not stored. Variant data is stored in a database with Row Level Security. Variant rsIDs and genotypes are transmitted to third-party LLM APIs for analysis   users should review the privacy policies of the active AI provider. No personally identifiable information (name, email, date of birth) is included in AI analysis payloads.
 
 ---
 

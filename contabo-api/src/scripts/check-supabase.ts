@@ -111,7 +111,7 @@ async function checkSupabase() {
   if (r.health_insights && Object.keys(r.health_insights).length > 0) {
     console.log('\nSample health variants (first 5):');
     Object.entries(r.health_insights).slice(0, 5).forEach(([rsid, v]: [string, any]) => {
-      console.log(`  ${rsid} (${v.genotype}) — risk: ${v.risk_level} — ${v.insight?.substring(0, 80)}...`);
+      console.log(`  ${rsid} (${v.genotype})   risk: ${v.risk_level}   ${v.insight?.substring(0, 80)}...`);
     });
   }
 
@@ -119,7 +119,7 @@ async function checkSupabase() {
   if (r.drug_response && Object.keys(r.drug_response).length > 0) {
     console.log('\nSample drug variants (first 3):');
     Object.entries(r.drug_response).slice(0, 3).forEach(([rsid, v]: [string, any]) => {
-      console.log(`  ${rsid} (${v.genotype}) — ${v.gene} — ${v.insight?.substring(0, 80)}...`);
+      console.log(`  ${rsid} (${v.genotype})   ${v.gene}   ${v.insight?.substring(0, 80)}...`);
     });
   }
 
@@ -128,7 +128,7 @@ async function checkSupabase() {
     const ogSize = Object.keys(r.original_genetic_data).length;
     console.log(`\noriginal_genetic_data: ${ogSize.toLocaleString()} variants saved`);
     if (ogSize > 10_000) {
-      console.log('  ⚠️  Large — this is using significant Supabase storage');
+      console.log('  ⚠️  Large   this is using significant Supabase storage');
     }
   } else {
     console.log('\noriginal_genetic_data: not saved (large file optimization ✅)');
@@ -141,7 +141,7 @@ async function checkSupabase() {
   console.log(`\nRow size: ${rowSizeMB} MB (${rowSizeKB} KB)`);
 
   if (parseFloat(rowSizeMB) > 5) {
-    console.log('  ⚠️  Row is large — may slow down Supabase queries');
+    console.log('  ⚠️  Row is large   may slow down Supabase queries');
   } else {
     console.log('  ✅ Row size is healthy');
   }

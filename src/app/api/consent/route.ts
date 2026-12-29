@@ -1,6 +1,6 @@
 /**
- * POST /api/consent   — Grant consent for a data use type
- * GET  /api/consent   — Get all consent records for the current user
+ * POST /api/consent     Grant consent for a data use type
+ * GET  /api/consent     Get all consent records for the current user
  */
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";

@@ -1,5 +1,5 @@
 /**
- * POST /api/share-link/revoke — Revoke a provider share link
+ * POST /api/share-link/revoke   Revoke a provider share link
  */
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";

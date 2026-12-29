@@ -155,7 +155,7 @@ e:\4dnas\test-files\synthetic-1000k-variants.txt
 ...
 [Parallel] Complete! Processed 1,000,000 items in 24.16s
 [Analyze] Found in DB: 1,000,000
-[Analyze] Done in 45016ms — 1,000,000 from DB
+[Analyze] Done in 45016ms   1,000,000 from DB
 POST /api/analyze 200 31810ms
 ```
 
@@ -163,7 +163,7 @@ POST /api/analyze 200 31810ms
 ```
 [ContaboClient] Sending 1,000,000 variants...
 [ContaboClient] Reached 100K limit, stopping stream read
-[ContaboClient] Done in 35.2s — 100,000 results received
+[ContaboClient] Done in 35.2s   100,000 results received
 ```
 
 **Browser (http://localhost:3001):**

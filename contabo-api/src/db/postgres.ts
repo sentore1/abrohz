@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Connection pool — shared across all requests
+// Connection pool   shared across all requests
 const pool = new Pool({
   host:     process.env.PG_HOST     || 'localhost',
   port:     parseInt(process.env.PG_PORT || '5432'),

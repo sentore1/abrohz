@@ -143,7 +143,7 @@ Line 1: [Parser] Complete: ??? valid variants
 Line 2: [ContaboClient] Sending ??? variants
         ↑ Should be close to 1,000,000
 
-Line 3: [ContaboClient] Done — ??? results, ???% coverage
+Line 3: [ContaboClient] Done   ??? results, ???% coverage
         ↑ Should be ~650,000 results (65%)
 
 Line 4: [Analysis] Filtered to ??? significant variants
@@ -172,10 +172,10 @@ Line 3: ??? found
 [Parser] Starting file parse, size: 25.18 MB
 [Parser] Complete: 999,999 valid variants from 1,000,000 data lines, format: TSV
 [ContaboClient] Sending 999,999 variants (NDJSON stream)...
-[ContaboClient] Done in 42.3s — 654,321 results, 65% coverage
+[ContaboClient] Done in 42.3s   654,321 results, 65% coverage
 [Analysis abc123] Categorising 654,321 variants into health sections...
 [Analysis abc123] Filtered to 2,456 significant variants for storage
-[Analysis abc123] Complete — 999,999 variants processed.
+[Analysis abc123] Complete   999,999 variants processed.
 
 # Contabo Terminal  
 [Analyze] Starting pipeline for 999,999 variants
@@ -185,7 +185,7 @@ Line 3: ??? found
 [Analyze] Progress: 500,000 / 999,999 queried, 325,000 found
 [Analyze] Progress: 750,000 / 999,999 queried, 487,500 found
 [Analyze] Progress: 999,999 / 999,999 queried, 654,321 found
-[Analyze] Done in 42315ms — 654,321 from DB, 312 from Groq
+[Analyze] Done in 42315ms   654,321 from DB, 312 from Groq
 
 # Browser
 ✓ Analysis Complete

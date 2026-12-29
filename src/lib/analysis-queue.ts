@@ -8,7 +8,7 @@
  *   - Auto-retries failed jobs once
  *   - Logs all job state transitions
  *
- * This is NOT Redis/BullMQ — it's a simple in-process queue sufficient for
+ * This is NOT Redis/BullMQ   it's a simple in-process queue sufficient for
  * a single-server deployment. For multi-server, upgrade to BullMQ on Redis.
  */
 
@@ -94,7 +94,7 @@ export function enqueueAnalysis(
 }
 
 /**
- * Process the queue — picks jobs up to MAX_CONCURRENT.
+ * Process the queue   picks jobs up to MAX_CONCURRENT.
  */
 async function processQueue() {
   if (processing) return;

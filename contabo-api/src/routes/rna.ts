@@ -1,13 +1,13 @@
 /**
- * RNA Analyses storage — local PostgreSQL (same pattern as analyses.ts)
+ * RNA Analyses storage   local PostgreSQL (same pattern as analyses.ts)
  *
  * Routes:
- *   POST   /api/rna-analyses              — create new RNA analysis record
- *   GET    /api/rna-analyses/:userId      — get latest RNA analysis for user
- *   GET    /api/rna-analyses/:userId/progress/:id — lightweight progress poll
- *   PATCH  /api/rna-analyses/:id         — update RNA analysis (progress / results)
- *   POST   /api/rna-analyses/:id/expression — batch insert expression rows into ClickHouse
- *   DELETE /api/rna-analyses/user/:userId — clean up all RNA analyses for a user
+ *   POST   /api/rna-analyses                create new RNA analysis record
+ *   GET    /api/rna-analyses/:userId        get latest RNA analysis for user
+ *   GET    /api/rna-analyses/:userId/progress/:id   lightweight progress poll
+ *   PATCH  /api/rna-analyses/:id           update RNA analysis (progress / results)
+ *   POST   /api/rna-analyses/:id/expression   batch insert expression rows into ClickHouse
+ *   DELETE /api/rna-analyses/user/:userId   clean up all RNA analyses for a user
  */
 import { Router, Request, Response } from 'express';
 import { query } from '../db/postgres';

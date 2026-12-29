@@ -5,7 +5,7 @@
  * Handles:
  *   - Single-sample and multi-sample VCF
  *   - Phased (0|1) and unphased (0/1) genotypes
- *   - Structural variants (skipped — no rsID)
+ *   - Structural variants (skipped   no rsID)
  *   - GATK, DeepVariant, bcftools, Illumina DRAGEN output
  *   - ClinVar VCF export
  *   - gnomAD VCF
@@ -15,7 +15,7 @@
  *      0     1   2   3    4     5      6       7      8       9+
  *
  * The ID field (col 2) contains the rsID if available (rs429358),
- * otherwise "." — in that case we synthesise a position-based key.
+ * otherwise "."   in that case we synthesise a position-based key.
  */
 
 export interface ParsedVariant {
@@ -28,8 +28,8 @@ export interface ParsedVariant {
   original_rsid: string;
   filter:        string;
   qual:          number | null;
-  depth?:        number;        // DP FORMAT field — read depth at this position
-  gq?:           number;        // GQ FORMAT field — genotype quality
+  depth?:        number;        // DP FORMAT field   read depth at this position
+  gq?:           number;        // GQ FORMAT field   genotype quality
   // ── Phase information ────────────────────────────────────────
   isPhased:      boolean;
   allele1:       string;
@@ -130,7 +130,7 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
 
     if (!chrom || chrom.length > 5) { skipped++; continue; }
 
-    // Skip symbolic ALT alleles (<DEL>, <CNV>, etc.) — no usable genotype
+    // Skip symbolic ALT alleles (<DEL>, <CNV>, etc.)   no usable genotype
     if (altRaw.startsWith("<")) { skipped++; continue; }
 
     // ── Resolve rsID ──────────────────────────────────────
@@ -152,7 +152,7 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
         originalRsid = ids[0].trim();
       }
     } else {
-      // No ID — synthesise a key from chrom:pos:ref:alt
+      // No ID   synthesise a key from chrom:pos:ref:alt
       // These won't match anything in the DB but will go to AI analysis
       rsid         = `${chrom}:${position}:${ref}:${altRaw.split(",")[0]}`;
       originalRsid = rsid;
@@ -162,7 +162,7 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
     let genotype = "";
 
     if (cols.length > 9 && cols[8]) {
-      // FORMAT field: GT:DP:GQ:... — GT is almost always first
+      // FORMAT field: GT:DP:GQ:...   GT is almost always first
       const formatFields = cols[8].split(":");
       const gtIdx        = formatFields.indexOf("GT");
       const dpIdx        = formatFields.indexOf("DP");
@@ -200,10 +200,10 @@ export function parseVcf(content: string): VcfParseResult | VcfParseError {
       continue;
     }
 
-    // Fallback: no FORMAT/SAMPLE cols — assume homozygous reference
+    // Fallback: no FORMAT/SAMPLE cols   assume homozygous reference
     genotype = ref.length === 1 ? ref + ref : ref[0] + ref[0];
 
-    // Fallback: no FORMAT/SAMPLE cols — assume homozygous reference
+    // Fallback: no FORMAT/SAMPLE cols   assume homozygous reference
     genotype = ref.length === 1 ? ref + ref : ref[0] + ref[0];
 
     if (!genotype || genotype === "..") { skipped++; continue; }
@@ -265,7 +265,7 @@ function computeDepthStats(variants: ParsedVariant[]): {
     ? (sorted[mid - 1] + sorted[mid]) / 2
     : sorted[mid];
 
-  // CYP2D6 locus depths — both GRCh38 and GRCh37 windows
+  // CYP2D6 locus depths   both GRCh38 and GRCh37 windows
   const cyp2d6Depths = variants
     .filter(v => {
       const c = v.chromosome.replace(/^chr/i, '');
@@ -294,10 +294,10 @@ function computeDepthStats(variants: ParsedVariant[]): {
  *   . = missing
  *
  * Returns:
- *   genotype  — concatenated bases for backward-compat (e.g. "AG")
- *   allele1   — first haplotype base
- *   allele2   — second haplotype base
- *   isPhased  — true when the GT separator was "|"
+ *   genotype    concatenated bases for backward-compat (e.g. "AG")
+ *   allele1     first haplotype base
+ *   allele2     second haplotype base
+ *   isPhased    true when the GT separator was "|"
  */
 function resolveGenotype(
   gtRaw: string,
@@ -307,7 +307,7 @@ function resolveGenotype(
   const empty = { genotype: "", allele1: "", allele2: "", isPhased: false };
   if (!gtRaw || gtRaw === "." || gtRaw === "./." || gtRaw === ".|.") return empty;
 
-  // Detect phasing BEFORE normalising — "|" means the lab phased this call
+  // Detect phasing BEFORE normalising   "|" means the lab phased this call
   const isPhased = gtRaw.includes("|");
 
   // Split on phased (|) or unphased (/) separator
@@ -371,7 +371,7 @@ export function vcfToGeneticData(result: VcfParseResult): {
       position:      v.position,
       genotype:      v.genotype,
       original_rsid: v.original_rsid,
-      // Carry phase info through — buildGenotypeCalls will use it when present
+      // Carry phase info through   buildGenotypeCalls will use it when present
       ...(v.isPhased && { isPhased: true, allele1: v.allele1, allele2: v.allele2 }),
     };
   }

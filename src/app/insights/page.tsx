@@ -23,7 +23,7 @@ export default function InsightsPage() {
 
         {/* Introduction */}
         <p className="text-sm text-gray-700 mb-8">
-          At <span className="font-semibold text-gray-900">4-DNA.com</span>, we dive deep into your genetic makeup to provide insights that can transform your lifestyle. Whether it's improving your fitness, optimizing your nutrition, or learning more about your ancestry, we make sure that the data works for you.
+          At <span className="font-semibold text-gray-900">fourdna.com</span>, we dive deep into your genetic makeup to provide insights that can transform your lifestyle. Whether it's improving your fitness, optimizing your nutrition, or learning more about your ancestry, we make sure that the data works for you.
         </p>
 
         {/* Sections List */}

@@ -7,10 +7,10 @@
  * Y-axis: −log₁₀(padj)
  *
  * Uses recharts ScatterChart. Each dot is one gene, coloured by:
- *   red    — significantly upregulated   (padj < 0.05, log2FC ≥ 1)
- *   blue   — significantly downregulated (padj < 0.05, log2FC ≤ −1)
- *   orange — significant small change    (padj < 0.05, |log2FC| < 1)
- *   gray   — not significant
+ *   red      significantly upregulated   (padj < 0.05, log2FC ≥ 1)
+ *   blue     significantly downregulated (padj < 0.05, log2FC ≤ −1)
+ *   orange   significant small change    (padj < 0.05, |log2FC| < 1)
+ *   gray     not significant
  *
  * Threshold lines drawn as reference areas / reference lines.
  */
