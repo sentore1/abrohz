@@ -44,9 +44,10 @@ export function InfrastructureSection() {
       <div className="w-full px-3 lg:px-4">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
           <div className={`transition-all duration-700 ${isVisible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-8"}`}>
-            <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground mb-6">
+            <span className="inline-flex items-center w
+            text-sm font-mono text-muted-foreground mb-6">
               <span className="w-8 h-px bg-foreground/30" />
-              Infrastructure
+              Infrastructures
             </span>
             <h2 className="text-4xl lg:text-6xl tracking-tight mb-8">
               {["F", "a", "s", "t", ",", " ", "s", "e", "c", "u", "r", "e", ","].map((char, index) => (

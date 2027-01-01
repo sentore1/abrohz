@@ -3,6 +3,12 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export async function middleware(req: NextRequest) {
+  // Redirect non-www to www
+  const host = req.headers.get('host') || '';
+  if (host === 'fourdna.com') {
+    return NextResponse.redirect(`https://www.fourdna.com${req.nextUrl.pathname}${req.nextUrl.search}`, 301);
+  }
+
   let response = NextResponse.next({
     request: {
       headers: req.headers,

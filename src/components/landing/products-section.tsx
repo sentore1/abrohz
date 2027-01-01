@@ -7,8 +7,8 @@ const products = [
     id: "core",
     title: "4DNA Core™",
     description:
-      "The 4DNA Core processes your genetic data, delivering precise health insights across your entire genome, helping you understand your biology at unprecedented depth.",
-    link: "#",
+      "Advanced laboratory-grade genome sequencing and analysis. Our state-of-the-art lab facilities process your DNA sample with clinical precision, delivering comprehensive genomic insights through rigorous scientific protocols.",
+    link: "/core",
     visual: "core",
     comingSoon: false,
   },
@@ -17,27 +17,27 @@ const products = [
     title: "AI Analysis",
     description:
       "End-to-end AI analysis of your genome. The AI engine scans, interprets, and delivers personalized health insights, so you can focus on the decisions that matter.",
-    link: "#",
+    link: "/ai-analysis",
     visual: "agent",
     comingSoon: false,
   },
   {
     id: "monitors",
-    title: "Health Monitors",
+    title: "Biomarker Extraction",
     description:
-      "Stay ahead of health changes. Health Monitors continuously tracks your genetic risk factors and surfaces what matters before it impacts your wellbeing.",
-    link: "#",
+      "Laboratory-validated genetic screening and biomarker extraction. Our certified lab technicians analyze your DNA using advanced molecular techniques to identify and track critical genetic markers with clinical accuracy.",
+    link: "/biomarker-extraction",
     visual: "monitors",
     comingSoon: false,
   },
   {
     id: "ancestry",
-    title: "Ancestry Maps",
+    title: "Clinical-Grade Scientific Precision",
     description:
-      "Trace your genetic heritage across generations. Ancestry Maps connect your DNA to your ancestral origins with detailed geographic breakdowns.",
-    link: "#",
+      "Specialized laboratory genetic analysis using advanced genomics methodologies. Our certified genomics lab performs comprehensive DNA sequencing and genetic marker identification with rigorous quality control standards.",
+    link: "/clinical-precision",
     visual: "lists",
-    comingSoon: true,
+    comingSoon: false,
   },
 ];
 
