@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DNAHelixDesktop } from "./dna-helix-desktop";
-import { DNAHelixMobile } from "./dna-helix-mobile";
+import { DNAHelix3D } from "./dna-helix-3d";
 
 export function HeroSection() {
   const [isVisible, setIsVisible] = useState(false);
@@ -75,7 +74,7 @@ export function HeroSection() {
               isVisible ? "opacity-100 scale-100" : "opacity-0 scale-95"
             }`}
           >
-            <DNAHelixMobile width={180} height={140} />
+            <DNAHelix3D width={120} height={140} />
           </div>
 
           {/* Number indicator - positioned on the right */}
@@ -162,7 +161,7 @@ export function HeroSection() {
             }`}
             style={{ bottom: "5%", left: "2%", width: "min(40%, 300px)", height: "auto" }}
           >
-            <DNAHelixDesktop width={400} height={250} />
+            <DNAHelix3D width={300} height={250} />
           </div>
         </div>
 
